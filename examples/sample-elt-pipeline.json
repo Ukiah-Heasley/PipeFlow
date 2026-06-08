@@ -1,0 +1,1257 @@
+{
+  "title": "Sample ELT Pipeline",
+  "nodes": [
+    {
+      "id": "area_source",
+      "label": "Source",
+      "type": "area",
+      "notes": "",
+      "x": 50,
+      "y": 90,
+      "width": 320,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "areaKind": "source",
+        "owner": "",
+        "freshness": "",
+        "sla": "",
+        "status": ""
+      }
+    },
+    {
+      "id": "area_ingest",
+      "label": "Extract + Load",
+      "type": "area",
+      "notes": "",
+      "x": 410,
+      "y": 90,
+      "width": 360,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "areaKind": "ingestion",
+        "owner": "",
+        "freshness": "",
+        "sla": "",
+        "status": ""
+      }
+    },
+    {
+      "id": "area_snowflake",
+      "label": "Data Warehouse",
+      "type": "area",
+      "notes": "",
+      "x": 810,
+      "y": 90,
+      "width": 920,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "areaKind": "warehouse",
+        "owner": "",
+        "freshness": "",
+        "sla": "",
+        "status": ""
+      }
+    },
+    {
+      "id": "area_consumers",
+      "label": "Consumers",
+      "type": "area",
+      "notes": "",
+      "x": 1770,
+      "y": 90,
+      "width": 340,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "areaKind": "serving",
+        "owner": "",
+        "freshness": "",
+        "sla": "",
+        "status": ""
+      }
+    },
+    {
+      "id": "src_postgres",
+      "label": "PostgreSQL",
+      "type": "source",
+      "notes": "OLTP source with updated_at",
+      "x": 100,
+      "y": 180,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "owner": "",
+        "access": "read replica",
+        "volume": "small-medium",
+        "freshness": "daily/hourly",
+        "schemaDrift": "migration-managed",
+        "sensitivity": "",
+        "promotedToOverview": false
+      }
+    },
+    {
+      "id": "src_saas",
+      "label": "SaaS APIs",
+      "type": "source",
+      "notes": "Managed connector candidate",
+      "x": 100,
+      "y": 340,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "owner": "",
+        "access": "API connector",
+        "volume": "low",
+        "freshness": "daily",
+        "schemaDrift": "vendor-controlled",
+        "sensitivity": "",
+        "promotedToOverview": false
+      }
+    },
+    {
+      "id": "src_s3",
+      "label": "S3 / CSV Files",
+      "type": "source",
+      "notes": "Small file exports",
+      "x": 100,
+      "y": 500,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "owner": "",
+        "access": "S3 file events",
+        "volume": "low",
+        "freshness": "daily",
+        "schemaDrift": "",
+        "sensitivity": "",
+        "promotedToOverview": false
+      }
+    },
+    {
+      "id": "ingest_airflow",
+      "label": "Airflow Extract",
+      "type": "ingest",
+      "notes": "watermark + look-back window",
+      "x": 455,
+      "y": 180,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "schedule": "daily/hourly",
+        "retryPolicy": "retry with backoff",
+        "replay": "rerun watermark window",
+        "idempotencyKey": "business key + updated_at",
+        "failureMode": "",
+        "promotedToOverview": false
+      }
+    },
+    {
+      "id": "ingest_fivetran",
+      "label": "Fivetran / Connector",
+      "type": "ingest",
+      "notes": "API pagination, retries, schema drift",
+      "x": 455,
+      "y": 340,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "schedule": "managed sync",
+        "retryPolicy": "managed",
+        "replay": "connector resync",
+        "idempotencyKey": "",
+        "failureMode": "",
+        "promotedToOverview": false
+      }
+    },
+    {
+      "id": "ingest_snowpipe",
+      "label": "Snowpipe",
+      "type": "ingest",
+      "notes": "S3 event notification -> SQS",
+      "x": 455,
+      "y": 500,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "schedule": "event-triggered",
+        "retryPolicy": "managed",
+        "replay": "reload file",
+        "idempotencyKey": "",
+        "failureMode": "",
+        "promotedToOverview": false
+      }
+    },
+    {
+      "id": "warehouse_platform",
+      "label": "Snowflake Warehouse",
+      "type": "store",
+      "notes": "raw, modeled, and serving layers",
+      "x": 870,
+      "y": 180,
+      "width": 230,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "layer": "warehouse",
+        "loadPattern": "ELT",
+        "partitioning": "",
+        "retention": "",
+        "freshness": "",
+        "promotedToOverview": false
+      }
+    },
+    {
+      "id": "serve_bi",
+      "label": "BI Dashboard",
+      "type": "serve",
+      "notes": "SQL-first consumer surface",
+      "x": 1825,
+      "y": 340,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "audience": "business analysts",
+        "access": "BI/SQL",
+        "refreshSla": "daily by 8am",
+        "criticality": "",
+        "owner": "analytics",
+        "promotedToOverview": false
+      }
+    },
+    {
+      "id": "promo_area_snowflake_elt_dw_raw_orders",
+      "label": "raw_orders",
+      "type": "table",
+      "notes": "append-only source records",
+      "x": 920,
+      "y": 430,
+      "width": 190,
+      "height": 120,
+      "columns": "",
+      "grain": "one row per source record loaded",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "owner": "",
+        "layer": "raw",
+        "loadPattern": "append",
+        "freshness": "daily or hourly",
+        "partitioning": "",
+        "promotedToOverview": true,
+        "promotedFromArea": "area_snowflake",
+        "promotedFromNode": "elt_dw_raw_orders"
+      }
+    },
+    {
+      "id": "promo_area_snowflake_elt_dw_fct_orders",
+      "label": "fct_orders",
+      "type": "table",
+      "notes": "order fact",
+      "x": 1145,
+      "y": 430,
+      "width": 190,
+      "height": 120,
+      "columns": "",
+      "grain": "one row per order",
+      "primaryKey": "order_id",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "owner": "",
+        "layer": "fact",
+        "loadPattern": "full refresh from staging",
+        "freshness": "",
+        "partitioning": "",
+        "promotedToOverview": true,
+        "promotedFromArea": "area_snowflake",
+        "promotedFromNode": "elt_dw_fct_orders"
+      }
+    },
+    {
+      "id": "promo_area_snowflake_elt_dw_mart_daily_sales",
+      "label": "mart_daily_sales",
+      "type": "table",
+      "notes": "business-facing sales mart",
+      "x": 1370,
+      "y": 430,
+      "width": 190,
+      "height": 120,
+      "columns": "",
+      "grain": "one row per day",
+      "primaryKey": "date_key",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "owner": "",
+        "layer": "mart",
+        "loadPattern": "",
+        "freshness": "daily by reporting SLA",
+        "partitioning": "",
+        "promotedToOverview": true,
+        "promotedFromArea": "area_snowflake",
+        "promotedFromNode": "elt_dw_mart_daily_sales"
+      }
+    },
+    {
+      "id": "promo_area_snowflake_elt_dw_metric_revenue",
+      "label": "Gross Revenue",
+      "type": "metric",
+      "notes": "sum of order revenue",
+      "x": 1370,
+      "y": 610,
+      "width": 220,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "details": {
+        "definition": "Sum of order_total.",
+        "numerator": "sum(order_total)",
+        "denominator": "",
+        "dimensions": "date, product",
+        "owner": "",
+        "promotedToOverview": true,
+        "promotedFromArea": "area_snowflake",
+        "promotedFromNode": "elt_dw_metric_revenue"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_pg_airflow",
+      "from": "src_postgres",
+      "to": "ingest_airflow",
+      "label": "",
+      "kind": "batch"
+    },
+    {
+      "id": "edge_api_fivetran",
+      "from": "src_saas",
+      "to": "ingest_fivetran",
+      "label": "",
+      "kind": "api"
+    },
+    {
+      "id": "edge_s3_snowpipe",
+      "from": "src_s3",
+      "to": "ingest_snowpipe",
+      "label": "",
+      "kind": "file"
+    },
+    {
+      "id": "edge_airflow_wh",
+      "from": "ingest_airflow",
+      "to": "warehouse_platform",
+      "label": "append",
+      "kind": "batch"
+    },
+    {
+      "id": "edge_fivetran_wh",
+      "from": "ingest_fivetran",
+      "to": "warehouse_platform",
+      "label": "load",
+      "kind": "api"
+    },
+    {
+      "id": "edge_snowpipe_wh",
+      "from": "ingest_snowpipe",
+      "to": "warehouse_platform",
+      "label": "copy",
+      "kind": "event"
+    },
+    {
+      "id": "edge_wh_raw",
+      "from": "warehouse_platform",
+      "to": "promo_area_snowflake_elt_dw_raw_orders",
+      "label": "lands",
+      "kind": "batch"
+    },
+    {
+      "id": "edge_raw_fact",
+      "from": "promo_area_snowflake_elt_dw_raw_orders",
+      "to": "promo_area_snowflake_elt_dw_fct_orders",
+      "label": "model",
+      "kind": "batch"
+    },
+    {
+      "id": "edge_fact_mart",
+      "from": "promo_area_snowflake_elt_dw_fct_orders",
+      "to": "promo_area_snowflake_elt_dw_mart_daily_sales",
+      "label": "aggregate",
+      "kind": "batch"
+    },
+    {
+      "id": "edge_mart_metric",
+      "from": "promo_area_snowflake_elt_dw_mart_daily_sales",
+      "to": "promo_area_snowflake_elt_dw_metric_revenue",
+      "label": "defines",
+      "kind": "flow"
+    },
+    {
+      "id": "edge_metric_bi",
+      "from": "promo_area_snowflake_elt_dw_metric_revenue",
+      "to": "serve_bi",
+      "label": "serves",
+      "kind": "flow"
+    }
+  ],
+  "boards": {
+    "area_source": {
+      "title": "Source Detail",
+      "nodes": [
+        {
+          "id": "elt_src_tables_area",
+          "label": "Source Tables",
+          "type": "area",
+          "notes": "Operational entities.",
+          "x": 70,
+          "y": 90,
+          "width": 520,
+          "height": 560,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "areaKind": "source",
+            "owner": "",
+            "freshness": "",
+            "sla": "",
+            "status": ""
+          }
+        },
+        {
+          "id": "elt_src_orders",
+          "label": "Orders",
+          "type": "table",
+          "notes": "source order table",
+          "x": 110,
+          "y": 170,
+          "width": 320,
+          "height": 220,
+          "columns": "order_id string\ncustomer_id string\ncreated_at timestamp\nupdated_at timestamp",
+          "grain": "one row per order",
+          "primaryKey": "order_id",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "owner": "",
+            "layer": "source",
+            "loadPattern": "",
+            "freshness": "",
+            "partitioning": "",
+            "promotedToOverview": true
+          }
+        },
+        {
+          "id": "elt_src_products",
+          "label": "Products",
+          "type": "table",
+          "notes": "source product table",
+          "x": 110,
+          "y": 430,
+          "width": 320,
+          "height": 210,
+          "columns": "product_id string\nproduct_name string\nupdated_at timestamp",
+          "grain": "one row per product",
+          "primaryKey": "product_id",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "owner": "",
+            "layer": "source",
+            "loadPattern": "",
+            "freshness": "",
+            "partitioning": "",
+            "promotedToOverview": false
+          }
+        },
+        {
+          "id": "elt_src_access",
+          "label": "Access Pattern",
+          "type": "source",
+          "notes": "read replica, CDC, file export, API, or queue",
+          "x": 670,
+          "y": 250,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "owner": "backend/data",
+            "access": "read replica",
+            "volume": "small-medium",
+            "freshness": "daily/hourly",
+            "schemaDrift": "managed by migrations",
+            "sensitivity": "customer identifiers",
+            "promotedToOverview": false
+          }
+        },
+        {
+          "id": "elt_src_contract",
+          "label": "Extract Contract",
+          "type": "contract",
+          "notes": "watermark, keys, schema drift, replay",
+          "x": 970,
+          "y": 250,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "owner": "",
+            "schemaPolicy": "keys, watermarks, required fields",
+            "changePolicy": "breaking changes require review",
+            "producer": "source owner",
+            "consumer": "data platform",
+            "sensitivity": "",
+            "sla": "daily/hourly",
+            "promotedToOverview": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "elt_src_e_orders_access",
+          "from": "elt_src_orders",
+          "to": "elt_src_access",
+          "label": "",
+          "kind": "flow"
+        },
+        {
+          "id": "elt_src_e_products_access",
+          "from": "elt_src_products",
+          "to": "elt_src_access",
+          "label": "",
+          "kind": "flow"
+        },
+        {
+          "id": "elt_src_e_access_contract",
+          "from": "elt_src_access",
+          "to": "elt_src_contract",
+          "label": "",
+          "kind": "batch"
+        }
+      ]
+    },
+    "area_ingest": {
+      "title": "Batch Ingestion Detail",
+      "nodes": [
+        {
+          "id": "elt_ingest_contract_area",
+          "label": "Ingestion Contract",
+          "type": "contract",
+          "notes": "What the source must provide.",
+          "x": 70,
+          "y": 90,
+          "width": 430,
+          "height": 560,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "owner": "",
+            "schemaPolicy": "versioned schema or source contract",
+            "changePolicy": "breaking changes require review",
+            "producer": "source owner",
+            "consumer": "data platform",
+            "sensitivity": "",
+            "sla": "",
+            "promotedToOverview": false
+          }
+        },
+        {
+          "id": "elt_ingest_runtime_area",
+          "label": "Runtime",
+          "type": "area",
+          "notes": "How movement is triggered and retried.",
+          "x": 540,
+          "y": 90,
+          "width": 520,
+          "height": 560,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "areaKind": "ingestion",
+            "owner": "",
+            "freshness": "",
+            "sla": "",
+            "status": ""
+          }
+        },
+        {
+          "id": "elt_ingest_ops_area",
+          "label": "Failure + Replay",
+          "type": "area",
+          "notes": "Operational recovery paths.",
+          "x": 1100,
+          "y": 90,
+          "width": 500,
+          "height": 560,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "areaKind": "observability",
+            "owner": "",
+            "freshness": "",
+            "sla": "",
+            "status": ""
+          }
+        },
+        {
+          "id": "elt_ingest_source_contract",
+          "label": "Source Contract",
+          "type": "contract",
+          "notes": "keys, watermarks, file naming",
+          "x": 120,
+          "y": 190,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "owner": "",
+            "schemaPolicy": "versioned schema or source contract",
+            "changePolicy": "breaking changes require review",
+            "producer": "source owner",
+            "consumer": "data platform",
+            "sensitivity": "",
+            "sla": "scheduled",
+            "promotedToOverview": false
+          }
+        },
+        {
+          "id": "elt_ingest_runner",
+          "label": "Extract Job",
+          "type": "ingest",
+          "notes": "extract, land, record run state",
+          "x": 610,
+          "y": 190,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "schedule": "scheduled",
+            "retryPolicy": "retry with backoff",
+            "replay": "backfill by date or watermark",
+            "idempotencyKey": "run_id + source key",
+            "failureMode": "",
+            "promotedToOverview": false
+          }
+        },
+        {
+          "id": "elt_ingest_state",
+          "label": "Run Metadata",
+          "type": "table",
+          "notes": "watermarks and run history",
+          "x": 610,
+          "y": 410,
+          "width": 330,
+          "height": 220,
+          "columns": "run_id string\nsource_name string\nwatermark_from timestamp\nwatermark_to timestamp\nstatus string",
+          "grain": "one row per extract run",
+          "primaryKey": "run_id",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "owner": "",
+            "layer": "metadata",
+            "loadPattern": "append/update",
+            "freshness": "",
+            "partitioning": "",
+            "promotedToOverview": false
+          }
+        },
+        {
+          "id": "elt_ingest_failure",
+          "label": "Failure Policy",
+          "type": "monitor",
+          "notes": "alert, retry, backfill, or quarantine",
+          "x": 1160,
+          "y": 240,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "condition": "job failure, stale source, row-count anomaly",
+            "severity": "warn/fail",
+            "owner": "",
+            "action": "notify owner and preserve replay path",
+            "channel": "Slack or incident channel",
+            "promotedToOverview": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "elt_ingest_e_contract_runner",
+          "from": "elt_ingest_source_contract",
+          "to": "elt_ingest_runner",
+          "label": "batch",
+          "kind": "batch"
+        },
+        {
+          "id": "elt_ingest_e_runner_state",
+          "from": "elt_ingest_runner",
+          "to": "elt_ingest_state",
+          "label": "run state",
+          "kind": "batch"
+        },
+        {
+          "id": "elt_ingest_e_failure_runner",
+          "from": "elt_ingest_failure",
+          "to": "elt_ingest_runner",
+          "label": "monitors",
+          "kind": "flow"
+        }
+      ]
+    },
+    "area_snowflake": {
+      "title": "Data Warehouse Detail",
+      "nodes": [
+        {
+          "id": "elt_dw_raw_area",
+          "label": "Raw",
+          "type": "area",
+          "notes": "Source records as loaded.",
+          "x": 60,
+          "y": 80,
+          "width": 360,
+          "height": 680,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "areaKind": "warehouse",
+            "owner": "",
+            "freshness": "",
+            "sla": "",
+            "status": ""
+          }
+        },
+        {
+          "id": "elt_dw_stg_area",
+          "label": "Staging",
+          "type": "area",
+          "notes": "Rename, cast, deduplicate.",
+          "x": 460,
+          "y": 80,
+          "width": 360,
+          "height": 680,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "areaKind": "warehouse",
+            "owner": "",
+            "freshness": "",
+            "sla": "",
+            "status": ""
+          }
+        },
+        {
+          "id": "elt_dw_star_area",
+          "label": "Dimensional Model",
+          "type": "area",
+          "notes": "Facts and dimensions.",
+          "x": 860,
+          "y": 80,
+          "width": 760,
+          "height": 680,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "areaKind": "warehouse",
+            "owner": "",
+            "freshness": "",
+            "sla": "",
+            "status": ""
+          }
+        },
+        {
+          "id": "elt_dw_mart_area",
+          "label": "Metrics + Marts",
+          "type": "area",
+          "notes": "Business-facing outputs.",
+          "x": 1660,
+          "y": 80,
+          "width": 500,
+          "height": 680,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "areaKind": "warehouse",
+            "owner": "",
+            "freshness": "",
+            "sla": "",
+            "status": ""
+          }
+        },
+        {
+          "id": "elt_dw_raw_orders",
+          "label": "raw_orders",
+          "type": "table",
+          "notes": "append-only source records",
+          "x": 100,
+          "y": 180,
+          "width": 300,
+          "height": 230,
+          "columns": "order_id string\ncustomer_id string\norder_total number\nupdated_at timestamp\n_ingested_at timestamp",
+          "grain": "one row per source record loaded",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "updated_at, _ingested_at",
+          "tests": "not_null: order_id; not_null: _ingested_at",
+          "details": {
+            "owner": "",
+            "layer": "raw",
+            "loadPattern": "append",
+            "freshness": "daily or hourly",
+            "partitioning": "",
+            "promotedToOverview": true
+          }
+        },
+        {
+          "id": "elt_dw_stg_orders",
+          "label": "stg_orders",
+          "type": "table",
+          "notes": "clean latest order state",
+          "x": 500,
+          "y": 180,
+          "width": 310,
+          "height": 240,
+          "columns": "order_id string\ncustomer_id string\norder_total number\ncreated_at timestamp\nupdated_at timestamp",
+          "grain": "one row per order",
+          "primaryKey": "order_id",
+          "foreignKeys": "customer_id",
+          "timestamps": "created_at, updated_at",
+          "tests": "not_null: order_id; unique: order_id",
+          "details": {
+            "owner": "",
+            "layer": "staging",
+            "loadPattern": "dedup latest from raw",
+            "freshness": "",
+            "partitioning": "",
+            "promotedToOverview": false
+          }
+        },
+        {
+          "id": "elt_dw_fct_orders",
+          "label": "fct_orders",
+          "type": "table",
+          "notes": "order fact",
+          "x": 1060,
+          "y": 290,
+          "width": 360,
+          "height": 270,
+          "columns": "order_id string\ndate_key date\ncustomer_key string\nproduct_key string\norder_total number",
+          "grain": "one row per order",
+          "primaryKey": "order_id",
+          "foreignKeys": "date_key, customer_key, product_key",
+          "timestamps": "",
+          "tests": "not_null: order_id; unique: order_id; relationships: date_key, customer_key, product_key",
+          "details": {
+            "owner": "",
+            "layer": "fact",
+            "loadPattern": "full refresh from staging",
+            "freshness": "",
+            "partitioning": "",
+            "promotedToOverview": true
+          }
+        },
+        {
+          "id": "elt_dw_dim_date",
+          "label": "dim_date",
+          "type": "table",
+          "notes": "calendar dimension",
+          "x": 900,
+          "y": 140,
+          "width": 280,
+          "height": 210,
+          "columns": "date_key date\nmonth_start_date date\nyear number",
+          "grain": "one row per calendar date",
+          "primaryKey": "date_key",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "not_null: date_key; unique: date_key",
+          "details": {
+            "owner": "",
+            "layer": "dimension",
+            "loadPattern": "",
+            "freshness": "",
+            "partitioning": "",
+            "promotedToOverview": false
+          }
+        },
+        {
+          "id": "elt_dw_dim_product",
+          "label": "dim_product",
+          "type": "table",
+          "notes": "product dimension",
+          "x": 1260,
+          "y": 140,
+          "width": 300,
+          "height": 220,
+          "columns": "product_key string\nproduct_id string\nproduct_name string\ncategory string",
+          "grain": "one row per product",
+          "primaryKey": "product_key",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "not_null: product_key; unique: product_key",
+          "details": {
+            "owner": "",
+            "layer": "dimension",
+            "loadPattern": "snapshot or full refresh",
+            "freshness": "",
+            "partitioning": "",
+            "promotedToOverview": false
+          }
+        },
+        {
+          "id": "elt_dw_mart_daily_sales",
+          "label": "mart_daily_sales",
+          "type": "table",
+          "notes": "business-facing sales mart",
+          "x": 1700,
+          "y": 210,
+          "width": 330,
+          "height": 230,
+          "columns": "date_key date\norder_count number\ngross_revenue number",
+          "grain": "one row per day",
+          "primaryKey": "date_key",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "not_null: date_key; unique: date_key",
+          "details": {
+            "owner": "",
+            "layer": "mart",
+            "loadPattern": "",
+            "freshness": "daily by reporting SLA",
+            "partitioning": "",
+            "promotedToOverview": true
+          }
+        },
+        {
+          "id": "elt_dw_metric_revenue",
+          "label": "Gross Revenue",
+          "type": "metric",
+          "notes": "sum of order revenue",
+          "x": 1700,
+          "y": 520,
+          "width": 280,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "definition": "Sum of order_total.",
+            "numerator": "sum(order_total)",
+            "denominator": "",
+            "dimensions": "date, product",
+            "owner": "",
+            "promotedToOverview": true
+          }
+        },
+        {
+          "id": "elt_dw_monitor",
+          "label": "dbt Tests + Freshness",
+          "type": "quality",
+          "notes": "freshness, unique, relationships",
+          "x": 980,
+          "y": 610,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "checks": "freshness or dbt test failure",
+            "gate": "warn/fail based on criticality",
+            "severity": "warn or fail",
+            "targetScope": "tables/models",
+            "owner": "",
+            "action": "investigate load or model",
+            "channel": "Slack",
+            "promotedToOverview": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "elt_dw_e_raw_stg",
+          "from": "elt_dw_raw_orders",
+          "to": "elt_dw_stg_orders",
+          "label": "dedup/cast",
+          "kind": "batch"
+        },
+        {
+          "id": "elt_dw_e_stg_fact",
+          "from": "elt_dw_stg_orders",
+          "to": "elt_dw_fct_orders",
+          "label": "model",
+          "kind": "batch"
+        },
+        {
+          "id": "elt_dw_e_date_fact",
+          "from": "elt_dw_dim_date",
+          "to": "elt_dw_fct_orders",
+          "label": "date_key",
+          "kind": "flow"
+        },
+        {
+          "id": "elt_dw_e_product_fact",
+          "from": "elt_dw_dim_product",
+          "to": "elt_dw_fct_orders",
+          "label": "product_key",
+          "kind": "flow"
+        },
+        {
+          "id": "elt_dw_e_fact_mart",
+          "from": "elt_dw_fct_orders",
+          "to": "elt_dw_mart_daily_sales",
+          "label": "aggregate",
+          "kind": "batch"
+        },
+        {
+          "id": "elt_dw_e_mart_metric",
+          "from": "elt_dw_mart_daily_sales",
+          "to": "elt_dw_metric_revenue",
+          "label": "defines",
+          "kind": "flow"
+        },
+        {
+          "id": "elt_dw_e_tests_fact",
+          "from": "elt_dw_monitor",
+          "to": "elt_dw_fct_orders",
+          "label": "tests",
+          "kind": "flow"
+        }
+      ]
+    },
+    "area_consumers": {
+      "title": "Serving Detail",
+      "nodes": [
+        {
+          "id": "elt_serve_mart",
+          "label": "Gold Mart",
+          "type": "table",
+          "notes": "analytics-ready table",
+          "x": 110,
+          "y": 240,
+          "width": 330,
+          "height": 230,
+          "columns": "date_key date\nmetric_value number",
+          "grain": "one row per reporting grain",
+          "primaryKey": "date_key",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "owner": "",
+            "layer": "mart",
+            "loadPattern": "",
+            "freshness": "daily by 8am",
+            "partitioning": "",
+            "promotedToOverview": true
+          }
+        },
+        {
+          "id": "elt_serve_metric",
+          "label": "Metric Definition",
+          "type": "metric",
+          "notes": "business metric",
+          "x": 520,
+          "y": 240,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "definition": "Business-approved metric.",
+            "numerator": "metric_value",
+            "denominator": "",
+            "dimensions": "date, product",
+            "owner": "analytics",
+            "promotedToOverview": true
+          }
+        },
+        {
+          "id": "elt_serve_dashboard",
+          "label": "BI Dashboard",
+          "type": "serve",
+          "notes": "BI consumer surface",
+          "x": 860,
+          "y": 220,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "audience": "business analysts",
+            "access": "BI",
+            "refreshSla": "daily by 8am",
+            "criticality": "medium",
+            "owner": "analytics",
+            "promotedToOverview": false
+          }
+        },
+        {
+          "id": "elt_serve_status",
+          "label": "Freshness Status",
+          "type": "monitor",
+          "notes": "user-visible stale data policy",
+          "x": 860,
+          "y": 450,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "details": {
+            "condition": "stale source or failed build",
+            "severity": "warn",
+            "owner": "",
+            "action": "label dashboard freshness",
+            "channel": "dashboard status",
+            "promotedToOverview": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "elt_serve_e_mart_metric",
+          "from": "elt_serve_mart",
+          "to": "elt_serve_metric",
+          "label": "defines",
+          "kind": "flow"
+        },
+        {
+          "id": "elt_serve_e_metric_dash",
+          "from": "elt_serve_metric",
+          "to": "elt_serve_dashboard",
+          "label": "exposes",
+          "kind": "flow"
+        },
+        {
+          "id": "elt_serve_e_status_dash",
+          "from": "elt_serve_status",
+          "to": "elt_serve_dashboard",
+          "label": "labels",
+          "kind": "flow"
+        }
+      ]
+    }
+  }
+}

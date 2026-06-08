@@ -1,0 +1,11 @@
+{
+  "name": "pipeflow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first data engineering pipeline whiteboard that builds to a single portable HTML file.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test.mjs"
+  }
+}

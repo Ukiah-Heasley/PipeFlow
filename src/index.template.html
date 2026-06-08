@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mock System Design Whiteboard</title>
+  <!-- PIPEFLOW_STYLES -->
+</head>
+<body>
+  <main class="app" id="app">
+    <aside class="sidebar">
+      <section class="panel-section">
+        <h2 class="panel-title">Board</h2>
+        <div class="stack">
+          <input id="boardTitle" aria-label="Board title" value="TrailShop pipeline">
+          <div class="mode-toggle">
+            <button id="modeInterview" class="active">Interview</button>
+            <button id="modeDocs">Docs</button>
+          </div>
+          <div class="row">
+            <button class="primary grow" id="addNode">Add Node</button>
+            <button class="grow" id="addTable">Add Table</button>
+          </div>
+          <div class="row">
+            <button class="grow" id="addArea">Add Area</button>
+            <button class="icon" id="autoLayout" title="Fit by type" aria-label="Fit by type">Fit</button>
+          </div>
+          <div class="row">
+            <button class="grow" id="linkMode">Link Mode</button>
+            <button class="grow" id="deleteSelected">Delete</button>
+          </div>
+          <div class="row">
+            <button class="grow" id="layoutSwimlanes">Clean Layout</button>
+            <button class="grow" id="openPalette">Cmd+K</button>
+          </div>
+          <div class="row">
+            <button class="grow" id="saveComponentPattern">Save Pattern</button>
+            <button class="grow" id="showQuickAddDocs">Quick Add Docs</button>
+          </div>
+          <button id="layoutStar">Snap Star View</button>
+          <p class="hint">Drag boxes. Drag the dot on a card or area to connect. Clean Layout tightens the board into pipeline stages.</p>
+        </div>
+      </section>
+
+      <details class="panel-section" open>
+        <summary class="panel-title">Quick Add</summary>
+        <div class="stack">
+          <textarea id="quickAddText" placeholder="Examples:&#10;Postgres[source] -> Airflow[ingest] -batch-> raw_orders[table] -> dbt[transform] -> Dashboard[serve]&#10;S3[source] -event-> SQS[ingest] -> Snowpipe[ingest] -> raw_events[table]"></textarea>
+          <button id="quickAdd">Add Flow</button>
+          <p class="hint">Use Name[type] or Name[type:subtype]. Edge kinds include movement and semantic links such as owns, runs, tests, monitors, and governs.</p>
+        </div>
+      </details>
+
+      <details class="panel-section">
+        <summary class="panel-title">Interview Checklist</summary>
+        <div class="checklist" id="interviewChecklist"></div>
+      </details>
+
+      <details class="panel-section" open>
+        <summary class="panel-title">Design Nudges</summary>
+        <div class="stack">
+          <select id="coachingMode" aria-label="Coaching level">
+            <option value="quiet">Quiet coaching</option>
+            <option value="full">Full coaching</option>
+            <option value="off">Coaching off</option>
+          </select>
+          <div class="nudge-list" id="designNudges"></div>
+        </div>
+      </details>
+
+      <details class="panel-section">
+        <summary class="panel-title">Types</summary>
+        <div class="pill-list">
+          <span class="pill">source</span>
+          <span class="pill">contract</span>
+          <span class="pill">ingest</span>
+          <span class="pill">store</span>
+          <span class="pill">orchestrate</span>
+          <span class="pill">transform</span>
+          <span class="pill">quality</span>
+          <span class="pill">serve</span>
+          <span class="pill">monitor</span>
+          <span class="pill">metric</span>
+          <span class="pill">catalog</span>
+          <span class="pill">table</span>
+          <span class="pill">area</span>
+        </div>
+      </details>
+
+      <details class="panel-section">
+        <summary class="panel-title">Card Templates</summary>
+        <div class="mini-grid">
+          <button data-template="source">Source</button>
+          <button data-template="contract">Contract</button>
+          <button data-template="ingest">Ingest</button>
+          <button data-template="orchestrate">DAG</button>
+          <button data-template="table">Table</button>
+          <button data-special-template="dbt-project">dbt Project</button>
+          <button data-special-template="dbt-model">dbt Model</button>
+          <button data-special-template="dbt-snapshot">dbt Snapshot</button>
+          <button data-special-template="metrics-area">Metrics Area</button>
+          <button data-special-template="dbt-metric">dbt Metric</button>
+          <button data-special-template="airflow-dag">Airflow DAG</button>
+          <button data-special-template="airflow-task-group">Task Group</button>
+          <button data-special-template="airflow-task">Airflow Task</button>
+          <button data-special-template="airflow-sensor">Airflow Sensor</button>
+          <button data-special-template="dbt-tests">dbt Tests</button>
+          <button data-template="quality">Quality</button>
+          <button data-template="metric">Metric</button>
+          <button data-template="catalog">Catalog</button>
+          <button data-template="monitor">Monitor</button>
+          <button data-template="serve">Serve</button>
+        </div>
+      </details>
+
+      <details class="panel-section" open>
+        <summary class="panel-title">Common Patterns</summary>
+        <div class="stack">
+          <div class="starter-group" id="customPatternsGroup">
+            <p class="starter-group-title">Your Patterns</p>
+            <div class="stack" id="customPatterns"></div>
+          </div>
+          <div class="starter-group">
+            <p class="starter-group-title">Overview Patterns</p>
+            <button class="starter-card" data-pattern="overview-batch-warehouse">
+              <strong>Batch Warehouse Overview</strong>
+              <span>Source -> ingest -> warehouse -> dashboard</span>
+            </button>
+            <button class="starter-card" data-pattern="s3-snowpipe">
+              <strong>S3 to Snowpipe</strong>
+              <span>S3 -> SQS -> Snowpipe -> raw table</span>
+            </button>
+            <button class="starter-card" data-pattern="postgres-airflow">
+              <strong>Postgres Extract</strong>
+              <span>Postgres -> Airflow -> raw table</span>
+            </button>
+            <button class="starter-card" data-pattern="api-fivetran">
+              <strong>API Connector</strong>
+              <span>API -> Fivetran -> raw table</span>
+            </button>
+            <button class="starter-card" data-pattern="kinesis-firehose">
+              <strong>Kinesis Landing</strong>
+              <span>Kinesis -> Firehose -> S3</span>
+            </button>
+          </div>
+          <div class="starter-group">
+            <p class="starter-group-title">Detail Patterns</p>
+            <button class="starter-card" data-pattern="warehouse-detail">
+              <strong>Warehouse Detail</strong>
+              <span>raw -> stg -> int -> mart + checks</span>
+            </button>
+            <button class="starter-card" data-pattern="source-detail">
+              <strong>Source Detail</strong>
+              <span>tables -> access pattern -> extract contract</span>
+            </button>
+            <button class="starter-card" data-pattern="observability-detail">
+              <strong>Observability Detail</strong>
+              <span>freshness, volume, tests, incidents</span>
+            </button>
+            <button class="starter-card" data-pattern="dbt-medallion">
+              <strong>dbt Medallion</strong>
+              <span>raw -> stg -> int -> mart</span>
+            </button>
+            <button class="starter-card" data-pattern="star-model">
+              <strong>Star Model</strong>
+              <span>fact in center, dimensions around it</span>
+            </button>
+          </div>
+          <div class="starter-group">
+            <p class="starter-group-title">Governance + Ops</p>
+            <button class="starter-card" data-pattern="data-contract-boundary">
+              <strong>Data Contract Boundary</strong>
+              <span>producer -> contract -> ingest -> raw</span>
+            </button>
+            <button class="starter-card" data-pattern="orchestration-control-plane">
+              <strong>Orchestration Control Plane</strong>
+              <span>DAG, sensors, run metadata, SLA</span>
+            </button>
+            <button class="starter-card" data-pattern="quality-gate">
+              <strong>Quality Gate</strong>
+              <span>checks before publishing marts</span>
+            </button>
+            <button class="starter-card" data-pattern="semantic-layer">
+              <strong>Semantic Layer</strong>
+              <span>mart -> metrics -> semantic layer -> BI</span>
+            </button>
+            <button class="starter-card" data-pattern="catalog-governance">
+              <strong>Catalog + Governance</strong>
+              <span>catalog, lineage, classification, access</span>
+            </button>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel-section">
+        <summary class="panel-title">Areas</summary>
+        <div class="stack">
+          <div class="split-buttons">
+            <button id="addSourceArea">Source</button>
+            <button id="addCloudArea">Cloud</button>
+          </div>
+          <button id="addWarehouseArea">Data Warehouse</button>
+          <p class="hint">Areas are visual grouping boxes. Drag them behind entities to show ownership or platform boundaries.</p>
+        </div>
+      </details>
+
+      <details class="panel-section">
+        <summary class="panel-title">Starter Patterns</summary>
+        <div class="stack">
+          <div class="starter-group">
+            <p class="starter-group-title">Warehouse + Lakehouse</p>
+            <button class="starter-card" data-load-starter="sample-elt-pipeline">
+              <strong>ELT Warehouse</strong>
+              <span>Source -> raw warehouse -> dbt -> marts</span>
+            </button>
+            <button class="starter-card" data-load-starter="sample-etl-lakehouse">
+              <strong>ETL Lakehouse</strong>
+              <span>S3 landing -> Spark/Glue -> Iceberg medallion</span>
+            </button>
+          </div>
+          <div class="starter-group">
+            <p class="starter-group-title">Streaming</p>
+            <button class="starter-card" data-load-starter="sample-streaming-snowflake">
+              <strong>Streaming Snowflake</strong>
+              <span>Kinesis -> Snowpipe Streaming -> Streams/Tasks</span>
+            </button>
+            <button class="starter-card" data-load-starter="sample-streaming-lakehouse-aws">
+              <strong>Streaming Lakehouse AWS</strong>
+              <span>Kinesis/MSK -> Flink/Spark -> Iceberg tables</span>
+            </button>
+          </div>
+          <div class="starter-group">
+            <p class="starter-group-title">Previous Mock</p>
+            <button class="starter-card" id="loadTrailshop">
+              <strong>TrailShop Daily Sales</strong>
+              <span>Postgres, S3 CSV, payments, Snowflake, dbt</span>
+            </button>
+          </div>
+          <p class="hint" id="starterStatus"></p>
+          <button id="clearBoard" class="danger">Clear Board</button>
+        </div>
+      </details>
+
+      <section class="panel-section">
+        <h2 class="panel-title">Saved Boards</h2>
+        <div class="stack">
+          <button id="saveBoardSnapshot">Save Current Board</button>
+          <div class="saved-list" id="savedBoards"></div>
+          <p class="hint">Saved boards live in this browser's local storage. Download JSON when you want a file.</p>
+        </div>
+      </section>
+    </aside>
+
+    <section class="canvas-wrap" aria-label="Diagram canvas">
+      <div class="topbar">
+        <div>
+          <button id="toggleLeftPanel" title="Show or hide the tools panel" aria-label="Show or hide tools panel">Tools</button>
+          <button id="zoomOut" title="Zoom out" aria-label="Zoom out">-</button>
+          <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="resetView" title="Reset zoom" aria-label="Reset zoom">100%</button>
+          <button id="fitBoard" title="Fit the full diagram" aria-label="Fit full diagram">Fit</button>
+          <button id="fitSelected" title="Fit the selected card" aria-label="Fit selected card">Sel</button>
+        </div>
+        <div class="breadcrumb-bar">
+          <button id="goOverview">Overview</button>
+          <span class="breadcrumb-label" id="activeScopeLabel">Pipeline Overview</span>
+        </div>
+        <div>
+          <button id="undoAction" title="Undo last board action" aria-label="Undo last board action">Undo</button>
+          <button id="toggleRightPanel" title="Show or hide the inspector panel" aria-label="Show or hide inspector panel">Inspector</button>
+          <button id="focusCanvas" title="Hide side panels" aria-label="Focus canvas">Focus</button>
+          <button id="copyMermaid">Copy Mermaid</button>
+          <button id="copyHandoff">Copy AI Handoff</button>
+          <button id="presentationMode">Present</button>
+        </div>
+      </div>
+      <div id="canvas">
+        <div class="board" id="board">
+          <svg class="edges" id="edges" aria-hidden="true">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#6c7d72"></path>
+              </marker>
+            </defs>
+          </svg>
+          <div class="empty-state" id="emptyState">
+            <div>
+              <h1>Mock interview whiteboard</h1>
+              <p>Add nodes as you talk, export the board, and ask Codex to clean it up or extend it without losing your original design intent.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="minimap" id="minimap" aria-label="Board minimap">
+        <div class="minimap-title">
+          <span>Map</span>
+          <span id="minimapStats">0 cards</span>
+        </div>
+        <svg id="minimapSvg" viewBox="0 0 4200 2400" role="img" aria-label="Miniature board overview"></svg>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <section class="panel-section">
+        <h2 class="panel-title">Inspector</h2>
+        <div class="stack" id="nodeEditor">
+          <p class="hint">Select a node to edit its label, type, and notes.</p>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="panel-title">Export</h2>
+        <div class="stack">
+          <div class="split-buttons">
+            <button id="showJson">JSON</button>
+            <button id="showMermaid">Mermaid</button>
+          </div>
+          <div class="split-buttons">
+            <button id="showDebrief">Debrief</button>
+            <button id="showDocs">Docs Markdown</button>
+          </div>
+          <textarea class="output" id="exportText" spellcheck="false" aria-label="Export output"></textarea>
+          <div class="row">
+            <button class="grow" id="copyExport">Copy</button>
+            <button class="grow" id="downloadJson">Download Export</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="panel-title">AI Handoff</h2>
+        <div class="stack">
+          <textarea id="aiInstruction" placeholder="Example: Clean this into a left-to-right daily sales pipeline and add missing observability nodes I explicitly mention here..."></textarea>
+          <button id="buildHandoff">Build Handoff Prompt</button>
+          <p class="hint">Copy this prompt to Codex. Ask for updated board JSON, then paste it below and import.</p>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="panel-title">Import</h2>
+        <div class="stack">
+          <textarea class="output" id="importText" spellcheck="false" placeholder="Paste board JSON here"></textarea>
+          <button id="importJson">Import JSON</button>
+          <p class="status" id="status"></p>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="palette-backdrop" id="paletteBackdrop" aria-hidden="true">
+    <div class="palette" role="dialog" aria-label="Command palette">
+      <input id="paletteInput" aria-label="Command palette search" placeholder="Type a command, pattern, or card template">
+      <div class="palette-results" id="paletteResults"></div>
+    </div>
+  </div>
+
+  <!-- PIPEFLOW_STARTERS -->
+  <!-- PIPEFLOW_APP -->
+</body>
+</html>
