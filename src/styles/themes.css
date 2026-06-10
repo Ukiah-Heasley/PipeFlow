@@ -110,82 +110,169 @@
 
 [data-theme="nord-canvas"] {
   --font-display: var(--font-ui);
-  --bg: #2e3440;
-  --panel: #3b4252;
+  --bg: #272c36;
+  --panel: #2e3440;
   --panel-2: #343b48;
-  --ink: #eceff4;
-  --muted: #a8b0bd;
-  --line: #4c566a;
-  --accent: #88c0d0;
-  --accent-soft: rgba(136, 192, 208, 0.28);
-  --accent-2: #ebcb8b;
-  --warn: #ebcb8b;
-  --btn-on-accent: #2e3440;
-  --shadow: 0 2px 12px rgba(15, 17, 21, 0.28);
+  --node-bg: #3d4654;
+  --ink: #f0f4f8;
+  --muted: #c2c9d4;
+  --line: #5a6478;
+  --accent: #8ecae6;
+  --accent-soft: rgba(142, 202, 230, 0.34);
+  --accent-2: #f0d58c;
+  --warn: #f0d58c;
+  --btn-on-accent: #1e2430;
+  --shadow: 0 2px 14px rgba(0, 0, 0, 0.34);
   --radius: 7px;
   --canvas-bg:
-    linear-gradient(rgba(76, 86, 106, 0.35) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(76, 86, 106, 0.35) 1px, transparent 1px),
-    #2e3440;
+    linear-gradient(rgba(90, 100, 120, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90, 100, 120, 0.22) 1px, transparent 1px),
+    #272c36;
   --canvas-grid-size: 32px 32px;
-  --topbar-bg: rgba(59, 66, 82, 0.94);
-  --input-bg: #2e3440;
-  --edge-default: #6e7686;
-  --edge-movement: #8fbcbb;
-  --edge-semantic: #6e7686;
-  --edge-label: #e5e9f0;
-  --edge-label-halo: rgba(46, 52, 64, 0.9);
-  --edge-arrow: #8fbcbb;
-  --area-bg: rgba(136, 192, 208, 0.06);
-  --area-border: rgba(136, 192, 208, 0.45);
-  --area-head-bg: rgba(52, 59, 72, 0.72);
-  --node-shadow: 0 2px 12px rgba(15, 17, 21, 0.28);
-  --node-pattern: rgba(136, 192, 208, 0.05);
-  --minimap-bg: #2e3440;
-  --minimap-grid: rgba(76, 86, 106, 0.35);
-  --minimap-node: rgba(143, 188, 187, 0.62);
-  --minimap-area-fill: rgba(136, 192, 208, 0.08);
-  --minimap-area-stroke: rgba(136, 192, 208, 0.38);
-  --palette-backdrop: rgba(15, 17, 21, 0.45);
-  --c-source: #81a1c1;
-  --c-ingest: #ebcb8b;
-  --c-store: #8fbcbb;
-  --c-compute: #8fbcbb;
-  --c-transform: #b48ead;
-  --c-orchestrate: #ebcb8b;
-  --c-contract: #a3be8c;
-  --c-quality: #a3be8c;
-  --c-catalog: #b48ead;
-  --c-serve: #bf616a;
-  --c-monitor: #a8b0bd;
-  --c-metric: #ebcb8b;
-  --c-table: #81a1c1;
-  --c-area: #88c0d0;
+  --topbar-bg: rgba(46, 52, 64, 0.96);
+  --input-bg: #343b48;
+  --subtle-line: rgba(90, 100, 120, 0.55);
+  --chip-line: rgba(90, 100, 120, 0.62);
+  --chip-bg: rgba(52, 59, 72, 0.92);
+  --badge-line: rgba(90, 100, 120, 0.7);
+  --badge-bg: rgba(52, 59, 72, 0.95);
+  --badge-ink: #d8dee9;
+  --connect-handle-ring: #f0f4f8;
+  --connect-handle-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --edge-default: #8b93a3;
+  --edge-movement: #9bd4d3;
+  --edge-semantic: #9aa3b2;
+  --edge-label: #f0f4f8;
+  --edge-label-halo: rgba(39, 44, 54, 0.94);
+  --edge-arrow: #9bd4d3;
+  --area-bg: rgba(142, 202, 230, 0.07);
+  --area-border: rgba(142, 202, 230, 0.52);
+  --area-head-bg: rgba(52, 59, 72, 0.88);
+  --node-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 18px rgba(0, 0, 0, 0.32);
+  --node-pattern: rgba(142, 202, 230, 0.06);
+  --minimap-bg: #272c36;
+  --minimap-grid: rgba(90, 100, 120, 0.22);
+  --minimap-node: rgba(155, 212, 211, 0.72);
+  --minimap-area-fill: rgba(142, 202, 230, 0.1);
+  --minimap-area-stroke: rgba(142, 202, 230, 0.45);
+  --palette-backdrop: rgba(10, 12, 16, 0.58);
+  --c-source: #8eb5d9;
+  --c-ingest: #f0d58c;
+  --c-store: #9bd4d3;
+  --c-compute: #9bd4d3;
+  --c-transform: #c8a2c8;
+  --c-orchestrate: #f0d58c;
+  --c-contract: #b5d39a;
+  --c-quality: #b5d39a;
+  --c-catalog: #c8a2c8;
+  --c-serve: #d0878a;
+  --c-monitor: #c2c9d4;
+  --c-metric: #f0d58c;
+  --c-table: #8eb5d9;
+  --c-area: #8ecae6;
+}
+
+[data-theme="nord-canvas"] .edge-path {
+  stroke-width: 2.25;
+}
+
+[data-theme="nord-canvas"] .edge-path.semantic,
+[data-theme="nord-canvas"] .edge-path.depends,
+[data-theme="nord-canvas"] .edge-path.governs,
+[data-theme="nord-canvas"] .edge-path.contracts {
+  stroke-width: 2;
+  opacity: 0.92;
+}
+
+[data-theme="nord-canvas"] .edge-label {
+  font-size: 14px;
+  stroke-width: 10px;
+}
+
+[data-theme="nord-canvas"] .node-title {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+[data-theme="nord-canvas"] .node-type {
+  color: #aeb6c4;
+}
+
+[data-theme="nord-canvas"] .node-body {
+  color: var(--muted);
+}
+
+[data-theme="nord-canvas"] .panel-title {
+  color: #aeb6c4;
+  font-weight: 750;
+}
+
+[data-theme="nord-canvas"] .hint,
+[data-theme="nord-canvas"] .breadcrumb-label,
+[data-theme="nord-canvas"] .status {
+  color: var(--muted);
 }
 
 [data-theme="nord-canvas"] .mode-toggle button.active,
 [data-theme="nord-canvas"] button.primary {
   background: #5e81ac;
   border-color: #5e81ac;
+  color: #f0f4f8;
+}
+
+[data-theme="nord-canvas"] button.danger {
+  color: #e8b4b8;
+  border-color: rgba(208, 135, 138, 0.55);
+  background: rgba(191, 97, 106, 0.14);
 }
 
 [data-theme="nord-canvas"] .nudge {
-  border-color: #4c566a;
+  border-color: #5a6478;
   background: #343b48;
-  color: #d8dee9;
+  color: #e2e7ef;
 }
 
 [data-theme="nord-canvas"] .nudge.ok {
-  border-color: rgba(163, 190, 140, 0.45);
-  background: rgba(163, 190, 140, 0.12);
-  color: #a3be8c;
+  border-color: rgba(181, 211, 154, 0.5);
+  background: rgba(181, 211, 154, 0.14);
+  color: #c8e0b0;
 }
 
-[data-theme="nord-canvas"] .badge,
-[data-theme="nord-canvas"] .badge-neutral {
-  border-color: #4c566a;
-  background: #343b48;
-  color: #d8dee9;
+[data-theme="nord-canvas"] .badge-risk {
+  border-color: rgba(208, 135, 138, 0.55);
+  background: rgba(191, 97, 106, 0.18);
+  color: #f0c5c8;
+}
+
+[data-theme="nord-canvas"] .badge-warn {
+  border-color: rgba(240, 213, 140, 0.45);
+  background: rgba(235, 203, 139, 0.14);
+  color: #f5e3b0;
+}
+
+[data-theme="nord-canvas"] .badge-serve {
+  border-color: rgba(208, 135, 138, 0.45);
+  background: rgba(191, 97, 106, 0.12);
+  color: #ecc4c6;
+}
+
+[data-theme="nord-canvas"] .badge-raw {
+  border-color: rgba(142, 181, 217, 0.45);
+  background: rgba(129, 161, 193, 0.14);
+  color: #c5ddf5;
+}
+
+[data-theme="nord-canvas"] .badge-clean {
+  border-color: rgba(155, 212, 211, 0.45);
+  background: rgba(143, 188, 187, 0.14);
+  color: #c8efee;
+}
+
+[data-theme="nord-canvas"] .badge-neutral,
+[data-theme="nord-canvas"] .badge {
+  border-color: var(--badge-line);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
 }
 
 [data-theme="nord-canvas"] input,
@@ -193,12 +280,34 @@
 [data-theme="nord-canvas"] select {
   background: var(--input-bg);
   color: var(--ink);
+  border-color: var(--line);
+}
+
+[data-theme="nord-canvas"] .output {
+  background: #2a303c;
+  color: #e8edf4;
+  border-color: var(--line);
 }
 
 [data-theme="nord-canvas"] .topbar button.active {
   background: #5e81ac;
   border-color: #5e81ac;
-  color: var(--btn-on-accent);
+  color: #f0f4f8;
+}
+
+[data-theme="nord-canvas"] .docs-mode .node.area {
+  border-color: rgba(142, 202, 230, 0.38);
+  background: rgba(52, 59, 72, 0.72);
+}
+
+[data-theme="nord-canvas"] .node.contract,
+[data-theme="nord-canvas"] .node.compute,
+[data-theme="nord-canvas"] .node.orchestrate,
+[data-theme="nord-canvas"] .node.quality,
+[data-theme="nord-canvas"] .node.catalog {
+  background:
+    linear-gradient(180deg, var(--node-bg), var(--panel-2)),
+    repeating-linear-gradient(135deg, var(--node-pattern) 0, var(--node-pattern) 6px, transparent 6px, transparent 12px);
 }
 
 body {
