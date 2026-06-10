@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="campus-paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme Compatibility — PipeFlow UI v3</title>
+  <link rel="stylesheet" href="_shared-ui-mock.css">
+  <link rel="stylesheet" href="_canvas-explore.css">
+  <link rel="stylesheet" href="_canvas-v3-locked.css">
+  <link rel="stylesheet" href="_canvas-v3-themes.css">
+  <style>
+    .mock-page { padding-top: 56px; }
+    .theme-panel-canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    <span>UI MOCK — v3 across all themes</span>
+    <span><a href="05-full-layout-v3.html">Full layout</a> · <a href="index.html">Index</a></span>
+  </div>
+
+  <div class="mock-page">
+    <h1 class="mock-title">Theme compatibility</h1>
+    <p class="mock-lead">Rail cards, A+D areas, orthogonal edges, and symmetrical pill halos — same markup, theme tokens per panel.</p>
+  </div>
+
+  <div class="theme-gallery" id="gallery"></div>
+
+  <script>
+    const themes = [
+      { id: "campus-paper", label: "Campus Paper" },
+      { id: "stone-gallery", label: "Stone Gallery" },
+      { id: "nord-canvas", label: "Nord Canvas" },
+      { id: "slate-focus", label: "Slate Focus" },
+      { id: "midnight-ops", label: "Midnight Ops" }
+    ];
+
+    const sceneSvg = `
+      <path class="e-ortho" d="M 72 72 H 118"/><path class="e-ortho" d="M 142 72 H 188"/>
+      <path class="e-ortho is-sel" d="M 212 72 H 268"/>
+      <polygon class="e-ortho-arrow is-sel" points="268,68 274,72 268,76"/>
+      <g class="e-lbl-wrap" data-lbl="flow" transform="translate(95, 72)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">cdc</text></g>
+      <g class="e-lbl-wrap" data-lbl="flow" transform="translate(165, 72)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">loads</text></g>
+      <g class="e-lbl-wrap is-sel" data-lbl="flow" transform="translate(240, 72)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">materializes</text></g>
+      <path class="e-ortho-meta" d="M 48 100 V 130 H 72 V 155"/>
+      <g class="e-lbl-wrap" data-lbl="meta" transform="translate(78, 118)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-meta">contracts</text></g>
+    `;
+
+    const gallery = document.getElementById("gallery");
+    themes.forEach(t => {
+      const panel = document.createElement("div");
+      panel.className = "theme-panel";
+      panel.dataset.theme = t.id;
+      panel.innerHTML = `
+        <div class="theme-panel-head">${t.label}</div>
+        <div class="theme-panel-canvas">
+          <svg viewBox="0 0 300 180" aria-hidden="true">${sceneSvg}</svg>
+          <div class="area-ad zone-raw" style="left:8px;top:28px;width:284px;height:100px;min-width:0;min-height:0">
+            <div class="area-label" style="font-size:11px;top:8px;left:12px">Raw Layer</div>
+          </div>
+          <div class="card-v2 source on-canvas" style="left:12px;top:52px">
+            <div class="c-head"><span class="c-title">Postgres</span></div>
+          </div>
+          <div class="card-v2 ingest on-canvas in-group zone-raw" style="left:108px;top:52px">
+            <div class="c-head"><span class="c-title">Debezium</span></div>
+          </div>
+          <div class="card-v2 store on-canvas in-group zone-raw" style="left:204px;top:52px">
+            <div class="c-head"><span class="c-title">RAW_CDC</span></div>
+          </div>
+        </div>`;
+      gallery.appendChild(panel);
+    });
+  </script>
+  <script src="_canvas-v3-labels.js"></script>
+</body>
+</html>

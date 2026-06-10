@@ -1,0 +1,276 @@
+/* LOCKED v3 — Campus Paper canvas system
+   Cards: Rail · Areas: A tint + D rail sync · Edges: E1 pills + E2 weight + orthogonal routing */
+
+:root {
+  /* ── Muted Berkeley (flow, UI, raw zones) ── */
+  --blue: #355a7a;
+  --blue-deep: #2f4f73;
+  --blue-soft: rgba(53, 90, 122, 0.12);
+  --blue-pill-bg: rgba(53, 90, 122, 0.09);
+  --blue-pill-line: rgba(53, 90, 122, 0.22);
+
+  /* ── Muted sage (store, quality, mart zones) ── */
+  --sage: #4a6b62;
+  --sage-deep: #3f5d55;
+  --sage-soft: rgba(74, 107, 98, 0.11);
+  --sage-pill-bg: rgba(74, 107, 98, 0.09);
+  --sage-pill-line: rgba(74, 107, 98, 0.22);
+
+  /* ── Warm paper accents (ingest, orchestrate, serve) ── */
+  --warm: #9a7d55;
+  --warm-deep: #7a6344;
+  --warm-soft: rgba(154, 125, 85, 0.12);
+
+  /* ── Gold — selection & governance ONLY ── */
+  --focus: #b07d2e;
+  --focus-soft: rgba(176, 125, 46, 0.2);
+  --focus-line: rgba(176, 125, 46, 0.45);
+
+  --accent: var(--blue);
+  --accent-soft: var(--blue-soft);
+  --accent-2: var(--focus);
+
+  --edge-flow: var(--blue);
+  --edge-flow-selected: var(--focus);
+  --edge-meta: rgba(154, 144, 136, 0.5);
+  --edge-meta-lane-offset: 48px;
+
+  /* Type rails — Berkeley + sage + warm paper, equal luminance ~42–48% L */
+  --rail-source: #3d5a72;      /* berkeley slate */
+  --rail-ingest: #9a7d55;      /* warm honey */
+  --rail-store: #4a6b62;       /* sage teal */
+  --rail-transform: #5c5a72;   /* muted plum-sage */
+  --rail-orchestrate: #7a6550; /* warm bark */
+  --rail-contract: #a08050;    /* governance wheat (rail; fill = gold) */
+  --rail-table: #3a6278;       /* berkeley lake */
+  --rail-quality: #5a6f5c;    /* sage moss */
+  --rail-metric: #7a6e58;      /* warm stone */
+  --rail-serve: #8a6348;       /* muted terracotta */
+  --rail-monitor: #5c6670;     /* blue-gray sage */
+  --rail-compute: #4a5f6e;     /* cool sage-blue */
+
+  /* Area A+D — tint wash + left rail + child sync */
+  --group-raw: rgba(53, 90, 122, 0.075);
+  --group-raw-rail: #4a6a85;
+  --group-raw-border: rgba(74, 106, 133, 0.34);
+  --group-mart: rgba(74, 107, 98, 0.08);
+  --group-mart-rail: #4a7a6a;
+  --group-mart-border: rgba(74, 122, 106, 0.32);
+  --group-gov: rgba(176, 125, 46, 0.08);
+  --group-gov-rail: #a08050;
+  --group-gov-border: rgba(160, 128, 80, 0.34);
+}
+
+/* ── Area A + D (locked) ── */
+.area-ad {
+  position: absolute;
+  border: none;
+  border-radius: 10px;
+  background: var(--group-bg, var(--group-raw));
+  box-shadow: none;
+  z-index: 1;
+  min-width: 480px;
+  min-height: 280px;
+}
+.area-ad::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--group-rail, var(--group-raw-rail));
+  border-radius: 10px 0 0 10px;
+}
+.area-ad .area-label {
+  position: absolute;
+  top: 12px; left: 18px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--group-ink, var(--blue-deep));
+  pointer-events: none;
+}
+.area-ad .area-label span {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.area-ad .area-desc {
+  position: absolute;
+  top: 34px; left: 18px;
+  font-size: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.area-ad .resize-handle {
+  position: absolute;
+  right: 4px; bottom: 4px;
+  width: 14px; height: 14px;
+  cursor: nwse-resize;
+  border-right: 2px solid var(--group-rail, var(--group-raw-rail));
+  border-bottom: 2px solid var(--group-rail, var(--group-raw-rail));
+  border-radius: 2px;
+  background: rgba(255, 252, 248, 0.85);
+  opacity: 0.7;
+}
+.area-ad.zone-raw { --group-bg: var(--group-raw); --group-rail: var(--group-raw-rail); --group-ink: var(--blue-deep); }
+.area-ad.zone-mart { --group-bg: var(--group-mart); --group-rail: var(--group-mart-rail); --group-ink: var(--sage-deep); }
+.area-ad.zone-gov { --group-bg: var(--group-gov); --group-rail: var(--group-gov-rail); --group-ink: var(--warm-deep); }
+
+.card-v2.in-group {
+  --rail: var(--group-rail, var(--group-raw-rail));
+  border-color: var(--group-border, var(--group-raw-border));
+}
+.card-v2.in-group.zone-raw { --group-rail: var(--group-raw-rail); --group-border: var(--group-raw-border); }
+.card-v2.in-group.zone-mart { --group-rail: var(--group-mart-rail); --group-border: var(--group-mart-border); }
+.card-v2.in-group.zone-sage { --group-rail: var(--group-mart-rail); --group-border: var(--group-mart-border); }
+
+.card-v2 .c-chip.is-sage {
+  background: var(--sage-pill-bg);
+  border-color: var(--sage-pill-line);
+  color: var(--sage-deep);
+}
+.card-v2 .c-chip.is-sage em { color: var(--sage-deep); }
+
+.card-v2.on-canvas {
+  position: absolute;
+  width: 200px;
+  z-index: 8;
+}
+
+/* ── Orthogonal edges (E1 + E2 + right angles) ── */
+.e-ortho {
+  fill: none;
+  stroke: var(--edge-flow);
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  opacity: 0.9;
+}
+.e-ortho.is-sel {
+  stroke: var(--edge-flow-selected);
+  stroke-width: 2.5;
+  opacity: 1;
+}
+.e-ortho-meta {
+  fill: none;
+  stroke: var(--edge-meta);
+  stroke-width: 1;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.e-ortho-junction {
+  fill: var(--card-bg);
+  stroke: var(--edge-flow);
+  stroke-width: 2;
+}
+.e-ortho-arrow {
+  fill: var(--blue);
+}
+.e-ortho-arrow.is-sel { fill: var(--focus); }
+
+/* Edge labels — symmetrical soft pill halo (auto-sized via _canvas-v3-labels.js) */
+.e-lbl-wrap {
+  font-family: var(--font-ui, Inter, ui-sans-serif, system-ui, sans-serif);
+}
+.e-lbl-halo {
+  fill: var(--lbl-halo-flow, rgba(255, 252, 248, 0.94));
+  stroke: none;
+  shape-rendering: geometricPrecision;
+}
+.e-lbl-wrap[data-lbl="meta"] .e-lbl-halo {
+  fill: var(--lbl-halo-meta, rgba(255, 252, 248, 0.9));
+}
+.e-lbl-wrap.is-sel .e-lbl-halo {
+  fill: var(--lbl-halo-flow-sel, rgba(255, 248, 238, 0.96));
+}
+.e-lbl {
+  dominant-baseline: central;
+  text-anchor: middle;
+  stroke: none;
+}
+.e-lbl-flow {
+  font-size: 11px;
+  font-weight: 650;
+  fill: var(--lbl-ink-flow, var(--blue-deep));
+}
+.e-lbl-wrap.is-sel .e-lbl-flow {
+  fill: var(--focus);
+  font-weight: 700;
+}
+.e-lbl-meta {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--lbl-ink-meta, var(--muted));
+}
+
+.locked-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--focus);
+  border: 1px solid var(--focus-line);
+  background: rgba(176, 125, 46, 0.08);
+  border-radius: 4px;
+  padding: 3px 8px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.palette-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.palette-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.palette-chip .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.palette-chip strong { color: var(--ink); font-size: 11px; }
+
+.edge-brainstorm {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 960px) { .edge-brainstorm { grid-template-columns: 1fr; } }
+.edge-variant {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+}
+.edge-variant.is-locked {
+  border-color: var(--focus-line);
+  box-shadow: 0 0 0 1px rgba(176, 125, 46, 0.12);
+}
+.edge-variant h4 { margin: 0 0 4px; font-size: 13px; }
+.edge-variant .ev-tag {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--focus);
+  margin-bottom: 8px;
+}
+.edge-variant p { margin: 0 0 10px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+.edge-variant svg { width: 100%; height: auto; }

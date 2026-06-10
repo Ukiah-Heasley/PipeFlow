@@ -260,252 +260,7 @@
           z-index: 4;
         }
 
-        .edge-path {
-          fill: none;
-          stroke: var(--edge-default, #5d6a63);
-          stroke-width: 2;
-          pointer-events: stroke;
-        }
-
-        .edge-path.flow,
-        .edge-path.batch,
-        .edge-path.stream,
-        .edge-path.file,
-        .edge-path.event,
-        .edge-path.read,
-        .edge-path.write,
-        .edge-path.loads,
-        .edge-path.publishes,
-        .edge-path.materializes,
-        .edge-path.queries,
-        .edge-path.serves,
-        .edge-path.quarantine,
-        .edge-path.replay {
-          stroke: var(--edge-movement);
-        }
-
-        .edge-path.owns,
-        .edge-path.runs,
-        .edge-path.builds,
-        .edge-path.tests,
-        .edge-path.monitors,
-        .edge-path.governs,
-        .edge-path.catalogs,
-        .edge-path.secures,
-        .edge-path.documents,
-        .edge-path.contracts,
-        .edge-path.belongs,
-        .edge-path.reconcile,
-        .edge-path.restate {
-          stroke: var(--edge-semantic);
-        }
-
-        .edge-path.selected {
-          stroke: var(--accent-2);
-          stroke-width: 3;
-        }
-
-        .edge-path.stream {
-          stroke-width: 2.5;
-        }
-
-        .edge-path.cdc {
-          stroke-dasharray: 8 5;
-        }
-
-        .edge-path.api {
-          stroke-dasharray: 4 4;
-        }
-
-        .edge-path.file {
-          stroke-dasharray: 10 4;
-        }
-
-        .edge-path.event {
-          stroke-dasharray: 2 5;
-        }
-
-        .edge-path.read,
-        .edge-path.queries {
-          stroke-dasharray: 5 4;
-        }
-
-        .edge-path.emits,
-        .edge-path.triggers,
-        .edge-path.schedules {
-          stroke-dasharray: 7 4;
-        }
-
-        .edge-path.depends,
-        .edge-path.retries,
-        .edge-path.alerts {
-          stroke-dasharray: 3 5;
-        }
-
-        .edge-path.owns,
-        .edge-path.belongs {
-          stroke-dasharray: 7 7;
-        }
-
-        .edge-path.runs {
-          stroke-dasharray: 10 5;
-        }
-
-        .edge-path.builds {
-          stroke-dasharray: 9 4;
-        }
-
-        .edge-path.tests {
-          stroke-dasharray: 3 5;
-        }
-
-        .edge-path.monitors {
-          stroke-dasharray: 2 6;
-        }
-
-        .edge-path.governs {
-          stroke-dasharray: 12 5;
-        }
-
-        .edge-path.catalogs,
-        .edge-path.secures,
-        .edge-path.documents,
-        .edge-path.contracts {
-          stroke-dasharray: 8 5;
-        }
-
-        .edge-path.dir-none {
-          stroke-dasharray: 6 5;
-        }
-
-        .edge-label {
-          font-size: 15px;
-          font-weight: 650;
-          fill: var(--edge-label);
-          paint-order: stroke;
-          stroke: var(--edge-label-halo);
-          stroke-width: 8px;
-          stroke-linejoin: round;
-          dominant-baseline: middle;
-        }
-
-        .node {
-          position: absolute;
-          width: 184px;
-          min-height: 82px;
-          border: 1px solid var(--line);
-          border-top: 5px solid var(--accent);
-          border-radius: var(--radius);
-          background: var(--node-bg, var(--panel));
-          box-shadow: var(--node-shadow, 0 8px 18px rgba(29, 37, 32, 0.08));
-          cursor: grab;
-          user-select: none;
-          display: grid;
-          grid-template-rows: auto 1fr;
-          z-index: 5;
-        }
-
-        .node:active {
-          cursor: grabbing;
-        }
-
-        .node.selected {
-          outline: 3px solid var(--accent-soft);
-          border-color: var(--accent);
-        }
-
-        .node.source { border-top-color: var(--c-source); }
-        .node.ingest { border-top-color: var(--c-ingest); }
-        .node.store { border-top-color: var(--c-store); }
-        .node.compute { border-top-color: var(--c-compute); }
-        .node.transform { border-top-color: var(--c-transform); }
-        .node.orchestrate { border-top-color: var(--c-orchestrate); }
-        .node.contract { border-top-color: var(--c-contract); }
-        .node.quality { border-top-color: var(--c-quality); }
-        .node.catalog { border-top-color: var(--c-catalog); }
-        .node.serve { border-top-color: var(--c-serve); }
-        .node.monitor { border-top-color: var(--c-monitor); }
-        .node.metric { border-top-color: var(--c-metric); }
-        .node.contract,
-        .node.compute,
-        .node.orchestrate,
-        .node.quality,
-        .node.catalog {
-          background:
-            linear-gradient(180deg, var(--panel), var(--panel-2)),
-            repeating-linear-gradient(135deg, var(--node-pattern) 0, var(--node-pattern) 6px, transparent 6px, transparent 12px);
-        }
-        .node.table {
-          border-top-color: var(--c-table);
-          width: 320px;
-          min-height: 220px;
-        }
-        .node.area {
-          width: 300px;
-          min-height: 220px;
-          height: 220px;
-          border: 2px dashed var(--area-border);
-          border-top: 2px dashed var(--area-border);
-          background: var(--area-bg);
-          box-shadow: none;
-          z-index: 1;
-        }
-
-        .node:not(.area) {
-          z-index: 8;
-        }
-
-        .node.area .node-head {
-          background: var(--area-head-bg);
-          border-bottom: 1px solid var(--line);
-        }
-
-        .resize-handle {
-          position: absolute;
-          right: 4px;
-          bottom: 4px;
-          width: 16px;
-          height: 16px;
-          cursor: nwse-resize;
-          border-right: 2px solid var(--area-border);
-          border-bottom: 2px solid var(--area-border);
-          border-radius: 2px;
-          background: var(--panel);
-        }
-
-        .node.area .resize-handle {
-          background: var(--area-head-bg);
-        }
-
-        .node-head {
-          padding: 9px 10px 4px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 8px;
-        }
-
-        .node-title {
-          font-weight: 750;
-          font-size: 14px;
-          line-height: 1.2;
-          overflow-wrap: anywhere;
-        }
-
-        .node-type {
-          flex: 0 0 auto;
-          color: var(--muted);
-          font-size: 11px;
-          text-transform: uppercase;
-        }
-
-        .node-body {
-          padding: 2px 10px 10px;
-          color: var(--muted);
-          font-size: 12px;
-          line-height: 1.35;
-          overflow-wrap: anywhere;
-        }
+        /* Canvas card/edge chrome — see canvas-v3.css */
 
         .node-summary {
           margin-bottom: 5px;
@@ -537,15 +292,9 @@
 
         .connect-handle {
           position: absolute;
-          right: -8px;
           top: 50%;
-          width: 15px;
-          height: 15px;
           transform: translateY(-50%);
-          border: 2px solid var(--connect-handle-ring, #fff);
           border-radius: 999px;
-          background: var(--accent);
-          box-shadow: var(--connect-handle-shadow, 0 2px 7px rgba(29, 37, 32, 0.2));
           cursor: crosshair;
           opacity: 0;
           transition: opacity 120ms ease;
@@ -996,12 +745,6 @@
           width: 260px;
         }
 
-        .docs-mode .node.area {
-          border-style: solid;
-          border-color: rgba(47, 111, 94, 0.28);
-          background: rgba(238, 243, 238, 0.58);
-        }
-
         .docs-mode .node {
           box-shadow: 0 6px 16px rgba(29, 37, 32, 0.07);
         }
@@ -1040,9 +783,6 @@
         }
 
         .card-legend-swatch {
-          width: 28px;
-          height: 4px;
-          border-radius: 2px;
           flex: 0 0 auto;
         }
 
@@ -1148,6 +888,400 @@
           }
         }
 
+    /* Canvas v3 — rail cards, area tint + rail sync, orthogonal edges + pill halos */
+
+    svg.edges {
+      pointer-events: none;
+    }
+
+    svg.edges .e-ortho,
+    svg.edges .e-ortho-meta {
+      pointer-events: stroke;
+    }
+
+    .e-ortho {
+      fill: none;
+      stroke: var(--edge-flow, var(--edge-movement));
+      stroke-width: 2;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+      opacity: 0.9;
+    }
+
+    .e-ortho.is-sel {
+      stroke: var(--edge-flow-selected, var(--accent-2));
+      stroke-width: 2.5;
+      opacity: 1;
+    }
+
+    .e-ortho-meta {
+      fill: none;
+      stroke: var(--edge-meta, var(--edge-semantic));
+      stroke-width: 1;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    .e-ortho-meta.is-sel {
+      stroke: var(--edge-trace, var(--focus, var(--accent-2)));
+      stroke-width: 2;
+      opacity: 1;
+    }
+
+    /* Selection-only trace — no extra hue when idle */
+    .e-trace-glow {
+      fill: none;
+      stroke: var(--edge-trace-glow, var(--focus-soft));
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    svg.edges.has-sel .e-ortho:not(.is-sel),
+    svg.edges.has-sel .e-ortho-meta:not(.is-sel) {
+      opacity: 0.22;
+    }
+
+    svg.edges.has-sel .e-ortho-arrow:not(.is-sel),
+    svg.edges.has-sel .e-dot-meta:not(.is-sel),
+    svg.edges.has-sel .e-lbl-wrap:not(.is-sel) {
+      opacity: 0.3;
+    }
+
+    svg.edges.has-sel .e-ortho-meta.is-sel {
+      filter: drop-shadow(0 0 3px var(--edge-trace-glow, var(--focus-soft)));
+    }
+
+    .e-lbl-wrap.is-sel .e-lbl-meta {
+      fill: var(--edge-trace, var(--focus, var(--accent-2)));
+      font-weight: 700;
+    }
+
+    .e-ortho-arrow {
+      fill: var(--blue, var(--edge-flow, var(--edge-movement)));
+    }
+
+    .e-ortho-arrow.is-sel {
+      fill: var(--focus, var(--accent-2));
+    }
+
+    .e-dot-meta {
+      fill: var(--edge-meta, var(--edge-semantic));
+    }
+
+    .e-dot-meta.is-sel {
+      fill: var(--focus, var(--accent-2));
+    }
+
+    .e-lbl-wrap {
+      font-family: var(--font-ui);
+      pointer-events: none;
+    }
+
+    .e-lbl-halo {
+      fill: var(--lbl-halo-flow, var(--edge-label-halo));
+      stroke: none;
+      shape-rendering: geometricPrecision;
+    }
+
+    .e-lbl-wrap[data-lbl="meta"] .e-lbl-halo {
+      fill: var(--lbl-halo-meta, var(--edge-label-halo));
+    }
+
+    .e-lbl-wrap.is-sel .e-lbl-halo {
+      fill: var(--lbl-halo-flow-sel, var(--edge-label-halo));
+    }
+
+    .e-lbl {
+      dominant-baseline: central;
+      text-anchor: middle;
+      stroke: none;
+    }
+
+    .e-lbl-flow {
+      font-size: 11px;
+      font-weight: 650;
+      fill: var(--lbl-ink-flow, var(--edge-label));
+    }
+
+    .e-lbl-wrap.is-sel .e-lbl-flow {
+      fill: var(--focus, var(--accent-2));
+      font-weight: 700;
+    }
+
+    .e-lbl-meta {
+      font-size: 10px;
+      font-weight: 600;
+      fill: var(--lbl-ink-meta, var(--muted));
+    }
+
+    /* ── Rail cards ── */
+    .node:not(.area) {
+      position: absolute;
+      width: 196px;
+      min-height: 72px;
+      border: 1px solid var(--line);
+      border-top: none;
+      border-radius: 6px;
+      background: var(--node-bg, var(--panel));
+      box-shadow: 0 1px 2px rgba(44, 40, 37, 0.04), 0 4px 12px rgba(44, 40, 37, 0.05);
+      cursor: grab;
+      user-select: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+
+    .node:not(.area)::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--rail, var(--blue, var(--accent)));
+    }
+
+    .node.contract:not(.area)::before {
+      width: 4px;
+      background: var(--focus, var(--accent-2));
+    }
+
+    .node:active {
+      cursor: grabbing;
+    }
+
+    .node.selected:not(.area) {
+      border-color: var(--focus, var(--accent-2));
+      outline: none;
+      box-shadow: 0 0 0 3px var(--focus-soft, var(--accent-soft)), 0 4px 14px rgba(53, 90, 122, 0.1);
+    }
+
+    .node.source { --rail: var(--rail-source, var(--c-source)); }
+    .node.ingest { --rail: var(--rail-ingest, var(--c-ingest)); }
+    .node.store { --rail: var(--rail-store, var(--c-store)); }
+    .node.transform { --rail: var(--rail-transform, var(--c-transform)); }
+    .node.compute { --rail: var(--rail-compute, var(--c-compute)); }
+    .node.orchestrate { --rail: var(--rail-orchestrate, var(--c-orchestrate)); }
+    .node.contract { --rail: var(--rail-contract, var(--c-contract)); }
+    .node.table { --rail: var(--rail-table, var(--c-table)); width: 268px; min-height: 200px; }
+    .node.quality { --rail: var(--rail-quality, var(--c-quality)); }
+    .node.catalog { --rail: var(--rail-catalog, var(--c-catalog)); }
+    .node.metric { --rail: var(--rail-metric, var(--c-metric)); }
+    .node.serve { --rail: var(--rail-serve, var(--c-serve)); }
+    .node.monitor { --rail: var(--rail-monitor, var(--c-monitor)); }
+
+    .node.in-group {
+      --rail: var(--group-rail, var(--group-raw-rail));
+      border-color: var(--group-border, var(--group-raw-border));
+    }
+
+    .node.in-group.zone-raw {
+      --group-rail: var(--group-raw-rail);
+      --group-border: var(--group-raw-border);
+    }
+
+    .node.in-group.zone-mart,
+    .node.in-group.zone-sage {
+      --group-rail: var(--group-mart-rail);
+      --group-border: var(--group-mart-border);
+    }
+
+    .node.in-group.zone-gov {
+      --group-rail: var(--group-gov-rail);
+      --group-border: var(--group-gov-border);
+    }
+
+    .node-head {
+      padding: 10px 12px 4px 14px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .node-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .node-type {
+      flex: 0 0 auto;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--rail, var(--muted));
+      background: color-mix(in srgb, var(--rail, var(--muted)) 12%, var(--panel));
+      border: 1px solid color-mix(in srgb, var(--rail, var(--line)) 25%, var(--line));
+      border-radius: 3px;
+      padding: 2px 5px;
+    }
+
+    .node-body {
+      padding: 2px 12px 12px 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .connect-handle {
+      right: -5px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--node-bg, var(--panel));
+      background: var(--blue, var(--edge-flow, var(--accent)));
+      box-shadow: 0 0 0 1px var(--blue-pill-line, var(--accent-soft));
+    }
+
+    .node.selected .connect-handle {
+      background: var(--focus, var(--accent-2));
+      box-shadow: 0 0 0 1px var(--focus-line, var(--accent-soft));
+    }
+
+    .badge.c-chip {
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+
+    .badge.c-chip.is-layer {
+      background: var(--blue-pill-bg, var(--chip-bg));
+      border-color: var(--blue-pill-line, var(--chip-line));
+      color: var(--blue-deep, var(--ink));
+    }
+
+    .badge.c-chip.is-layer em,
+    .badge.c-chip.is-layer strong {
+      color: var(--blue-deep, var(--ink));
+    }
+
+    .badge.c-chip.is-sage {
+      background: var(--sage-pill-bg, var(--chip-bg));
+      border-color: var(--sage-pill-line, var(--chip-line));
+      color: var(--sage-deep, var(--ink));
+    }
+
+    .badge.c-chip.is-sage em,
+    .badge.c-chip.is-sage strong {
+      color: var(--sage-deep, var(--ink));
+    }
+
+    .badge.c-chip em {
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    /* ── Areas A + D ── */
+    .node.area {
+      position: absolute;
+      width: 300px;
+      min-height: 220px;
+      height: 220px;
+      border: none;
+      border-radius: 10px;
+      background: var(--group-bg, var(--group-raw));
+      box-shadow: none;
+      z-index: 1;
+      display: block;
+      cursor: grab;
+      overflow: visible;
+    }
+
+    .node.area::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--group-rail, var(--group-raw-rail));
+      border-radius: 10px 0 0 10px;
+    }
+
+    .node.area.zone-raw {
+      --group-bg: var(--group-raw);
+      --group-rail: var(--group-raw-rail);
+    }
+
+    .node.area.zone-mart {
+      --group-bg: var(--group-mart);
+      --group-rail: var(--group-mart-rail);
+    }
+
+    .node.area.zone-gov {
+      --group-bg: var(--group-gov);
+      --group-rail: var(--group-gov-rail);
+    }
+
+    .node.area .area-label {
+      position: absolute;
+      top: 12px;
+      left: 18px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--group-ink, var(--blue-deep, var(--ink)));
+      pointer-events: none;
+    }
+
+    .node.area .area-label span {
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .node.area .area-desc {
+      position: absolute;
+      top: 34px;
+      left: 18px;
+      right: 28px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      line-height: 1.35;
+    }
+
+    .node.area .resize-handle {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 14px;
+      height: 14px;
+      cursor: nwse-resize;
+      border-right: 2px solid var(--group-rail, var(--group-raw-rail));
+      border-bottom: 2px solid var(--group-rail, var(--group-raw-rail));
+      border-radius: 2px;
+      background: rgba(255, 252, 248, 0.85);
+      opacity: 0.7;
+    }
+
+    .node.area .node-head,
+    .node.area .node-body,
+    .node.area .connect-handle {
+      display: none;
+    }
+
+    .card-legend-swatch {
+      width: 4px;
+      height: 14px;
+      border-radius: 2px;
+    }
+
+    .docs-mode .node.area {
+      border: none;
+      background: var(--group-bg, var(--group-raw));
+    }
+
     /* Theme tokens — Campus Paper (default), Stone Gallery, Nord Canvas */
 
     :root,
@@ -1160,9 +1294,51 @@
       --ink: #2c2825;
       --muted: #6e6760;
       --line: #e5d9cc;
-      --accent: #003262;
-      --accent-soft: rgba(0, 50, 98, 0.12);
+      --accent: #355a7a;
+      --accent-soft: rgba(53, 90, 122, 0.12);
       --accent-2: #b07d2e;
+      --blue: #355a7a;
+      --blue-deep: #2f4f73;
+      --blue-soft: rgba(53, 90, 122, 0.12);
+      --blue-pill-bg: rgba(53, 90, 122, 0.09);
+      --blue-pill-line: rgba(53, 90, 122, 0.22);
+      --sage: #4a6b62;
+      --sage-deep: #3f5d55;
+      --sage-pill-bg: rgba(74, 107, 98, 0.09);
+      --sage-pill-line: rgba(74, 107, 98, 0.22);
+      --focus: #b07d2e;
+      --focus-soft: rgba(176, 125, 46, 0.2);
+      --focus-line: rgba(176, 125, 46, 0.45);
+      --edge-flow: #355a7a;
+      --edge-flow-selected: #b07d2e;
+      --edge-meta: rgba(154, 144, 136, 0.55);
+      --lbl-ink-flow: #2f4f73;
+      --lbl-ink-meta: #6e6760;
+      --lbl-halo-flow: rgba(255, 252, 248, 0.94);
+      --lbl-halo-meta: rgba(255, 252, 248, 0.9);
+      --lbl-halo-flow-sel: rgba(255, 248, 238, 0.96);
+      --group-raw: rgba(53, 90, 122, 0.075);
+      --group-raw-rail: #4a6a85;
+      --group-raw-border: rgba(74, 106, 133, 0.34);
+      --group-mart: rgba(74, 107, 98, 0.08);
+      --group-mart-rail: #4a7a6a;
+      --group-mart-border: rgba(74, 122, 106, 0.32);
+      --group-gov: rgba(176, 125, 46, 0.08);
+      --group-gov-rail: #a08050;
+      --group-gov-border: rgba(160, 128, 80, 0.34);
+      --rail-source: #3d5a72;
+      --rail-ingest: #9a7d55;
+      --rail-store: #4a6b62;
+      --rail-transform: #5c5a72;
+      --rail-orchestrate: #7a6550;
+      --rail-contract: #a08050;
+      --rail-table: #3a6278;
+      --rail-quality: #5a6f5c;
+      --rail-metric: #7a6e58;
+      --rail-serve: #8a6348;
+      --rail-monitor: #5c6670;
+      --rail-compute: #4a5f6e;
+      --rail-catalog: #6a6470;
       --warn: #9a6b1f;
       --btn-on-accent: #fffcf8;
       --shadow: 0 1px 3px rgba(44, 40, 37, 0.05), 0 10px 30px rgba(44, 40, 37, 0.08);
@@ -1176,13 +1352,13 @@
       --topbar-bg: rgba(255, 252, 248, 0.95);
       --input-bg: #ffffff;
       --edge-default: #6e6760;
-      --edge-movement: #003262;
-      --edge-semantic: #9a9088;
+      --edge-movement: #355a7a;
+      --edge-semantic: rgba(154, 144, 136, 0.55);
       --edge-label: #524c47;
       --edge-label-halo: rgba(245, 237, 228, 0.94);
-      --edge-arrow: #003262;
-      --area-bg: rgba(0, 50, 98, 0.025);
-      --area-border: rgba(0, 50, 98, 0.2);
+      --edge-arrow: #355a7a;
+      --area-bg: rgba(53, 90, 122, 0.075);
+      --area-border: rgba(74, 106, 133, 0.34);
       --area-head-bg: rgba(245, 237, 228, 0.72);
       --node-shadow: 0 1px 3px rgba(44, 40, 37, 0.05);
       --node-pattern: rgba(0, 50, 98, 0.04);
@@ -1216,9 +1392,51 @@
       --ink: #3a3835;
       --muted: #7a756e;
       --line: #d4d0c8;
-      --accent: #4a5560;
+      --accent: #5a626b;
       --accent-soft: rgba(74, 85, 96, 0.12);
       --accent-2: #7a6e5d;
+      --blue: #5a626b;
+      --blue-deep: #4a5560;
+      --blue-soft: rgba(74, 85, 96, 0.12);
+      --blue-pill-bg: rgba(74, 85, 96, 0.08);
+      --blue-pill-line: rgba(74, 85, 96, 0.2);
+      --sage: #5f756a;
+      --sage-deep: #4f655c;
+      --sage-pill-bg: rgba(95, 117, 106, 0.08);
+      --sage-pill-line: rgba(95, 117, 106, 0.2);
+      --focus: #7a6e5d;
+      --focus-soft: rgba(122, 110, 93, 0.18);
+      --focus-line: rgba(122, 110, 93, 0.4);
+      --edge-flow: #5a626b;
+      --edge-flow-selected: #7a6e5d;
+      --edge-meta: rgba(168, 162, 154, 0.6);
+      --lbl-ink-flow: #4a5560;
+      --lbl-ink-meta: #7a756e;
+      --lbl-halo-flow: rgba(246, 245, 242, 0.94);
+      --lbl-halo-meta: rgba(246, 245, 242, 0.9);
+      --lbl-halo-flow-sel: rgba(244, 241, 236, 0.96);
+      --group-raw: rgba(74, 85, 96, 0.07);
+      --group-raw-rail: #6a7580;
+      --group-raw-border: rgba(106, 117, 128, 0.32);
+      --group-mart: rgba(95, 117, 106, 0.07);
+      --group-mart-rail: #5f756a;
+      --group-mart-border: rgba(95, 117, 106, 0.3);
+      --group-gov: rgba(122, 110, 93, 0.08);
+      --group-gov-rail: #8a7d6b;
+      --group-gov-border: rgba(138, 125, 107, 0.32);
+      --rail-source: #5a6a75;
+      --rail-ingest: #8a7d6b;
+      --rail-store: #5f756a;
+      --rail-transform: #6e6478;
+      --rail-orchestrate: #8a7d6b;
+      --rail-contract: #8a7d6b;
+      --rail-table: #5a6a75;
+      --rail-quality: #5f756a;
+      --rail-metric: #8a7d6b;
+      --rail-serve: #8a7060;
+      --rail-monitor: #6a7078;
+      --rail-compute: #5f756a;
+      --rail-catalog: #6e6478;
       --warn: #8a7348;
       --btn-on-accent: #f6f5f2;
       --shadow: 0 2px 8px rgba(58, 56, 53, 0.04);
@@ -1227,7 +1445,7 @@
       --topbar-bg: rgba(246, 245, 242, 0.96);
       --edge-default: #7a756e;
       --edge-movement: #5a626b;
-      --edge-semantic: #a8a29a;
+      --edge-semantic: rgba(168, 162, 154, 0.6);
       --edge-label: #5c5854;
       --edge-label-halo: rgba(232, 230, 226, 0.95);
       --edge-arrow: #5a626b;
@@ -1267,9 +1485,51 @@
       --ink: #f0f4f8;
       --muted: #c2c9d4;
       --line: #5a6478;
-      --accent: #8ecae6;
-      --accent-soft: rgba(142, 202, 230, 0.34);
+      --accent: #9bd4d3;
+      --accent-soft: rgba(155, 212, 211, 0.2);
       --accent-2: #f0d58c;
+      --blue: #9bd4d3;
+      --blue-deep: #8ecae6;
+      --blue-soft: rgba(155, 212, 211, 0.2);
+      --blue-pill-bg: rgba(155, 212, 211, 0.12);
+      --blue-pill-line: rgba(155, 212, 211, 0.28);
+      --sage: #b5d39a;
+      --sage-deep: #a8c48e;
+      --sage-pill-bg: rgba(181, 211, 154, 0.12);
+      --sage-pill-line: rgba(181, 211, 154, 0.25);
+      --focus: #f0d58c;
+      --focus-soft: rgba(240, 213, 140, 0.22);
+      --focus-line: rgba(240, 213, 140, 0.45);
+      --edge-flow: #9bd4d3;
+      --edge-flow-selected: #f0d58c;
+      --edge-meta: rgba(154, 163, 178, 0.55);
+      --lbl-ink-flow: #e8f4f8;
+      --lbl-ink-meta: #c2c9d4;
+      --lbl-halo-flow: rgba(39, 44, 54, 0.94);
+      --lbl-halo-meta: rgba(39, 44, 54, 0.9);
+      --lbl-halo-flow-sel: rgba(46, 52, 64, 0.96);
+      --group-raw: rgba(142, 202, 230, 0.08);
+      --group-raw-rail: #8ecae6;
+      --group-raw-border: rgba(142, 202, 230, 0.35);
+      --group-mart: rgba(181, 211, 154, 0.08);
+      --group-mart-rail: #b5d39a;
+      --group-mart-border: rgba(181, 211, 154, 0.32);
+      --group-gov: rgba(240, 213, 140, 0.08);
+      --group-gov-rail: #f0d58c;
+      --group-gov-border: rgba(240, 213, 140, 0.32);
+      --rail-source: #8eb5d9;
+      --rail-ingest: #f0d58c;
+      --rail-store: #9bd4d3;
+      --rail-transform: #c8a2c8;
+      --rail-orchestrate: #f0d58c;
+      --rail-contract: #b5d39a;
+      --rail-table: #8eb5d9;
+      --rail-quality: #b5d39a;
+      --rail-metric: #f0d58c;
+      --rail-serve: #d0878a;
+      --rail-monitor: #c2c9d4;
+      --rail-compute: #9bd4d3;
+      --rail-catalog: #c8a2c8;
       --warn: #f0d58c;
       --btn-on-accent: #1e2430;
       --shadow: 0 2px 14px rgba(0, 0, 0, 0.34);
@@ -1291,7 +1551,7 @@
       --connect-handle-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
       --edge-default: #8b93a3;
       --edge-movement: #9bd4d3;
-      --edge-semantic: #9aa3b2;
+      --edge-semantic: rgba(154, 163, 178, 0.55);
       --edge-label: #f0f4f8;
       --edge-label-halo: rgba(39, 44, 54, 0.94);
       --edge-arrow: #9bd4d3;
@@ -10904,6 +11164,7 @@
           const selector = document.getElementById("themeSelect");
           if (selector && selector.value !== theme) selector.value = theme;
           renderCardLegend();
+          sizeLabelHalos();
           saveUiState();
         }
 
@@ -10911,11 +11172,11 @@
           const container = document.getElementById("cardLegend");
           if (!container) return;
           const items = [
-            ["source", "var(--c-source)"],
-            ["ingest", "var(--c-ingest)"],
-            ["store", "var(--c-store)"],
-            ["transform", "var(--c-transform)"],
-            ["contract", "var(--c-contract)"]
+            ["source", "var(--rail-source)"],
+            ["ingest", "var(--rail-ingest)"],
+            ["store", "var(--rail-store)"],
+            ["transform", "var(--rail-transform)"],
+            ["contract", "var(--rail-contract)"]
           ];
           container.innerHTML = items.map(([type, color]) => `
             <div class="card-legend-item">
@@ -11718,6 +11979,7 @@
           updateUndoUi();
           updateStarterStatus();
           scheduleMinimapRender();
+          sizeLabelHalos();
           document.getElementById("linkMode").classList.toggle("primary", state.linkMode);
           document.getElementById("linkMode").textContent = state.linkMode ? "Linking" : "Link Mode";
           document.getElementById("resetView").textContent = `${Math.round(state.zoom * 100)}%`;
@@ -11908,19 +12170,81 @@
           return nudges;
         }
 
+        function areaZoneClass(node) {
+          const details = normalizeDetails(node.type || "area", node.details);
+          const hint = `${details.boundaryKind || ""} ${details.layer || ""} ${details.scope || ""}`.toLowerCase();
+          if (/gov|contract|quality|catalog|policy|govern/.test(hint)) return "zone-gov";
+          if (/mart|gold|semantic|serve|silver|analytics/.test(hint)) return "zone-mart";
+          return "zone-raw";
+        }
+
+        function parentAreaForNode(node) {
+          if (node.parentId) {
+            const parent = state.nodes.find(item => item.id === node.parentId);
+            if (parent?.type === "area") return parent;
+          }
+          return state.nodes.find(area => {
+            if (area.type !== "area" || area.id === node.id) return false;
+            const centerX = node.x + nodeWidth(node) / 2;
+            const centerY = node.y + nodeHeight(node) / 2;
+            return centerX >= area.x && centerX <= area.x + nodeWidth(area) && centerY >= area.y && centerY <= area.y + nodeHeight(area);
+          }) || null;
+        }
+
+        function nodeClassList(node) {
+          const type = node.type || "store";
+          const classes = ["node", type];
+          if (node.id === state.selectedNodeId) classes.push("selected");
+          if (type === "area") {
+            classes.push(areaZoneClass(node));
+            return classes.join(" ");
+          }
+          const parent = parentAreaForNode(node);
+          if (parent) classes.push("in-group", areaZoneClass(parent));
+          return classes.join(" ");
+        }
+
+        function shortKindLabel(node) {
+          const type = node.type || "store";
+          if (type === "orchestrate") return "dag";
+          return type;
+        }
+
+        function areaDescText(area) {
+          if (area.notes) return escapeHtml(area.notes);
+          const stats = areaStats(area.id);
+          if (!stats.nodes && !stats.edges) return "Double-click to open detail board";
+          const parts = [`${stats.nodes} nodes`, `${stats.edges} links`];
+          if (stats.tables) parts.push(`${stats.tables} tables`);
+          return escapeHtml(parts.join(" · "));
+        }
+
         function renderNode(node) {
           const el = document.createElement("div");
-          el.className = `node ${node.type || "store"}${node.id === state.selectedNodeId ? " selected" : ""}`;
+          el.className = nodeClassList(node);
           el.style.left = `${node.x}px`;
           el.style.top = `${node.y}px`;
           el.style.width = `${nodeWidth(node)}px`;
           if (isResizableNode(node)) el.style.height = `${nodeHeight(node)}px`;
           el.dataset.id = node.id;
+
+          if (node.type === "area") {
+            const details = normalizeDetails("area", node.details);
+            const scopeLabel = optionLabel(details.boundaryKind || "generic");
+            el.innerHTML = `
+              <div class="area-label">${escapeHtml(node.label)} <span>${escapeHtml(scopeLabel)}</span></div>
+              <div class="area-desc">${areaDescText(node)}</div>
+              <div class="resize-handle" title="Resize"></div>
+            `;
+            board.appendChild(el);
+            return;
+          }
+
           const body = node.type === "table" ? renderSchemaBody(node) : renderNodeBody(node);
           el.innerHTML = `
             <div class="node-head">
               <div class="node-title">${escapeHtml(node.label)}</div>
-              <div class="node-type">${escapeHtml(nodeKindLabel(node))}</div>
+              <div class="node-type">${escapeHtml(shortKindLabel(node))}</div>
             </div>
             <div class="node-body">${body}</div>
             <div class="connect-handle" title="Drag to connect"></div>
@@ -12124,7 +12448,14 @@
             .filter(([, value]) => value)
             .slice(0, state.mode === "docs" ? 6 : 3);
           if (!candidates.length) return "";
-          return `<div class="node-badges">${candidates.map(([label, value]) => `<span class="badge ${badgeClass(label, value)}"><strong>${escapeHtml(label)}</strong>${escapeHtml(value)}</span>`).join("")}</div>`;
+          return `<div class="node-badges">${candidates.map(([label, value]) => {
+            const chip = badgeChipClass(label, value);
+            const compact = label === "platform" || label === "layer";
+            const inner = compact
+              ? `<em>${escapeHtml(value)}</em>`
+              : `<strong>${escapeHtml(label)}</strong>${escapeHtml(value)}`;
+            return `<span class="badge ${chip}">${inner}</span>`;
+          }).join("")}</div>`;
         }
 
         function badgeClass(label, value) {
@@ -12135,6 +12466,14 @@
           if (/raw|bronze|landing/.test(text)) return "badge-raw";
           if (/stg|silver|clean/.test(text)) return "badge-clean";
           return "badge-neutral";
+        }
+
+        function badgeChipClass(label, value) {
+          const text = `${label} ${value}`.toLowerCase();
+          const classes = [badgeClass(label, value), "c-chip"];
+          if (label === "layer" || label === "platform") classes.push("is-layer");
+          if (/mart|gold|semantic|serve|store|sage|silver/.test(text)) classes.push("is-sage");
+          return classes.join(" ");
         }
 
         function renderSpecialBody(node) {
@@ -12309,38 +12648,106 @@
             });
         }
 
-        function renderEdges() {
-          const defs = edgesSvg.querySelector("defs");
-          edgesSvg.innerHTML = "";
-          if (defs) edgesSvg.appendChild(defs);
-          const nodeById = new Map(state.nodes.map(node => [node.id, node]));
+        const EDGE_STUB = 14;
 
-          state.edges.forEach(edge => {
-            const from = nodeById.get(edge.from);
-            const to = nodeById.get(edge.to);
-            if (!from || !to) return;
+        function isSemanticEdgeKind(kind) {
+          return edgeKindGroups.semantic.includes(kind) || edgeKindGroups.control.includes(kind);
+        }
 
-            const route = edgeRoute(from, to, edge);
-            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            path.setAttribute("d", route.d);
-            const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
-            const direction = normalizeEdgeDirection(edge.direction);
-            path.setAttribute("class", `edge-path ${kind} dir-${direction}${edge.id === state.selectedEdgeId ? " selected" : ""}`);
-            applyEdgeMarkers(path, direction);
-            path.dataset.edgeId = edge.id;
-            path.style.pointerEvents = "stroke";
-            edgesSvg.appendChild(path);
+        function exitStub(start, fromSide, distance = EDGE_STUB) {
+          if (fromSide === "left") return { x: start.x - distance, y: start.y };
+          if (fromSide === "right") return { x: start.x + distance, y: start.y };
+          if (fromSide === "top") return { x: start.x, y: start.y - distance };
+          if (fromSide === "bottom") return { x: start.x, y: start.y + distance };
+          return { x: start.x, y: start.y };
+        }
 
-            const displayLabel = edge.label || (kind !== "flow" ? kind : "");
-            if (displayLabel) {
-              const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-              text.setAttribute("x", route.labelX);
-              text.setAttribute("y", route.labelY);
-              text.setAttribute("class", "edge-label");
-              text.textContent = displayLabel;
-              edgesSvg.appendChild(text);
-            }
-          });
+        function entryStub(end, toSide, distance = EDGE_STUB) {
+          if (toSide === "left") return { x: end.x - distance, y: end.y };
+          if (toSide === "right") return { x: end.x + distance, y: end.y };
+          if (toSide === "top") return { x: end.x, y: end.y - distance };
+          if (toSide === "bottom") return { x: end.x, y: end.y + distance };
+          return { x: end.x, y: end.y };
+        }
+
+        function movementRoutePoints(start, end, fromSide, toSide) {
+          const out = exitStub(start, fromSide);
+          const inStub = entryStub(end, toSide);
+          if ((fromSide === "right" && toSide === "left") || (fromSide === "left" && toSide === "right")) {
+            const busY = Math.min(out.y, inStub.y) - 20;
+            return [start, out, { x: out.x, y: busY }, { x: inStub.x, y: busY }, inStub, end];
+          }
+          if ((fromSide === "bottom" && toSide === "top") || (fromSide === "top" && toSide === "bottom")) {
+            const busX = (out.x + inStub.x) / 2;
+            return [start, out, { x: busX, y: out.y }, { x: busX, y: inStub.y }, inStub, end];
+          }
+          if (fromSide === "right" || fromSide === "left") {
+            return [start, out, { x: inStub.x, y: out.y }, inStub, end];
+          }
+          return [start, out, { x: out.x, y: inStub.y }, inStub, end];
+        }
+
+        function semanticRoutePoints(start, end, fromSide, toSide) {
+          const laneOffset = 48;
+          const out = exitStub(start, fromSide);
+          const inStub = entryStub(end, toSide);
+          if (fromSide === "bottom") {
+            const laneY = start.y + laneOffset;
+            return [start, out, { x: out.x, y: laneY }, { x: inStub.x, y: laneY }, inStub, end];
+          }
+          if (fromSide === "top") {
+            const laneY = start.y - laneOffset;
+            return [start, out, { x: out.x, y: laneY }, { x: inStub.x, y: laneY }, inStub, end];
+          }
+          const laneY = out.y + laneOffset;
+          return [start, out, { x: out.x, y: laneY }, { x: inStub.x, y: laneY }, inStub, end];
+        }
+
+        function orthogonalSegments(points) {
+          const segments = [];
+          let cursor = points[0];
+          for (let i = 1; i < points.length; i += 1) {
+            const next = points[i];
+            if (cursor.x === next.x && cursor.y === next.y) continue;
+            const horizontal = cursor.y === next.y;
+            const d = horizontal
+              ? `M ${cursor.x} ${cursor.y} H ${next.x}`
+              : `M ${cursor.x} ${cursor.y} V ${next.y}`;
+            segments.push({
+              d,
+              horizontal,
+              x1: Math.min(cursor.x, next.x),
+              x2: Math.max(cursor.x, next.x),
+              y: horizontal ? cursor.y : null,
+              from: { x: cursor.x, y: cursor.y },
+              to: { x: next.x, y: next.y }
+            });
+            cursor = next;
+          }
+          return segments;
+        }
+
+        function splitHorizontalSegment(segment, labelX, gapWidth) {
+          if (!segment.horizontal) return [segment];
+          const halfGap = gapWidth / 2;
+          const gapStart = labelX - halfGap;
+          const gapEnd = labelX + halfGap;
+          const parts = [];
+          if (gapStart > segment.x1 + 4) {
+            parts.push({
+              ...segment,
+              d: `M ${segment.x1} ${segment.y} H ${gapStart}`,
+              x2: gapStart
+            });
+          }
+          if (gapEnd < segment.x2 - 4) {
+            parts.push({
+              ...segment,
+              d: `M ${gapEnd} ${segment.y} H ${segment.x2}`,
+              x1: gapEnd
+            });
+          }
+          return parts.length ? parts : [segment];
         }
 
         function edgeRoute(from, to, edge) {
@@ -12349,16 +12756,150 @@
           const toSide = normalizeEdgeSide(edge.toSide) || sides.to;
           const start = anchorPoint(from, fromSide);
           const end = anchorPoint(to, toSide);
-          const dx = Math.abs(end.x - start.x);
-          const dy = Math.abs(end.y - start.y);
-          const curve = Math.min(220, Math.max(55, Math.hypot(dx, dy) / 3));
-          const c1 = edgeControlPoint(start, fromSide, curve);
-          const c2 = edgeControlPoint(end, toSide, curve);
+          const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
+          const semantic = isSemanticEdgeKind(kind);
+          const points = semantic
+            ? semanticRoutePoints(start, end, fromSide, toSide)
+            : movementRoutePoints(start, end, fromSide, toSide);
+          const segments = orthogonalSegments(points);
+          const horizontals = segments.filter(segment => segment.horizontal);
+          const labelSegment = horizontals.sort((a, b) => (b.x2 - b.x1) - (a.x2 - a.x1))[0]
+            || segments[Math.floor(segments.length / 2)]
+            || null;
+          const labelX = labelSegment ? (labelSegment.x1 + labelSegment.x2) / 2 : (start.x + end.x) / 2;
+          const labelY = labelSegment ? labelSegment.y - 6 : (start.y + end.y) / 2 - 6;
           return {
-            d: `M ${start.x} ${start.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${end.x} ${end.y}`,
-            labelX: (start.x + end.x) / 2,
-            labelY: (start.y + end.y) / 2 - 8
+            segments,
+            labelSegment,
+            labelX,
+            labelY,
+            end,
+            start,
+            semantic,
+            lastSegment: segments[segments.length - 1] || null
           };
+        }
+
+        function edgeArrowPoints(end, lastSegment) {
+          if (!lastSegment) return "";
+          const from = lastSegment.from;
+          const dx = end.x - from.x;
+          const dy = end.y - from.y;
+          if (Math.abs(dx) >= Math.abs(dy)) {
+            if (dx >= 0) return `${end.x},${end.y - 4} ${end.x + 8},${end.y} ${end.x},${end.y + 4}`;
+            return `${end.x},${end.y - 4} ${end.x - 8},${end.y} ${end.x},${end.y + 4}`;
+          }
+          if (dy >= 0) return `${end.x - 4},${end.y} ${end.x},${end.y + 8} ${end.x + 4},${end.y}`;
+          return `${end.x - 4},${end.y} ${end.x},${end.y - 8} ${end.x + 4},${end.y}`;
+        }
+
+        function sizeLabelHalos(root = edgesSvg) {
+          const PAD_X = 9;
+          const HEIGHT = 18;
+          root.querySelectorAll(".e-lbl-wrap").forEach(wrap => {
+            const text = wrap.querySelector("text");
+            const halo = wrap.querySelector(".e-lbl-halo");
+            if (!text || !halo) return;
+            let width = HEIGHT + PAD_X * 2;
+            try {
+              const bbox = text.getBBox();
+              width = Math.max(Math.ceil(bbox.width) + PAD_X * 2, HEIGHT + 4);
+            } catch {
+              const fallback = parseFloat(wrap.getAttribute("data-w"));
+              if (!Number.isNaN(fallback)) width = fallback;
+            }
+            const height = HEIGHT;
+            const rx = height / 2;
+            halo.setAttribute("x", String(-(width / 2)));
+            halo.setAttribute("y", String(-(height / 2)));
+            halo.setAttribute("width", String(width));
+            halo.setAttribute("height", String(height));
+            halo.setAttribute("rx", String(rx));
+            halo.setAttribute("ry", String(rx));
+          });
+        }
+
+        function appendEdgePath(svg, piece, className, edgeId) {
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", piece.d);
+          path.setAttribute("class", className);
+          path.dataset.edgeId = edgeId;
+          path.style.pointerEvents = "stroke";
+          svg.appendChild(path);
+        }
+
+        function renderEdges() {
+          const defs = edgesSvg.querySelector("defs");
+          edgesSvg.innerHTML = "";
+          if (defs) edgesSvg.appendChild(defs);
+          edgesSvg.classList.toggle("has-sel", Boolean(state.selectedEdgeId));
+          const nodeById = new Map(state.nodes.map(node => [node.id, node]));
+
+          state.edges.forEach(edge => {
+            const from = nodeById.get(edge.from);
+            const to = nodeById.get(edge.to);
+            if (!from || !to) return;
+
+            const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
+            const direction = normalizeEdgeDirection(edge.direction);
+            const selected = edge.id === state.selectedEdgeId;
+            const displayLabel = edge.label || (kind !== "flow" ? kind : "");
+            const route = edgeRoute(from, to, edge);
+            const pathClass = route.semantic ? "e-ortho-meta" : "e-ortho";
+            const gapWidth = displayLabel ? Math.max(displayLabel.length * 6.5 + 18, 36) : 0;
+            const segmentPieces = [];
+
+            route.segments.forEach(segment => {
+              const pieces = displayLabel && segment === route.labelSegment
+                ? splitHorizontalSegment(segment, route.labelX, gapWidth)
+                : [segment];
+              pieces.forEach(piece => segmentPieces.push(piece));
+            });
+
+            if (selected && route.semantic) {
+              segmentPieces.forEach(piece => {
+                appendEdgePath(edgesSvg, piece, "e-trace-glow", edge.id);
+              });
+            }
+
+            segmentPieces.forEach(piece => {
+              appendEdgePath(edgesSvg, piece, `${pathClass}${selected ? " is-sel" : ""}`, edge.id);
+            });
+
+            if (!route.semantic && direction !== "none") {
+              const arrow = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+              arrow.setAttribute("points", edgeArrowPoints(route.end, route.lastSegment));
+              arrow.setAttribute("class", `e-ortho-arrow${selected ? " is-sel" : ""}`);
+              arrow.dataset.edgeId = edge.id;
+              arrow.style.pointerEvents = "stroke";
+              edgesSvg.appendChild(arrow);
+            } else if (route.semantic) {
+              const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+              dot.setAttribute("cx", route.end.x);
+              dot.setAttribute("cy", route.end.y);
+              dot.setAttribute("r", "4.5");
+              dot.setAttribute("class", `e-dot-meta${selected ? " is-sel" : ""}`);
+              dot.dataset.edgeId = edge.id;
+              dot.style.pointerEvents = "stroke";
+              edgesSvg.appendChild(dot);
+            }
+
+            if (displayLabel) {
+              const wrap = document.createElementNS("http://www.w3.org/2000/svg", "g");
+              wrap.setAttribute("class", `e-lbl-wrap${selected ? " is-sel" : ""}`);
+              wrap.setAttribute("data-lbl", route.semantic ? "meta" : "flow");
+              wrap.setAttribute("transform", `translate(${route.labelX}, ${route.labelY})`);
+              const halo = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+              halo.setAttribute("class", "e-lbl-halo");
+              const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+              text.setAttribute("class", `e-lbl ${route.semantic ? "e-lbl-meta" : "e-lbl-flow"}`);
+              text.textContent = displayLabel;
+              wrap.appendChild(halo);
+              wrap.appendChild(text);
+              edgesSvg.appendChild(wrap);
+            }
+          });
+          sizeLabelHalos();
         }
 
         function autoAnchorSides(from, to) {
@@ -12420,6 +12961,7 @@
           edgeFrame = window.requestAnimationFrame(() => {
             edgeFrame = null;
             renderEdges();
+            sizeLabelHalos();
             scheduleMinimapRender();
           });
         }
@@ -12944,18 +13486,27 @@
         function updateNodeDom(node) {
           const el = board.querySelector(`[data-id="${node.id}"]`);
           if (!el) return;
-          el.className = `node ${node.type || "store"}${node.id === state.selectedNodeId ? " selected" : ""}`;
+          el.className = nodeClassList(node);
           el.style.width = `${nodeWidth(node)}px`;
           if (isResizableNode(node)) {
             el.style.height = `${nodeHeight(node)}px`;
           } else {
             el.style.height = "";
           }
+          if (node.type === "area") {
+            const label = el.querySelector(".area-label");
+            const desc = el.querySelector(".area-desc");
+            const details = normalizeDetails("area", node.details);
+            const scopeLabel = optionLabel(details.boundaryKind || "generic");
+            if (label) label.innerHTML = `${escapeHtml(node.label)} <span>${escapeHtml(scopeLabel)}</span>`;
+            if (desc) desc.innerHTML = areaDescText(node);
+            return;
+          }
           const title = el.querySelector(".node-title");
           const type = el.querySelector(".node-type");
           const body = el.querySelector(".node-body");
           if (title) title.textContent = node.label;
-          if (type) type.textContent = nodeKindLabel(node);
+          if (type) type.textContent = shortKindLabel(node);
           if (body) {
             if (node.type === "table") {
               body.innerHTML = renderSchemaBody(node);
@@ -15513,6 +16064,13 @@
             if (edgeFrame) {
               window.cancelAnimationFrame(edgeFrame);
               edgeFrame = null;
+            }
+            const movedId = drag?.id || resize?.id;
+            const moved = movedId ? state.nodes.find(item => item.id === movedId) : null;
+            if (moved?.type === "area") {
+              containedNodes(moved).forEach(child => updateNodeDom(child));
+            } else if (moved) {
+              updateNodeDom(moved);
             }
             renderEdges();
             scheduleMinimapRender();

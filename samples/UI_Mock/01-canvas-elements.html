@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canvas Elements — PipeFlow UI Mock v2</title>
+  <link rel="stylesheet" href="_shared-ui-mock.css">
+  <link rel="stylesheet" href="_canvas-explore.css">
+</head>
+<body>
+  <div class="preview-banner">
+    <span>UI MOCK — Canvas elements v2 (purposeful color)</span>
+    <span><a href="index.html">All mocks</a> · <a href="05-full-layout-v2.html">Full layout v2</a></span>
+  </div>
+
+  <div class="mock-page">
+    <h1 class="mock-title">Canvas elements — purposeful color</h1>
+    <p class="mock-lead">
+      Muted Berkeley blue (<code>#355a7a</code>) carries the pipeline story — movement edges, ports, data-layer zones.
+      Gold (<code>#b07d2e</code>) is reserved for selection and governance. Type rails use campus-paper categorical hues at equal weight.
+      Semantic edges stay warm gray so they never compete with flow.
+    </p>
+
+    <div class="color-hierarchy">
+      <div class="color-tier">
+        <div class="swatch swatch-focus"></div>
+        <div><strong>1 · Attention</strong><span>Gold ring on selected card/edge. Contract rail. Your focus right now.</span></div>
+      </div>
+      <div class="color-tier">
+        <div class="swatch swatch-flow"></div>
+        <div><strong>2 · Flow</strong><span>Muted Berkeley lines + blue label pills. The pipeline narrative.</span></div>
+      </div>
+      <div class="color-tier">
+        <div class="swatch swatch-rail"></div>
+        <div><strong>3 · Type</strong><span>Left rail + kind badge per card role. Scan, don't stare.</span></div>
+      </div>
+      <div class="color-tier">
+        <div class="swatch swatch-zone"></div>
+        <div><strong>4 · Zone</strong><span>Area wash + shared rail on children. Spatial grouping.</span></div>
+      </div>
+      <div class="color-tier">
+        <div class="swatch swatch-meta"></div>
+        <div><strong>5 · Meta</strong><span>Hairline gray semantic edges. Present, not prominent.</span></div>
+      </div>
+    </div>
+
+    <nav class="nav-pills">
+      <a href="#cards">Cards</a>
+      <a href="#areas">Areas</a>
+      <a href="#edges">Edges</a>
+      <a href="#composite">Composite</a>
+    </nav>
+
+    <!-- ═══════════════════ CARDS ═══════════════════ -->
+    <section class="mock-section" id="cards">
+      <h2>Card specimens</h2>
+      <p class="section-note">Four families to compare. Recommendation: <strong>Rail</strong> for production — readable, consistent line weight, one accent system.</p>
+
+      <div class="variant-block">
+        <p class="variant-label">A — Rail (recommended)</p>
+        <div class="card-gallery">
+          <div class="card-v2 source">
+            <div class="c-head"><span class="c-title">PostgreSQL</span><span class="c-kind">source</span></div>
+            <div class="c-body">
+              <div class="c-meta"><span class="c-chip"><em>postgres</em></span><span class="c-chip">replica</span></div>
+              OLTP · updates &amp; deletes
+            </div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 ingest is-selected">
+            <div class="c-head"><span class="c-title">Debezium CDC</span><span class="c-kind">ingest</span></div>
+            <div class="c-body">
+              <div class="c-meta"><span class="c-chip"><em>kafka</em></span></div>
+              snapshot + log
+            </div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 store">
+            <div class="c-head"><span class="c-title">RAW_CDC</span><span class="c-kind">store</span></div>
+            <div class="c-body">
+              <div class="c-meta"><span class="c-chip is-layer"><em>changelog</em></span><span class="c-chip">snowflake</span></div>
+              op + lsn
+            </div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 transform">
+            <div class="c-head"><span class="c-title">Dedupe Merge</span><span class="c-kind">transform</span></div>
+            <div class="c-body">latest state by PK</div>
+            <span class="c-port"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="variant-block">
+        <p class="variant-label">A continued — specialty cards</p>
+        <div class="card-gallery">
+          <div class="card-v2 table">
+            <div class="c-head"><span class="c-title">fct_orders</span><span class="c-kind">table</span></div>
+            <div class="c-body">
+              <div class="c-meta"><span class="c-chip is-layer"><em>mart</em></span><span class="c-chip">order_id</span></div>
+              <ul class="schema-mini">
+                <li><span>order_id</span><span>PK</span></li>
+                <li><span>customer_id</span><span>FK</span></li>
+                <li><span>amount</span><span>numeric</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="card-v2 contract">
+            <div class="c-head"><span class="c-title">CDC Contract</span><span class="c-kind">contract</span></div>
+            <div class="c-body">tombstones · delete policy · v3 schema</div>
+          </div>
+          <div class="card-v2 orchestrate">
+            <div class="c-head"><span class="c-title">nightly_elt</span><span class="c-kind">dag</span></div>
+            <div class="c-body">
+              <div class="c-meta"><span class="c-chip"><em>airflow</em></span><span class="c-chip">0 2 * * *</span></div>
+              12 tasks
+            </div>
+          </div>
+          <div class="card-v2 quality">
+            <div class="c-head"><span class="c-title">Freshness Gate</span><span class="c-kind">quality</span></div>
+            <div class="c-body">max lag 15m · blocks publish</div>
+          </div>
+          <div class="card-v2 metric">
+            <div class="c-head"><span class="c-title">daily_revenue</span><span class="c-kind">metric</span></div>
+            <div class="c-body">sum(amount) · mart</div>
+          </div>
+          <div class="card-v2 serve">
+            <div class="c-head"><span class="c-title">Ops Dashboard</span><span class="c-kind">serve</span></div>
+            <div class="c-body">
+              <div class="c-meta"><span class="c-chip"><em>looker</em></span></div>
+              SLA + volume
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mock-grid cols-3">
+        <div class="variant-block">
+          <p class="variant-label">B — Stamp</p>
+          <div class="card-gallery">
+            <div class="card-stamp">
+              <span class="stamp">ingest</span>
+              <p class="c-title">Snowpipe</p>
+              <div class="rule"></div>
+              <p class="c-body">auto-ingest · event files</p>
+            </div>
+            <div class="card-stamp">
+              <span class="stamp">store</span>
+              <p class="c-title">raw_events</p>
+              <div class="rule"></div>
+              <p class="c-body">bronze · append-only</p>
+            </div>
+          </div>
+          <p class="hint" style="margin-top:8px">Type as corner stamp. Very quiet surface — good for dense boards.</p>
+        </div>
+
+        <div class="variant-block">
+          <p class="variant-label">C — Flush</p>
+          <div class="card-gallery">
+            <div class="card-flush">
+              <p class="c-title">Kinesis Stream</p>
+              <p class="c-sub">source · aws</p>
+              <p class="c-body">3 shards · on-demand</p>
+            </div>
+            <div class="card-flush">
+              <p class="c-title">stg_orders</p>
+              <p class="c-sub">transform · dbt</p>
+              <p class="c-body">cleansed · typed</p>
+            </div>
+          </div>
+          <p class="hint" style="margin-top:8px">No rail. Hierarchy from typography only. Ultra-minimal.</p>
+        </div>
+
+        <div class="variant-block">
+          <p class="variant-label">D — Pill spine</p>
+          <div class="card-gallery">
+            <div class="card-pill">
+              <div class="pill-side">store</div>
+              <div class="pill-main">
+                <p class="c-title">int_orders</p>
+                <p class="c-body">intermediate · daily</p>
+              </div>
+            </div>
+            <div class="card-pill">
+              <div class="pill-side">serve</div>
+              <div class="pill-main">
+                <p class="c-title">Revenue Explore</p>
+                <p class="c-body">self-serve BI</p>
+              </div>
+            </div>
+          </div>
+          <p class="hint" style="margin-top:8px">Vertical type spine. Distinct silhouette — use sparingly.</p>
+        </div>
+      </div>
+
+      <div class="spec-card">
+        <h3>Card system notes</h3>
+        <ul>
+          <li>Shared chrome: 1px <code>#e5d9cc</code> border, <code>#fffcf8</code> fill, 6px radius, one shadow recipe</li>
+          <li>Type = 3px left rail + tinted kind badge (campus-paper categorical colors)</li>
+          <li>Layer chips get blue tint — ties store/table cards to data-layer context</li>
+          <li>Contract cards: 4px <strong>gold</strong> rail (governance draws eye when relevant)</li>
+          <li>Connect port: muted Berkeley idle; gold when parent is selected</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ AREAS ═══════════════════ -->
+    <section class="mock-section" id="areas">
+      <h2>Area grouping — four concepts</h2>
+      <p class="section-note">
+        Problem: dashed outlines fight semantic edges crossing the boundary.
+        Fix: remove full perimeter strokes; group via wash + <strong>inherited card chrome</strong> so membership is obvious without blocking lines.
+      </p>
+
+      <div class="area-concepts">
+        <!-- A Tint -->
+        <div class="area-demo">
+          <span class="demo-label">A — Tint wash (no perimeter)</span>
+          <div class="demo-scene">
+            <div class="area-tint">
+              <div class="area-caption">Raw Changelog Layer <span>layer</span></div>
+              <div class="mini-scene">
+                <svg class="scene-edges" viewBox="0 0 400 160" aria-hidden="true">
+                  <path class="e-meta" d="M 55 100 C 55 130, 80 145, 120 150"/>
+                  <rect class="e-label-bg" x="48" y="108" width="58" height="16" rx="4"/>
+                  <text class="e-pill e-pill-meta" x="54" y="120" font-size="10">contracts</text>
+                </svg>
+                <div style="padding-top:24px">
+                  <span class="child-card">PostgreSQL</span>
+                  <span class="child-card">Debezium</span>
+                  <span class="child-card selected">RAW_CDC</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- B Brackets -->
+        <div class="area-demo">
+          <span class="demo-label">B — Corner brackets only</span>
+          <div class="demo-scene">
+            <div class="area-brackets">
+              <span class="bracket tl"></span><span class="bracket tr"></span>
+              <span class="bracket bl"></span><span class="bracket br"></span>
+              <div class="area-caption" style="position:absolute;top:10px;left:14px;font-size:12px;font-weight:600;color:var(--muted)">Mart Layer</div>
+              <div class="mini-scene" style="padding-top:20px">
+                <svg class="scene-edges" viewBox="0 0 400 160" aria-hidden="true">
+                  <path class="e-meta" d="M 60 90 C 60 120, 90 140, 140 148"/>
+                  <rect class="e-label-bg" x="52" y="98" width="44" height="16" rx="4"/>
+                  <text class="e-pill e-pill-meta" x="58" y="110" font-size="10">tests</text>
+                </svg>
+                <span class="child-card">stg_orders</span>
+                <span class="child-card">int_orders</span>
+                <span class="child-card">fct_orders</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C Band -->
+        <div class="area-demo">
+          <span class="demo-label">C — Top band + open floor</span>
+          <div class="demo-scene" style="padding:0">
+            <div class="area-band">
+              <div class="band-head">Governance Scope <small>policy</small></div>
+              <div class="band-floor">
+                <div class="mini-scene" style="height:150px">
+                  <svg class="scene-edges" viewBox="0 0 400 150" aria-hidden="true">
+                    <path class="e-meta" d="M 50 70 C 50 105, 75 125, 130 135"/>
+                    <rect class="e-label-bg" x="42" y="82" width="58" height="16" rx="4"/>
+                    <text class="e-pill e-pill-meta" x="48" y="94" font-size="10">governs</text>
+                  </svg>
+                  <span class="child-card">CDC Contract</span>
+                  <span class="child-card">Quality Gate</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- D Rail sync -->
+        <div class="area-demo">
+          <span class="demo-label">D — Shared rail sync (strongest)</span>
+          <div class="demo-scene">
+            <div class="area-rail-sync">
+              <div class="area-caption">Raw Changelog Layer</div>
+              <div class="mini-scene" style="padding-top:16px">
+                <svg class="scene-edges" viewBox="0 0 400 160" aria-hidden="true">
+                  <path class="e-meta" d="M 52 95 C 52 128, 78 142, 125 148"/>
+                  <rect class="e-label-bg" x="44" y="104" width="58" height="16" rx="4"/>
+                  <text class="e-pill e-pill-meta" x="50" y="116" font-size="10">contracts</text>
+                </svg>
+                <span class="child-card">PostgreSQL</span>
+                <span class="child-card">Debezium</span>
+                <span class="child-card selected">RAW_CDC</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec-card" style="margin-top:16px">
+        <h3>Area grouping matrix</h3>
+        <ul>
+          <li><strong>A Tint</strong> — softest; semantic edges pass freely; membership from background only</li>
+          <li><strong>B Brackets</strong> — suggests bounds without closing the box; edges can exit corners</li>
+          <li><strong>C Band</strong> — label always visible; good when areas are tall or sparse</li>
+          <li><strong>D Rail sync</strong> — child cards inherit area rail hue + border tint; instant "these belong together"</li>
+          <li>Recommended combo: <strong>D rail sync + A tint wash</strong> — no dashed border anywhere</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ EDGES ═══════════════════ -->
+    <section class="mock-section" id="edges">
+      <h2>Edge language — four concepts</h2>
+      <p class="section-note">
+        Drop dash-pattern vocabulary. Movement vs semantic = <strong>stroke weight</strong> + <strong>label pill style</strong> + optional endpoint shape.
+        Same ink family throughout.
+      </p>
+
+      <div class="edge-concepts">
+        <!-- E1 Pills -->
+        <div class="edge-panel">
+          <h4>E1 — Label pills carry meaning</h4>
+          <p>Lines are identical 1.5px ink. Movement = filled label pill; semantic = outline pill. No dashes on paths.</p>
+          <svg viewBox="0 0 360 200" aria-hidden="true">
+            <defs>
+              <marker id="arr1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#355a7a"/>
+              </marker>
+            </defs>
+            <path class="e-flow" d="M 24 50 H 300" marker-end="url(#arr1)"/>
+            <rect class="e-pill-flow-bg" x="130" y="38" width="52" height="18" rx="5"/>
+            <text class="e-pill e-pill-flow" x="138" y="51" font-size="10">loads</text>
+
+            <path class="e-flow is-sel" d="M 24 95 H 300" marker-end="url(#arr1)"/>
+            <rect class="e-pill-flow-bg" x="118" y="83" width="78" height="18" rx="5" stroke="#9c6644"/>
+            <text class="e-pill e-pill-flow" x="126" y="96" font-size="10" fill="#9c6644">materializes</text>
+
+            <path class="e-meta" d="M 24 150 C 80 150, 100 170, 160 185"/>
+            <rect class="e-pill-meta-bg" x="72" y="156" width="68" height="18" rx="5"/>
+            <text class="e-pill e-pill-meta" x="80" y="169" font-size="10">contracts</text>
+
+            <path class="e-meta" d="M 200 150 C 240 150, 260 170, 320 185"/>
+            <rect class="e-pill-meta-bg" x="248" y="156" width="44" height="18" rx="5"/>
+            <text class="e-pill e-pill-meta" x="256" y="169" font-size="10">runs</text>
+          </svg>
+        </div>
+
+        <!-- E2 Weight -->
+        <div class="edge-panel">
+          <h4>E2 — Weight only</h4>
+          <p>Movement 2px solid. Semantic 1px hairline. Labels sit on small white pads. Zero pattern encoding.</p>
+          <svg viewBox="0 0 360 200" aria-hidden="true">
+            <defs>
+              <marker id="arr2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#355a7a"/>
+              </marker>
+            </defs>
+            <path class="e-flow" d="M 24 55 H 300" marker-end="url(#arr2)"/>
+            <rect class="e-pill-flow-bg" x="128" y="44" width="48" height="16" rx="4"/>
+            <text class="e-pill e-pill-flow" x="136" y="56" font-size="10">cdc</text>
+
+            <path class="e-flow is-sel" d="M 24 105 H 300" marker-end="url(#arr2)"/>
+            <rect fill="rgba(176,125,46,0.12)" stroke="#b07d2e" x="118" y="94" width="76" height="16" rx="4"/>
+            <text fill="#b07d2e" x="126" y="106" font-size="10" font-weight="600">stream</text>
+
+            <path class="e-meta" d="M 24 160 C 90 160, 110 175, 170 188"/>
+            <rect fill="#fffcf8" stroke="#e5d9cc" x="70" y="166" width="62" height="16" rx="3"/>
+            <text fill="#6e6760" x="78" y="178" font-size="10" font-weight="600">owns</text>
+          </svg>
+        </div>
+
+        <!-- E3 Endpoints -->
+        <div class="edge-panel">
+          <h4>E3 — Endpoint dots</h4>
+          <p>Movement ends with filled arrow + dot. Semantic ends with hollow ring — "association" not "flow".</p>
+          <svg viewBox="0 0 360 200" aria-hidden="true">
+            <path class="e-flow" d="M 40 60 H 280"/>
+            <circle class="e-dot-flow" cx="40" cy="60" r="4"/>
+            <polygon fill="#355a7a" points="280,56 290,60 280,64"/>
+            <rect class="e-label-bg" x="140" y="48" width="48" height="16" rx="4"/>
+            <text class="e-pill e-pill-flow" x="148" y="60" font-size="10">loads</text>
+
+            <path class="e-meta" d="M 40 130 C 100 130, 120 155, 180 170"/>
+            <circle class="e-dot-flow" cx="40" cy="130" r="3" opacity="0.5"/>
+            <circle class="e-dot-meta" cx="180" cy="170" r="5"/>
+            <rect class="e-label-bg" x="82" y="136" width="68" height="16" rx="4"/>
+            <text class="e-pill e-pill-meta" x="90" y="148" font-size="10">contracts</text>
+          </svg>
+        </div>
+
+        <!-- E4 Orthogonal -->
+        <div class="edge-panel">
+          <h4>E4 — Orthogonal routing</h4>
+          <p>Right-angle paths feel engineered; label centered on horizontal segment. Semantic routes offset below movement lane.</p>
+          <svg viewBox="0 0 360 200" aria-hidden="true">
+            <path class="e-flow" d="M 30 70 H 140 V 70 H 250 V 70 H 310"/>
+            <polygon fill="#355a7a" points="310,66 318,70 310,74"/>
+            <rect class="e-label-bg" x="168" y="58" width="52" height="16" rx="4"/>
+            <text class="e-pill e-pill-flow" x="176" y="70" font-size="10">loads</text>
+
+            <path class="e-meta" d="M 30 140 H 60 V 175 H 200"/>
+            <circle class="e-dot-meta" cx="200" cy="175" r="4"/>
+            <rect class="e-label-bg" x="88" y="148" width="58" height="16" rx="4"/>
+            <text class="e-pill e-pill-meta" x="96" y="160" font-size="10">monitors</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="recommendation">
+        <h3>Recommended edge system</h3>
+        <p>
+          Combine <strong>E1 pills</strong> + <strong>E2 weight</strong>: movement at 2px <strong>muted Berkeley</strong> with blue-tinted label pills;
+          semantic at 1px warm gray with neutral pills, routed on a lower lane.
+          Selected flow edge = <strong>gold</strong> stroke + pill — the only hot accent on the canvas besides selected cards.
+          Retire per-kind dash patterns; kind lives in label text and Inspector.
+        </p>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ COMPOSITE ═══════════════════ -->
+    <section class="mock-section" id="composite">
+      <h2>Composite scene</h2>
+      <p class="section-note">Rail cards + tint wash area + rail sync + pill/weight edges. Semantic edge on lower lane — nothing crosses a dashed box.</p>
+
+      <div class="compare-scene">
+        <div class="scene-board">
+          <svg viewBox="0 0 1100 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs>
+              <marker id="arr-c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#355a7a"/>
+              </marker>
+            </defs>
+            <path class="e-flow" d="M 175 175 H 310 H 470 H 630 H 790 H 950" marker-end="url(#arr-c)"/>
+            <rect class="e-pill-flow-bg" x="218" y="162" width="36" height="16" rx="4"/>
+            <text class="e-pill e-pill-flow" x="224" y="174" font-size="10">cdc</text>
+            <rect class="e-pill-flow-bg" x="378" y="162" width="44" height="16" rx="4"/>
+            <text class="e-pill e-pill-flow" x="384" y="174" font-size="10">loads</text>
+            <path class="e-flow is-sel" d="M 790 175 H 950" marker-end="url(#arr-c)"/>
+            <rect fill="rgba(176,125,46,0.12)" stroke="#b07d2e" x="838" y="162" width="78" height="16" rx="4"/>
+            <text fill="#b07d2e" x="844" y="174" font-size="10" font-weight="600">materializes</text>
+
+            <path class="e-meta" d="M 175 220 C 175 265, 175 290, 220 310"/>
+            <circle class="e-dot-meta" cx="220" cy="310" r="4.5"/>
+            <rect class="e-pill-meta-bg" x="138" y="248" width="62" height="16" rx="4"/>
+            <text class="e-pill e-pill-meta" x="146" y="260" font-size="10">contracts</text>
+          </svg>
+
+          <div style="position:absolute;left:4%;top:14%;width:88%;height:58%;
+            background:var(--group-raw);border-radius:10px;
+            border-left:4px solid var(--group-raw-rail)">
+            <div style="position:absolute;top:10px;left:16px;font-family:var(--font-display);font-size:14px;font-weight:600">
+              Raw Changelog Layer
+              <span style="font-family:var(--font-ui);font-size:10px;font-weight:600;color:var(--muted);margin-left:8px;text-transform:uppercase">layer</span>
+            </div>
+          </div>
+
+          <!-- Cards -->
+          <div class="card-v2 source" style="position:absolute;left:5%;top:38%;width:17%">
+            <div class="c-head"><span class="c-title">PostgreSQL</span><span class="c-kind">source</span></div>
+            <div class="c-body"><div class="c-meta"><span class="c-chip"><em>postgres</em></span></div>OLTP replica</div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 ingest" style="position:absolute;left:27%;top:38%;width:17%;--rail:var(--group-raw-rail);border-color:var(--group-raw-border)">
+            <div class="c-head"><span class="c-title">Debezium CDC</span><span class="c-kind">ingest</span></div>
+            <div class="c-body">snapshot + log</div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 store" style="position:absolute;left:49%;top:38%;width:17%;--rail:var(--group-raw-rail);border-color:var(--group-raw-border)">
+            <div class="c-head"><span class="c-title">RAW_CDC</span><span class="c-kind">store</span></div>
+            <div class="c-body"><div class="c-meta"><span class="c-chip is-layer"><em>changelog</em></span></div>op + lsn</div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 transform is-selected" style="position:absolute;left:71%;top:38%;width:17%;--rail:var(--group-raw-rail);border-color:var(--group-raw-border)">
+            <div class="c-head"><span class="c-title">Dedupe Merge</span><span class="c-kind">transform</span></div>
+            <div class="c-body">latest by PK</div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 contract" style="position:absolute;left:5%;top:72%;width:19%">
+            <div class="c-head"><span class="c-title">CDC Contract</span><span class="c-kind">contract</span></div>
+            <div class="c-body">tombstones · delete policy</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mock-grid cols-2" style="margin-top:20px">
+        <div class="spec-card">
+          <h3>Color rules</h3>
+          <ul>
+            <li><code>#355a7a</code> muted Berkeley — flow, ports, raw-layer zones, layer chips</li>
+            <li><code>#b07d2e</code> gold — selection + contract rails only</li>
+            <li>Type rails from campus-paper — saturated enough to scan, muted enough to harmonize</li>
+            <li>Never use blue AND gold on the same element — blue = path, gold = focus</li>
+          </ul>
+        </div>
+        <div class="spec-card">
+          <h3>Production tokens</h3>
+          <ul>
+            <li>Map <code>--blue</code> → <code>--edge-movement</code> in themes.css (soften from <code>#003262</code>)</li>
+            <li>Area zone picker sets <code>--group-*</code> vars on children</li>
+            <li>See <code>05-full-layout-v2.html</code> for full shell with this palette</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

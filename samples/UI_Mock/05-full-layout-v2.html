@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Full Layout v2 — PipeFlow UI Mock</title>
+  <link rel="stylesheet" href="_shared-ui-mock.css">
+  <link rel="stylesheet" href="_canvas-explore.css">
+  <style>
+    :root {
+      --accent: #355a7a;
+      --accent-soft: rgba(53, 90, 122, 0.12);
+      --accent-2: #b07d2e;
+      --banner-ink: #2f4f73;
+      --btn-on-accent: #fffcf8;
+      --area-bg: rgba(53, 90, 122, 0.08);
+      --area-border: transparent;
+      --edge-movement: #355a7a;
+      --edge-semantic: rgba(154, 144, 136, 0.55);
+    }
+    button.primary, .mode-toggle button.active, .sidebar-tabs button.active {
+      background: var(--accent); border-color: var(--accent);
+    }
+    .inspector-tabs button.active {
+      background: transparent; color: var(--accent); border-bottom-color: var(--accent);
+    }
+    .conn-kind.movement {
+      color: var(--blue-deep, #2f4f73);
+      background: rgba(53, 90, 122, 0.09);
+      border-color: rgba(53, 90, 122, 0.22);
+    }
+    .minimap-viewport { border-color: var(--accent-2); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .itab-panel { display: none; }
+    .itab-panel.active { display: block; }
+    .sidebar, .inspector { height: calc(100vh - 40px); }
+    .inspector { display: flex; flex-direction: column; }
+    .inspector-scroll { overflow-y: auto; flex: 1; }
+    .layout-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .template-grid button, .starter-card { min-height: 0; width: 100%; }
+
+    /* Area v2 — tint + rail, no dashed box */
+    .area-v2 {
+      position: absolute;
+      border: none;
+      border-left: 4px solid var(--group-raw-rail);
+      border-radius: 10px;
+      background: var(--group-raw);
+      box-shadow: none;
+      z-index: 1;
+      min-width: 520px;
+      min-height: 320px;
+    }
+    .area-v2 .area-label {
+      position: absolute;
+      top: 12px; left: 18px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      pointer-events: none;
+    }
+    .area-v2 .area-label span {
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .area-v2 .area-desc {
+      position: absolute;
+      top: 34px; left: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .area-v2 .resize-handle {
+      border-color: var(--group-raw-border);
+      background: rgba(255, 252, 248, 0.8);
+    }
+    .area-v2 .area-label { color: var(--blue-deep, #2f4f73); }
+
+    /* Cards in area inherit group rail */
+    .in-group { --rail: var(--group-raw-rail) !important; border-color: var(--group-raw-border) !important; }
+
+    .card-v2.on-canvas {
+      position: absolute;
+      width: 200px;
+      z-index: 8;
+    }
+
+    .legend-swatch.flow { background: #355a7a; height: 3px; }
+    .legend-swatch.meta { background: transparent; border: 1px solid #9a9088; opacity: 0.6; height: 0; }
+    .card-v2 .c-chip.is-layer { background: var(--blue-pill-bg); border-color: var(--blue-pill-line); color: var(--blue-deep); }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    <span>UI MOCK — Full layout v2 (purposeful color)</span>
+    <span><a href="index.html">All mocks</a> · <a href="01-canvas-elements.html">Elements v2</a></span>
+  </div>
+
+  <main class="app">
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <input class="board-title-input" value="CDC Pipeline — PostgreSQL to Snowflake" aria-label="Board title">
+        <div class="mode-toggle">
+          <button class="active">Interview</button>
+          <button>Docs</button>
+        </div>
+      </header>
+
+      <div class="panel-section" style="padding-top:10px;padding-bottom:10px">
+        <div class="action-rail">
+          <button class="primary"><span class="rail-icon">＋</span>Card</button>
+          <button><span class="rail-icon">▤</span>Table</button>
+          <button><span class="rail-icon">▢</span>Area</button>
+          <button><span class="rail-icon">↗</span>Link</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="grow">Delete</button>
+          <button class="icon-btn">⌘K</button>
+        </div>
+      </div>
+
+      <div class="sidebar-tabs">
+        <button class="active" data-tab="build">Build</button>
+        <button data-tab="library">Library</button>
+        <button data-tab="session">Session</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-build">
+        <section class="panel-section">
+          <p class="tool-group-title">Quick add</p>
+          <textarea rows="2" placeholder="Postgres[source] -> Debezium[ingest] -cdc-> RAW_CDC[table|snowflake|changelog]"></textarea>
+          <button class="primary">Add Flow</button>
+        </section>
+        <section class="panel-section">
+          <p class="tool-group-title">Layout</p>
+          <div class="layout-row"><button>Clean</button><button>Star</button><button>Fit</button></div>
+        </section>
+        <section class="panel-section">
+          <p class="tool-group-title">Edges</p>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-swatch flow"></span> movement · 2px ink</div>
+            <div class="legend-item"><span class="legend-swatch meta"></span> semantic · 1px + outline pill</div>
+          </div>
+        </section>
+      </div>
+
+      <div class="tab-panel" id="tab-library">
+        <section class="panel-section">
+          <div class="search-box"><input type="search" placeholder="Search templates…"></div>
+        </section>
+        <section class="panel-section">
+          <p class="tool-group-title">Patterns</p>
+          <button class="starter-card"><strong>Batch Warehouse</strong><span>Source → ingest → warehouse</span></button>
+          <button class="starter-card"><strong>Data Contract Boundary</strong><span>producer → contract → raw</span></button>
+        </section>
+      </div>
+
+      <div class="tab-panel" id="tab-session">
+        <section class="panel-section">
+          <p class="tool-group-title">Checklist</p>
+          <label class="hint" style="display:flex;gap:8px"><input type="checkbox" style="width:auto" checked> Layers identified</label>
+          <label class="hint" style="display:flex;gap:8px"><input type="checkbox" style="width:auto"> Replay path</label>
+        </section>
+        <section class="panel-section"><button>Save board</button></section>
+      </div>
+    </aside>
+
+    <section class="canvas-wrap">
+      <div class="topbar">
+        <div>
+          <button>Tools</button>
+          <button>-</button><button>+</button>
+          <button>100%</button><button>Fit</button><button>Sel</button>
+        </div>
+        <div>
+          <button>Overview</button>
+          <span class="breadcrumb-label">CDC Pipeline › Raw Changelog Layer</span>
+        </div>
+        <div>
+          <button>Undo</button>
+          <button class="active">Inspector</button>
+          <button>Focus</button>
+          <button>Copy Mermaid</button>
+        </div>
+      </div>
+
+      <div id="canvas">
+        <div class="board">
+          <svg class="edges" viewBox="0 0 1400 900" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#355a7a"/>
+              </marker>
+            </defs>
+            <path class="e-flow" d="M 310 268 C 380 268, 420 268, 480 268" marker-end="url(#arrow)"/>
+            <path class="e-flow" d="M 680 268 C 750 268, 790 268, 850 268" marker-end="url(#arrow)"/>
+            <path class="e-flow is-sel" d="M 1050 268 C 1120 268, 1160 268, 1220 268" marker-end="url(#arrow)"/>
+            <rect class="e-pill-flow-bg" x="368" y="254" width="34" height="16" rx="4"/>
+            <text class="e-pill e-pill-flow" x="374" y="266" font-size="10">cdc</text>
+            <rect class="e-pill-flow-bg" x="738" y="254" width="44" height="16" rx="4"/>
+            <text class="e-pill e-pill-flow" x="744" y="266" font-size="10">loads</text>
+            <rect fill="rgba(176,125,46,0.12)" stroke="#b07d2e" x="1108" y="254" width="78" height="16" rx="4"/>
+            <text fill="#b07d2e" x="1114" y="266" font-size="10" font-weight="600">materializes</text>
+            <path class="e-meta" d="M 200 310 C 200 400, 200 460, 280 520"/>
+            <circle class="e-dot-meta" cx="280" cy="520" r="4.5"/>
+            <rect class="e-pill-meta-bg" x="168" y="388" width="62" height="16" rx="4"/>
+            <text class="e-pill e-pill-meta" x="176" y="400" font-size="10">contracts</text>
+          </svg>
+
+          <div class="area-v2" style="left:120px;top:120px;width:1100px;height:380px">
+            <div class="area-label">Raw Changelog Layer <span>layer</span></div>
+            <div class="area-desc">append-only CDC · replay by LSN</div>
+            <span class="resize-handle"></span>
+          </div>
+
+          <div class="card-v2 source on-canvas in-group" style="left:160px;top:220px">
+            <div class="c-head"><span class="c-title">PostgreSQL</span><span class="c-kind">source</span></div>
+            <div class="c-body"><div class="c-meta"><span class="c-chip"><em>postgres</em></span></div>OLTP replica</div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 ingest on-canvas in-group" style="left:480px;top:220px">
+            <div class="c-head"><span class="c-title">Debezium CDC</span><span class="c-kind">ingest</span></div>
+            <div class="c-body">snapshot + log</div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 store on-canvas in-group" style="left:850px;top:220px">
+            <div class="c-head"><span class="c-title">RAW_CDC</span><span class="c-kind">store</span></div>
+            <div class="c-body"><div class="c-meta"><span class="c-chip is-layer"><em>changelog</em></span></div>op + lsn</div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 transform is-selected on-canvas in-group" style="left:1220px;top:220px">
+            <div class="c-head"><span class="c-title">Dedupe Merge</span><span class="c-kind">transform</span></div>
+            <div class="c-body">latest state by PK</div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 contract on-canvas" style="left:160px;top:520px;width:240px">
+            <div class="c-head"><span class="c-title">CDC Contract</span><span class="c-kind">contract</span></div>
+            <div class="c-body">tombstones · delete policy</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="minimap">
+        <span>Overview · 5 cards</span>
+        <div class="minimap-viewport"></div>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="inspector-context">
+        <div class="context-icon store" style="border-top:none;border-left:3px solid var(--rail-transform);box-shadow:0 0 0 2px var(--focus-soft)">tr</div>
+        <div class="context-meta">
+          <h3>Dedupe Merge</h3>
+          <p>transform · selected</p>
+        </div>
+      </div>
+      <nav class="inspector-tabs">
+        <button class="active" data-itab="props">Properties</button>
+        <button data-itab="conn">Connections</button>
+        <button data-itab="export">Export</button>
+      </nav>
+      <div class="inspector-scroll">
+        <div class="itab-panel active" data-itab="props">
+          <section class="panel-section">
+            <details class="prop-group" open>
+              <summary>Identity</summary>
+              <div class="prop-body">
+                <div><label class="field-label">Label</label><input value="Dedupe Merge"></div>
+                <div><label class="field-label">Type</label><select><option selected>transform</option></select></div>
+              </div>
+            </details>
+            <details class="prop-group" open>
+              <summary>Lineage</summary>
+              <div class="prop-body">
+                <div><label class="field-label">Input layer</label><input value="changelog"></div>
+                <div><label class="field-label">Output grain</label><input value="PK latest"></div>
+              </div>
+            </details>
+          </section>
+        </div>
+        <div class="itab-panel" data-itab="conn">
+          <section class="panel-section">
+            <p class="tool-group-title">Inbound</p>
+            <div class="conn-list">
+              <div class="conn-item">
+                <span class="conn-dir">in</span>
+                <span>RAW_CDC <span class="conn-kind movement">materializes</span></span>
+                <button class="ghost icon-btn">→</button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="itab-panel" data-itab="export">
+          <section class="panel-section">
+            <div class="split-buttons"><button class="active">JSON</button><button>Mermaid</button></div>
+            <textarea class="output" rows="4" readonly>{ "id": "dedupe_merge" }</textarea>
+            <button class="primary">Copy selection</button>
+          </section>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    document.querySelectorAll('.sidebar-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sidebar-tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.sidebar .tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+    document.querySelectorAll('.inspector-tabs button[data-itab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.inspector-tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.itab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelector('.itab-panel[data-itab="' + btn.dataset.itab + '"]').classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -21,7 +21,7 @@ const write = (relativePath, content) => {
 };
 
 const template = read("src/index.template.html");
-const styles = `${read("src/styles/app.css").trimEnd()}\n\n${read("src/styles/themes.css").trimEnd()}`;
+const styles = `${read("src/styles/app.css").trimEnd()}\n\n${read("src/styles/canvas-v3.css").trimEnd()}\n\n${read("src/styles/themes.css").trimEnd()}`;
 const validation = read("src/data/validation.js").trimEnd().replace(/<\/script/gi, "<\\/script");
 const templates = read("src/data/interview-templates.js").trimEnd().replace(/<\/script/gi, "<\\/script");
 const starters = read("src/data/starters.js").trimEnd().replace(/<\/script/gi, "<\\/script");

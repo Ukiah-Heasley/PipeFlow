@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en" data-theme="campus-paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canvas Elements v3 (LOCKED) — PipeFlow UI Mock</title>
+  <link rel="stylesheet" href="_shared-ui-mock.css">
+  <link rel="stylesheet" href="_canvas-explore.css">
+  <link rel="stylesheet" href="_canvas-v3-locked.css">
+  <link rel="stylesheet" href="_canvas-v3-themes.css">
+</head>
+<body>
+  <div class="preview-banner">
+    <span>UI MOCK — Canvas v3 LOCKED</span>
+    <span><a href="06-theme-compatibility.html">All themes</a> · <a href="05-full-layout-v3.html">Full layout v3 →</a></span>
+  </div>
+  <div class="theme-switcher">
+    <label for="themeSelect">Theme</label>
+    <select id="themeSelect" aria-label="Preview theme">
+      <option value="campus-paper" selected>Campus Paper</option>
+      <option value="stone-gallery">Stone Gallery</option>
+      <option value="nord-canvas">Nord Canvas</option>
+      <option value="slate-focus">Slate Focus</option>
+      <option value="midnight-ops">Midnight Ops</option>
+    </select>
+  </div>
+
+  <div class="mock-page with-theme-bar">
+    <h1 class="mock-title">Canvas elements v3 <span class="locked-badge">Locked</span></h1>
+    <p class="mock-lead">
+      Rail cards · Area A+D (tint wash + rail sync) · Orthogonal edges with halo labels (no pill boxes).
+      Palette: muted Berkeley + sage + warm paper — purposeful, easy on the eyes.
+    </p>
+
+    <div class="spec-card" style="margin-bottom:28px">
+      <h3>Locked decisions</h3>
+      <ul>
+        <li><strong>Cards</strong> — Rail variant; 3px left rail + tinted kind badge</li>
+        <li><strong>Areas</strong> — A tint wash (no perimeter) + D shared rail on children</li>
+        <li><strong>Edges</strong> — E2 stroke weight + orthogonal routing + halo text labels; semantic on lower lane</li>
+        <li><strong>Color</strong> — Blue = flow · Gold = focus · Type rails = Berkeley/sage/warm categorical</li>
+      </ul>
+    </div>
+
+    <nav class="nav-pills">
+      <a href="#palette">Palette</a>
+      <a href="#cards">Cards</a>
+      <a href="#areas">Areas</a>
+      <a href="#edges">Edges</a>
+      <a href="#composite">Composite</a>
+    </nav>
+
+    <!-- PALETTE -->
+    <section class="mock-section" id="palette">
+      <h2>Type rail palette</h2>
+      <p class="section-note">Muted Berkeley blues, sage greens, and warm paper tones — similar luminance, distinguishable hue.</p>
+      <div class="palette-row">
+        <div class="palette-chip"><span class="dot" style="background:#3d5a72"></span><strong>source</strong> berkeley slate</div>
+        <div class="palette-chip"><span class="dot" style="background:#9a7d55"></span><strong>ingest</strong> warm honey</div>
+        <div class="palette-chip"><span class="dot" style="background:#4a6b62"></span><strong>store</strong> sage teal</div>
+        <div class="palette-chip"><span class="dot" style="background:#3a6278"></span><strong>table</strong> berkeley lake</div>
+        <div class="palette-chip"><span class="dot" style="background:#5c5a72"></span><strong>transform</strong> plum-sage</div>
+        <div class="palette-chip"><span class="dot" style="background:#7a6550"></span><strong>orchestrate</strong> warm bark</div>
+        <div class="palette-chip"><span class="dot" style="background:#5a6f5c"></span><strong>quality</strong> sage moss</div>
+        <div class="palette-chip"><span class="dot" style="background:#8a6348"></span><strong>serve</strong> terracotta</div>
+        <div class="palette-chip"><span class="dot" style="background:#b07d2e"></span><strong>contract</strong> gold rail</div>
+      </div>
+      <div class="color-hierarchy">
+        <div class="color-tier"><div class="swatch swatch-focus"></div><div><strong>Gold</strong><span>Selection, contract rail, active edge pill</span></div></div>
+        <div class="color-tier"><div class="swatch swatch-flow"></div><div><strong>Berkeley</strong><span>Movement edges, ports, raw-layer zone, layer chips</span></div></div>
+        <div class="color-tier"><div class="swatch" style="background:#4a6b62"></div><div><strong>Sage</strong><span>Store/quality rails, mart zone wash, mart chips</span></div></div>
+        <div class="color-tier"><div class="swatch swatch-meta"></div><div><strong>Gray</strong><span>Semantic edges — 1px, lower lane</span></div></div>
+      </div>
+    </section>
+
+    <!-- CARDS -->
+    <section class="mock-section" id="cards">
+      <h2>Rail cards (locked)</h2>
+      <div class="card-gallery">
+        <div class="card-v2 source">
+          <div class="c-head"><span class="c-title">PostgreSQL</span><span class="c-kind">source</span></div>
+          <div class="c-body"><div class="c-meta"><span class="c-chip"><em>postgres</em></span></div>OLTP replica</div>
+          <span class="c-port"></span>
+        </div>
+        <div class="card-v2 ingest">
+          <div class="c-head"><span class="c-title">Debezium CDC</span><span class="c-kind">ingest</span></div>
+          <div class="c-body">snapshot + log</div>
+          <span class="c-port"></span>
+        </div>
+        <div class="card-v2 store in-group zone-raw">
+          <div class="c-head"><span class="c-title">RAW_CDC</span><span class="c-kind">store</span></div>
+          <div class="c-body"><div class="c-meta"><span class="c-chip is-layer"><em>changelog</em></span></div>in raw zone</div>
+          <span class="c-port"></span>
+        </div>
+        <div class="card-v2 transform is-selected in-group zone-raw">
+          <div class="c-head"><span class="c-title">Dedupe Merge</span><span class="c-kind">transform</span></div>
+          <div class="c-body">latest by PK</div>
+          <span class="c-port"></span>
+        </div>
+        <div class="card-v2 table">
+          <div class="c-head"><span class="c-title">fct_orders</span><span class="c-kind">table</span></div>
+          <div class="c-body"><div class="c-meta"><span class="c-chip is-sage"><em>mart</em></span></div>fact table</div>
+        </div>
+        <div class="card-v2 quality">
+          <div class="c-head"><span class="c-title">Freshness Gate</span><span class="c-kind">quality</span></div>
+          <div class="c-body">max lag 15m</div>
+        </div>
+        <div class="card-v2 contract">
+          <div class="c-head"><span class="c-title">CDC Contract</span><span class="c-kind">contract</span></div>
+          <div class="c-body">tombstones · delete policy</div>
+        </div>
+        <div class="card-v2 orchestrate">
+          <div class="c-head"><span class="c-title">nightly_elt</span><span class="c-kind">dag</span></div>
+          <div class="c-body"><div class="c-meta"><span class="c-chip"><em>airflow</em></span></div>12 tasks</div>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:12px">Cards inside an area inherit the zone rail (blue for raw, sage for mart). Gold ring = selected. Contract uses 4px gold rail.</p>
+    </section>
+
+    <!-- AREAS A+D -->
+    <section class="mock-section" id="areas">
+      <h2>Area grouping — A + D (locked)</h2>
+      <p class="section-note">Tint wash fills the zone (no dashed box). Left rail + child border/rail sync. Semantic edges pass through freely.</p>
+      <div class="mock-grid cols-2">
+        <div class="showcase-board" style="min-height:240px">
+          <div class="board" style="height:240px;padding:16px">
+            <div class="area-ad zone-raw" style="position:relative;width:100%;height:200px;min-width:0">
+              <div class="area-label">Raw Changelog Layer <span>layer</span></div>
+              <div class="area-desc">append-only CDC · replay by LSN</div>
+              <div style="position:absolute;top:72px;left:16px;display:flex;gap:10px;flex-wrap:wrap">
+                <span class="child-card" style="--rail:var(--group-raw-rail);border-color:var(--group-raw-border)">PostgreSQL</span>
+                <span class="child-card" style="--rail:var(--group-raw-rail);border-color:var(--group-raw-border)">Debezium</span>
+                <span class="child-card selected" style="--rail:var(--group-raw-rail);border-color:var(--group-raw-border)">RAW_CDC</span>
+              </div>
+              <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 500 200" aria-hidden="true">
+                <path class="e-ortho-meta" d="M 55 120 V 155 H 95 V 175"/>
+                <g class="e-lbl-wrap" data-lbl="meta" transform="translate(95, 138)">
+                  <rect class="e-lbl-halo"/><text class="e-lbl e-lbl-meta">contracts</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="showcase-board" style="min-height:240px">
+          <div class="board" style="height:240px;padding:16px">
+            <div class="area-ad zone-mart" style="position:relative;width:100%;height:200px;min-width:0">
+              <div class="area-label">Mart Layer <span>layer</span></div>
+              <div class="area-desc">facts + dimensions for BI</div>
+              <div style="position:absolute;top:72px;left:16px;display:flex;gap:10px">
+                <span class="child-card" style="--rail:var(--group-mart-rail);border-color:var(--group-mart-border)">stg_orders</span>
+                <span class="child-card" style="--rail:var(--group-mart-rail);border-color:var(--group-mart-border)">fct_orders</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDGES -->
+    <section class="mock-section" id="edges">
+      <h2>Edge language — label rethink</h2>
+      <p class="section-note">Pill boxes rejected. Movement and semantic share the same label treatment — halo text on paper — differentiated by line weight, color, and type weight only.</p>
+
+      <div class="mock-grid cols-2" style="margin-bottom:20px">
+        <div class="edge-variant" style="opacity:0.55">
+          <p class="ev-tag" style="color:var(--muted)">Rejected</p>
+          <h4>Pill outlines</h4>
+          <p>Boxy rects over labels — clunky proportions, fights the canvas.</p>
+          <svg viewBox="0 0 260 50" aria-hidden="true">
+            <path class="e-ortho" d="M 10 28 H 250"/>
+            <rect fill="rgba(53,90,122,0.09)" stroke="rgba(53,90,122,0.22)" x="108" y="18" width="44" height="18" rx="4"/>
+            <text fill="#2f4f73" x="116" y="31" font-size="10" font-weight="600">loads</text>
+          </svg>
+        </div>
+        <div class="edge-variant is-locked">
+          <p class="ev-tag">Locked</p>
+          <h4>Symmetrical pill halo</h4>
+          <p>Soft capsule behind text — auto-sized, no border, matches canvas per theme.</p>
+          <svg viewBox="0 0 260 50" aria-hidden="true">
+            <path class="e-ortho" d="M 10 28 H 250"/>
+            <g class="e-lbl-wrap" data-lbl="flow" transform="translate(130, 28)">
+              <rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">loads</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="edge-brainstorm">
+        <div class="edge-variant is-locked">
+          <p class="ev-tag">Routing B — locked</p>
+          <h4>Per-link elbows + halo</h4>
+          <p>Orthogonal hops between cards. Label centered on horizontal span. Selected = gold line + gold text.</p>
+          <svg viewBox="0 0 300 110" aria-hidden="true">
+            <path class="e-ortho" d="M 20 38 H 52"/><path class="e-ortho" d="M 68 38 H 100"/>
+            <path class="e-ortho" d="M 116 38 H 148"/>
+            <path class="e-ortho is-sel" d="M 164 38 H 220"/>
+            <polygon class="e-ortho-arrow is-sel" points="220,34 228,38 220,42"/>
+            <g class="e-lbl-wrap" data-lbl="flow" transform="translate(60, 38)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">cdc</text></g>
+            <g class="e-lbl-wrap" data-lbl="flow" transform="translate(132, 38)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">loads</text></g>
+            <g class="e-lbl-wrap is-sel" data-lbl="flow" transform="translate(192, 38)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">materializes</text></g>
+            <path class="e-ortho-meta" d="M 20 68 V 88 H 90"/>
+            <g class="e-lbl-wrap" data-lbl="meta" transform="translate(52, 76)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-meta">contracts</text></g>
+          </svg>
+        </div>
+
+        <div class="edge-variant is-locked">
+          <p class="ev-tag">Label — locked</p>
+          <h4>Line gap + halo</h4>
+          <p>Stroke breaks under label so text never sits on top of ink. Sharpest read.</p>
+          <svg viewBox="0 0 300 110" aria-hidden="true">
+            <path class="e-ortho" d="M 20 38 H 108"/><path class="e-ortho" d="M 152 38 H 220"/>
+            <polygon class="e-ortho-arrow" points="220,34 228,38 220,42"/>
+            <g class="e-lbl-wrap" data-lbl="flow" transform="translate(130, 38)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">loads</text></g>
+            <path class="e-ortho-meta" d="M 20 72 V 92 H 100"/>
+            <g class="e-lbl-wrap" data-lbl="meta" transform="translate(52, 80)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-meta">contracts</text></g>
+          </svg>
+        </div>
+
+        <div class="edge-variant">
+          <p class="ev-tag">Routing A</p>
+          <h4>Shared bus</h4>
+          <p>Single trunk + vertical drops. Reserve for dense swimlane layouts.</p>
+          <svg viewBox="0 0 300 110" aria-hidden="true">
+            <path class="e-ortho" d="M 20 36 H 260"/>
+            <path class="e-ortho" d="M 60 52 V 36"/><path class="e-ortho" d="M 140 52 V 36"/><path class="e-ortho" d="M 220 52 V 36"/>
+            <polygon class="e-ortho-arrow" points="260,32 268,36 260,40"/>
+            <g class="e-lbl-wrap" data-lbl="flow" transform="translate(150, 36)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">loads</text></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="recommendation">
+        <h3>Locked edge spec (revised)</h3>
+        <p>
+          <strong>Routing:</strong> per-link orthogonal elbows (Option B).
+          <strong>Labels:</strong> symmetrical soft pill halo (auto-sized rect, rx = height/2) — no borders.
+          Movement: 11px semibold + theme flow ink. Selected: gold line + gold ink + warm halo.
+          Semantic: 10px muted gray, same pill treatment, 1px line on lower lane.
+          Prefer <strong>line gap</strong> under label when horizontal span allows. Works across all themes via <code>--lbl-halo-*</code> tokens.
+        </p>
+      </div>
+    </section>
+
+    <!-- COMPOSITE -->
+    <section class="mock-section" id="composite">
+      <h2>Composite scene</h2>
+      <div class="compare-scene" style="height:360px">
+        <div class="scene-board">
+          <svg viewBox="0 0 1100 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <path class="e-ortho" d="M 195 248 H 400"/><path class="e-ortho" d="M 440 248 H 480"/>
+            <path class="e-ortho" d="M 680 248 H 730"/><path class="e-ortho" d="M 778 248 H 850"/>
+            <path class="e-ortho is-sel" d="M 1050 248 H 1090"/><path class="e-ortho is-sel" d="M 1170 248 H 1220"/>
+            <polygon class="e-ortho-arrow is-sel" points="1220,244 1228,248 1220,252"/>
+            <g class="e-lbl-wrap" data-lbl="flow" transform="translate(420, 248)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">cdc</text></g>
+            <g class="e-lbl-wrap" data-lbl="flow" transform="translate(754, 248)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">loads</text></g>
+            <g class="e-lbl-wrap is-sel" data-lbl="flow" transform="translate(1130, 248)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-flow">materializes</text></g>
+            <path class="e-ortho-meta" d="M 260 295 V 330 H 220 V 340"/>
+            <circle class="e-dot-meta" cx="220" cy="340" r="4"/>
+            <g class="e-lbl-wrap" data-lbl="meta" transform="translate(268, 318)"><rect class="e-lbl-halo"/><text class="e-lbl e-lbl-meta">contracts</text></g>
+          </svg>
+
+          <div class="area-ad zone-raw" style="left:3%;top:12%;width:94%;height:62%">
+            <div class="area-label">Raw Changelog Layer <span>layer</span></div>
+            <div class="area-desc">append-only CDC · replay by LSN</div>
+          </div>
+
+          <div class="card-v2 source on-canvas" style="left:4%;top:36%">
+            <div class="c-head"><span class="c-title">PostgreSQL</span><span class="c-kind">source</span></div>
+            <div class="c-body"><div class="c-meta"><span class="c-chip"><em>postgres</em></span></div>OLTP</div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 ingest on-canvas in-group zone-raw" style="left:28%;top:36%">
+            <div class="c-head"><span class="c-title">Debezium CDC</span><span class="c-kind">ingest</span></div>
+            <div class="c-body">snapshot + log</div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 store on-canvas in-group zone-raw" style="left:52%;top:36%">
+            <div class="c-head"><span class="c-title">RAW_CDC</span><span class="c-kind">store</span></div>
+            <div class="c-body"><div class="c-meta"><span class="c-chip is-layer"><em>changelog</em></span></div></div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 transform is-selected on-canvas in-group zone-raw" style="left:76%;top:36%">
+            <div class="c-head"><span class="c-title">Dedupe Merge</span><span class="c-kind">transform</span></div>
+            <div class="c-body">latest by PK</div>
+            <span class="c-port"></span>
+          </div>
+          <div class="card-v2 contract on-canvas" style="left:4%;top:74%;width:220px">
+            <div class="c-head"><span class="c-title">CDC Contract</span><span class="c-kind">contract</span></div>
+            <div class="c-body">tombstones · delete policy</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="_canvas-v3-labels.js"></script>
+</body>
+</html>

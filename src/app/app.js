@@ -1174,6 +1174,7 @@
       const selector = document.getElementById("themeSelect");
       if (selector && selector.value !== theme) selector.value = theme;
       renderCardLegend();
+      sizeLabelHalos();
       saveUiState();
     }
 
@@ -1181,11 +1182,11 @@
       const container = document.getElementById("cardLegend");
       if (!container) return;
       const items = [
-        ["source", "var(--c-source)"],
-        ["ingest", "var(--c-ingest)"],
-        ["store", "var(--c-store)"],
-        ["transform", "var(--c-transform)"],
-        ["contract", "var(--c-contract)"]
+        ["source", "var(--rail-source)"],
+        ["ingest", "var(--rail-ingest)"],
+        ["store", "var(--rail-store)"],
+        ["transform", "var(--rail-transform)"],
+        ["contract", "var(--rail-contract)"]
       ];
       container.innerHTML = items.map(([type, color]) => `
         <div class="card-legend-item">
@@ -1988,6 +1989,7 @@
       updateUndoUi();
       updateStarterStatus();
       scheduleMinimapRender();
+      sizeLabelHalos();
       document.getElementById("linkMode").classList.toggle("primary", state.linkMode);
       document.getElementById("linkMode").textContent = state.linkMode ? "Linking" : "Link Mode";
       document.getElementById("resetView").textContent = `${Math.round(state.zoom * 100)}%`;
@@ -2178,19 +2180,81 @@
       return nudges;
     }
 
+    function areaZoneClass(node) {
+      const details = normalizeDetails(node.type || "area", node.details);
+      const hint = `${details.boundaryKind || ""} ${details.layer || ""} ${details.scope || ""}`.toLowerCase();
+      if (/gov|contract|quality|catalog|policy|govern/.test(hint)) return "zone-gov";
+      if (/mart|gold|semantic|serve|silver|analytics/.test(hint)) return "zone-mart";
+      return "zone-raw";
+    }
+
+    function parentAreaForNode(node) {
+      if (node.parentId) {
+        const parent = state.nodes.find(item => item.id === node.parentId);
+        if (parent?.type === "area") return parent;
+      }
+      return state.nodes.find(area => {
+        if (area.type !== "area" || area.id === node.id) return false;
+        const centerX = node.x + nodeWidth(node) / 2;
+        const centerY = node.y + nodeHeight(node) / 2;
+        return centerX >= area.x && centerX <= area.x + nodeWidth(area) && centerY >= area.y && centerY <= area.y + nodeHeight(area);
+      }) || null;
+    }
+
+    function nodeClassList(node) {
+      const type = node.type || "store";
+      const classes = ["node", type];
+      if (node.id === state.selectedNodeId) classes.push("selected");
+      if (type === "area") {
+        classes.push(areaZoneClass(node));
+        return classes.join(" ");
+      }
+      const parent = parentAreaForNode(node);
+      if (parent) classes.push("in-group", areaZoneClass(parent));
+      return classes.join(" ");
+    }
+
+    function shortKindLabel(node) {
+      const type = node.type || "store";
+      if (type === "orchestrate") return "dag";
+      return type;
+    }
+
+    function areaDescText(area) {
+      if (area.notes) return escapeHtml(area.notes);
+      const stats = areaStats(area.id);
+      if (!stats.nodes && !stats.edges) return "Double-click to open detail board";
+      const parts = [`${stats.nodes} nodes`, `${stats.edges} links`];
+      if (stats.tables) parts.push(`${stats.tables} tables`);
+      return escapeHtml(parts.join(" · "));
+    }
+
     function renderNode(node) {
       const el = document.createElement("div");
-      el.className = `node ${node.type || "store"}${node.id === state.selectedNodeId ? " selected" : ""}`;
+      el.className = nodeClassList(node);
       el.style.left = `${node.x}px`;
       el.style.top = `${node.y}px`;
       el.style.width = `${nodeWidth(node)}px`;
       if (isResizableNode(node)) el.style.height = `${nodeHeight(node)}px`;
       el.dataset.id = node.id;
+
+      if (node.type === "area") {
+        const details = normalizeDetails("area", node.details);
+        const scopeLabel = optionLabel(details.boundaryKind || "generic");
+        el.innerHTML = `
+          <div class="area-label">${escapeHtml(node.label)} <span>${escapeHtml(scopeLabel)}</span></div>
+          <div class="area-desc">${areaDescText(node)}</div>
+          <div class="resize-handle" title="Resize"></div>
+        `;
+        board.appendChild(el);
+        return;
+      }
+
       const body = node.type === "table" ? renderSchemaBody(node) : renderNodeBody(node);
       el.innerHTML = `
         <div class="node-head">
           <div class="node-title">${escapeHtml(node.label)}</div>
-          <div class="node-type">${escapeHtml(nodeKindLabel(node))}</div>
+          <div class="node-type">${escapeHtml(shortKindLabel(node))}</div>
         </div>
         <div class="node-body">${body}</div>
         <div class="connect-handle" title="Drag to connect"></div>
@@ -2394,7 +2458,14 @@
         .filter(([, value]) => value)
         .slice(0, state.mode === "docs" ? 6 : 3);
       if (!candidates.length) return "";
-      return `<div class="node-badges">${candidates.map(([label, value]) => `<span class="badge ${badgeClass(label, value)}"><strong>${escapeHtml(label)}</strong>${escapeHtml(value)}</span>`).join("")}</div>`;
+      return `<div class="node-badges">${candidates.map(([label, value]) => {
+        const chip = badgeChipClass(label, value);
+        const compact = label === "platform" || label === "layer";
+        const inner = compact
+          ? `<em>${escapeHtml(value)}</em>`
+          : `<strong>${escapeHtml(label)}</strong>${escapeHtml(value)}`;
+        return `<span class="badge ${chip}">${inner}</span>`;
+      }).join("")}</div>`;
     }
 
     function badgeClass(label, value) {
@@ -2405,6 +2476,14 @@
       if (/raw|bronze|landing/.test(text)) return "badge-raw";
       if (/stg|silver|clean/.test(text)) return "badge-clean";
       return "badge-neutral";
+    }
+
+    function badgeChipClass(label, value) {
+      const text = `${label} ${value}`.toLowerCase();
+      const classes = [badgeClass(label, value), "c-chip"];
+      if (label === "layer" || label === "platform") classes.push("is-layer");
+      if (/mart|gold|semantic|serve|store|sage|silver/.test(text)) classes.push("is-sage");
+      return classes.join(" ");
     }
 
     function renderSpecialBody(node) {
@@ -2579,38 +2658,106 @@
         });
     }
 
-    function renderEdges() {
-      const defs = edgesSvg.querySelector("defs");
-      edgesSvg.innerHTML = "";
-      if (defs) edgesSvg.appendChild(defs);
-      const nodeById = new Map(state.nodes.map(node => [node.id, node]));
+    const EDGE_STUB = 14;
 
-      state.edges.forEach(edge => {
-        const from = nodeById.get(edge.from);
-        const to = nodeById.get(edge.to);
-        if (!from || !to) return;
+    function isSemanticEdgeKind(kind) {
+      return edgeKindGroups.semantic.includes(kind) || edgeKindGroups.control.includes(kind);
+    }
 
-        const route = edgeRoute(from, to, edge);
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", route.d);
-        const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
-        const direction = normalizeEdgeDirection(edge.direction);
-        path.setAttribute("class", `edge-path ${kind} dir-${direction}${edge.id === state.selectedEdgeId ? " selected" : ""}`);
-        applyEdgeMarkers(path, direction);
-        path.dataset.edgeId = edge.id;
-        path.style.pointerEvents = "stroke";
-        edgesSvg.appendChild(path);
+    function exitStub(start, fromSide, distance = EDGE_STUB) {
+      if (fromSide === "left") return { x: start.x - distance, y: start.y };
+      if (fromSide === "right") return { x: start.x + distance, y: start.y };
+      if (fromSide === "top") return { x: start.x, y: start.y - distance };
+      if (fromSide === "bottom") return { x: start.x, y: start.y + distance };
+      return { x: start.x, y: start.y };
+    }
 
-        const displayLabel = edge.label || (kind !== "flow" ? kind : "");
-        if (displayLabel) {
-          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          text.setAttribute("x", route.labelX);
-          text.setAttribute("y", route.labelY);
-          text.setAttribute("class", "edge-label");
-          text.textContent = displayLabel;
-          edgesSvg.appendChild(text);
-        }
-      });
+    function entryStub(end, toSide, distance = EDGE_STUB) {
+      if (toSide === "left") return { x: end.x - distance, y: end.y };
+      if (toSide === "right") return { x: end.x + distance, y: end.y };
+      if (toSide === "top") return { x: end.x, y: end.y - distance };
+      if (toSide === "bottom") return { x: end.x, y: end.y + distance };
+      return { x: end.x, y: end.y };
+    }
+
+    function movementRoutePoints(start, end, fromSide, toSide) {
+      const out = exitStub(start, fromSide);
+      const inStub = entryStub(end, toSide);
+      if ((fromSide === "right" && toSide === "left") || (fromSide === "left" && toSide === "right")) {
+        const busY = Math.min(out.y, inStub.y) - 20;
+        return [start, out, { x: out.x, y: busY }, { x: inStub.x, y: busY }, inStub, end];
+      }
+      if ((fromSide === "bottom" && toSide === "top") || (fromSide === "top" && toSide === "bottom")) {
+        const busX = (out.x + inStub.x) / 2;
+        return [start, out, { x: busX, y: out.y }, { x: busX, y: inStub.y }, inStub, end];
+      }
+      if (fromSide === "right" || fromSide === "left") {
+        return [start, out, { x: inStub.x, y: out.y }, inStub, end];
+      }
+      return [start, out, { x: out.x, y: inStub.y }, inStub, end];
+    }
+
+    function semanticRoutePoints(start, end, fromSide, toSide) {
+      const laneOffset = 48;
+      const out = exitStub(start, fromSide);
+      const inStub = entryStub(end, toSide);
+      if (fromSide === "bottom") {
+        const laneY = start.y + laneOffset;
+        return [start, out, { x: out.x, y: laneY }, { x: inStub.x, y: laneY }, inStub, end];
+      }
+      if (fromSide === "top") {
+        const laneY = start.y - laneOffset;
+        return [start, out, { x: out.x, y: laneY }, { x: inStub.x, y: laneY }, inStub, end];
+      }
+      const laneY = out.y + laneOffset;
+      return [start, out, { x: out.x, y: laneY }, { x: inStub.x, y: laneY }, inStub, end];
+    }
+
+    function orthogonalSegments(points) {
+      const segments = [];
+      let cursor = points[0];
+      for (let i = 1; i < points.length; i += 1) {
+        const next = points[i];
+        if (cursor.x === next.x && cursor.y === next.y) continue;
+        const horizontal = cursor.y === next.y;
+        const d = horizontal
+          ? `M ${cursor.x} ${cursor.y} H ${next.x}`
+          : `M ${cursor.x} ${cursor.y} V ${next.y}`;
+        segments.push({
+          d,
+          horizontal,
+          x1: Math.min(cursor.x, next.x),
+          x2: Math.max(cursor.x, next.x),
+          y: horizontal ? cursor.y : null,
+          from: { x: cursor.x, y: cursor.y },
+          to: { x: next.x, y: next.y }
+        });
+        cursor = next;
+      }
+      return segments;
+    }
+
+    function splitHorizontalSegment(segment, labelX, gapWidth) {
+      if (!segment.horizontal) return [segment];
+      const halfGap = gapWidth / 2;
+      const gapStart = labelX - halfGap;
+      const gapEnd = labelX + halfGap;
+      const parts = [];
+      if (gapStart > segment.x1 + 4) {
+        parts.push({
+          ...segment,
+          d: `M ${segment.x1} ${segment.y} H ${gapStart}`,
+          x2: gapStart
+        });
+      }
+      if (gapEnd < segment.x2 - 4) {
+        parts.push({
+          ...segment,
+          d: `M ${gapEnd} ${segment.y} H ${segment.x2}`,
+          x1: gapEnd
+        });
+      }
+      return parts.length ? parts : [segment];
     }
 
     function edgeRoute(from, to, edge) {
@@ -2619,16 +2766,150 @@
       const toSide = normalizeEdgeSide(edge.toSide) || sides.to;
       const start = anchorPoint(from, fromSide);
       const end = anchorPoint(to, toSide);
-      const dx = Math.abs(end.x - start.x);
-      const dy = Math.abs(end.y - start.y);
-      const curve = Math.min(220, Math.max(55, Math.hypot(dx, dy) / 3));
-      const c1 = edgeControlPoint(start, fromSide, curve);
-      const c2 = edgeControlPoint(end, toSide, curve);
+      const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
+      const semantic = isSemanticEdgeKind(kind);
+      const points = semantic
+        ? semanticRoutePoints(start, end, fromSide, toSide)
+        : movementRoutePoints(start, end, fromSide, toSide);
+      const segments = orthogonalSegments(points);
+      const horizontals = segments.filter(segment => segment.horizontal);
+      const labelSegment = horizontals.sort((a, b) => (b.x2 - b.x1) - (a.x2 - a.x1))[0]
+        || segments[Math.floor(segments.length / 2)]
+        || null;
+      const labelX = labelSegment ? (labelSegment.x1 + labelSegment.x2) / 2 : (start.x + end.x) / 2;
+      const labelY = labelSegment ? labelSegment.y - 6 : (start.y + end.y) / 2 - 6;
       return {
-        d: `M ${start.x} ${start.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${end.x} ${end.y}`,
-        labelX: (start.x + end.x) / 2,
-        labelY: (start.y + end.y) / 2 - 8
+        segments,
+        labelSegment,
+        labelX,
+        labelY,
+        end,
+        start,
+        semantic,
+        lastSegment: segments[segments.length - 1] || null
       };
+    }
+
+    function edgeArrowPoints(end, lastSegment) {
+      if (!lastSegment) return "";
+      const from = lastSegment.from;
+      const dx = end.x - from.x;
+      const dy = end.y - from.y;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        if (dx >= 0) return `${end.x},${end.y - 4} ${end.x + 8},${end.y} ${end.x},${end.y + 4}`;
+        return `${end.x},${end.y - 4} ${end.x - 8},${end.y} ${end.x},${end.y + 4}`;
+      }
+      if (dy >= 0) return `${end.x - 4},${end.y} ${end.x},${end.y + 8} ${end.x + 4},${end.y}`;
+      return `${end.x - 4},${end.y} ${end.x},${end.y - 8} ${end.x + 4},${end.y}`;
+    }
+
+    function sizeLabelHalos(root = edgesSvg) {
+      const PAD_X = 9;
+      const HEIGHT = 18;
+      root.querySelectorAll(".e-lbl-wrap").forEach(wrap => {
+        const text = wrap.querySelector("text");
+        const halo = wrap.querySelector(".e-lbl-halo");
+        if (!text || !halo) return;
+        let width = HEIGHT + PAD_X * 2;
+        try {
+          const bbox = text.getBBox();
+          width = Math.max(Math.ceil(bbox.width) + PAD_X * 2, HEIGHT + 4);
+        } catch {
+          const fallback = parseFloat(wrap.getAttribute("data-w"));
+          if (!Number.isNaN(fallback)) width = fallback;
+        }
+        const height = HEIGHT;
+        const rx = height / 2;
+        halo.setAttribute("x", String(-(width / 2)));
+        halo.setAttribute("y", String(-(height / 2)));
+        halo.setAttribute("width", String(width));
+        halo.setAttribute("height", String(height));
+        halo.setAttribute("rx", String(rx));
+        halo.setAttribute("ry", String(rx));
+      });
+    }
+
+    function appendEdgePath(svg, piece, className, edgeId) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", piece.d);
+      path.setAttribute("class", className);
+      path.dataset.edgeId = edgeId;
+      path.style.pointerEvents = "stroke";
+      svg.appendChild(path);
+    }
+
+    function renderEdges() {
+      const defs = edgesSvg.querySelector("defs");
+      edgesSvg.innerHTML = "";
+      if (defs) edgesSvg.appendChild(defs);
+      edgesSvg.classList.toggle("has-sel", Boolean(state.selectedEdgeId));
+      const nodeById = new Map(state.nodes.map(node => [node.id, node]));
+
+      state.edges.forEach(edge => {
+        const from = nodeById.get(edge.from);
+        const to = nodeById.get(edge.to);
+        if (!from || !to) return;
+
+        const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
+        const direction = normalizeEdgeDirection(edge.direction);
+        const selected = edge.id === state.selectedEdgeId;
+        const displayLabel = edge.label || (kind !== "flow" ? kind : "");
+        const route = edgeRoute(from, to, edge);
+        const pathClass = route.semantic ? "e-ortho-meta" : "e-ortho";
+        const gapWidth = displayLabel ? Math.max(displayLabel.length * 6.5 + 18, 36) : 0;
+        const segmentPieces = [];
+
+        route.segments.forEach(segment => {
+          const pieces = displayLabel && segment === route.labelSegment
+            ? splitHorizontalSegment(segment, route.labelX, gapWidth)
+            : [segment];
+          pieces.forEach(piece => segmentPieces.push(piece));
+        });
+
+        if (selected && route.semantic) {
+          segmentPieces.forEach(piece => {
+            appendEdgePath(edgesSvg, piece, "e-trace-glow", edge.id);
+          });
+        }
+
+        segmentPieces.forEach(piece => {
+          appendEdgePath(edgesSvg, piece, `${pathClass}${selected ? " is-sel" : ""}`, edge.id);
+        });
+
+        if (!route.semantic && direction !== "none") {
+          const arrow = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          arrow.setAttribute("points", edgeArrowPoints(route.end, route.lastSegment));
+          arrow.setAttribute("class", `e-ortho-arrow${selected ? " is-sel" : ""}`);
+          arrow.dataset.edgeId = edge.id;
+          arrow.style.pointerEvents = "stroke";
+          edgesSvg.appendChild(arrow);
+        } else if (route.semantic) {
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", route.end.x);
+          dot.setAttribute("cy", route.end.y);
+          dot.setAttribute("r", "4.5");
+          dot.setAttribute("class", `e-dot-meta${selected ? " is-sel" : ""}`);
+          dot.dataset.edgeId = edge.id;
+          dot.style.pointerEvents = "stroke";
+          edgesSvg.appendChild(dot);
+        }
+
+        if (displayLabel) {
+          const wrap = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          wrap.setAttribute("class", `e-lbl-wrap${selected ? " is-sel" : ""}`);
+          wrap.setAttribute("data-lbl", route.semantic ? "meta" : "flow");
+          wrap.setAttribute("transform", `translate(${route.labelX}, ${route.labelY})`);
+          const halo = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          halo.setAttribute("class", "e-lbl-halo");
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          text.setAttribute("class", `e-lbl ${route.semantic ? "e-lbl-meta" : "e-lbl-flow"}`);
+          text.textContent = displayLabel;
+          wrap.appendChild(halo);
+          wrap.appendChild(text);
+          edgesSvg.appendChild(wrap);
+        }
+      });
+      sizeLabelHalos();
     }
 
     function autoAnchorSides(from, to) {
@@ -2690,6 +2971,7 @@
       edgeFrame = window.requestAnimationFrame(() => {
         edgeFrame = null;
         renderEdges();
+        sizeLabelHalos();
         scheduleMinimapRender();
       });
     }
@@ -3214,18 +3496,27 @@
     function updateNodeDom(node) {
       const el = board.querySelector(`[data-id="${node.id}"]`);
       if (!el) return;
-      el.className = `node ${node.type || "store"}${node.id === state.selectedNodeId ? " selected" : ""}`;
+      el.className = nodeClassList(node);
       el.style.width = `${nodeWidth(node)}px`;
       if (isResizableNode(node)) {
         el.style.height = `${nodeHeight(node)}px`;
       } else {
         el.style.height = "";
       }
+      if (node.type === "area") {
+        const label = el.querySelector(".area-label");
+        const desc = el.querySelector(".area-desc");
+        const details = normalizeDetails("area", node.details);
+        const scopeLabel = optionLabel(details.boundaryKind || "generic");
+        if (label) label.innerHTML = `${escapeHtml(node.label)} <span>${escapeHtml(scopeLabel)}</span>`;
+        if (desc) desc.innerHTML = areaDescText(node);
+        return;
+      }
       const title = el.querySelector(".node-title");
       const type = el.querySelector(".node-type");
       const body = el.querySelector(".node-body");
       if (title) title.textContent = node.label;
-      if (type) type.textContent = nodeKindLabel(node);
+      if (type) type.textContent = shortKindLabel(node);
       if (body) {
         if (node.type === "table") {
           body.innerHTML = renderSchemaBody(node);
@@ -5783,6 +6074,13 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
         if (edgeFrame) {
           window.cancelAnimationFrame(edgeFrame);
           edgeFrame = null;
+        }
+        const movedId = drag?.id || resize?.id;
+        const moved = movedId ? state.nodes.find(item => item.id === movedId) : null;
+        if (moved?.type === "area") {
+          containedNodes(moved).forEach(child => updateNodeDom(child));
+        } else if (moved) {
+          updateNodeDom(moved);
         }
         renderEdges();
         scheduleMinimapRender();

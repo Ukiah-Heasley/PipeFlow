@@ -253,252 +253,7 @@
       z-index: 4;
     }
 
-    .edge-path {
-      fill: none;
-      stroke: var(--edge-default, #5d6a63);
-      stroke-width: 2;
-      pointer-events: stroke;
-    }
-
-    .edge-path.flow,
-    .edge-path.batch,
-    .edge-path.stream,
-    .edge-path.file,
-    .edge-path.event,
-    .edge-path.read,
-    .edge-path.write,
-    .edge-path.loads,
-    .edge-path.publishes,
-    .edge-path.materializes,
-    .edge-path.queries,
-    .edge-path.serves,
-    .edge-path.quarantine,
-    .edge-path.replay {
-      stroke: var(--edge-movement);
-    }
-
-    .edge-path.owns,
-    .edge-path.runs,
-    .edge-path.builds,
-    .edge-path.tests,
-    .edge-path.monitors,
-    .edge-path.governs,
-    .edge-path.catalogs,
-    .edge-path.secures,
-    .edge-path.documents,
-    .edge-path.contracts,
-    .edge-path.belongs,
-    .edge-path.reconcile,
-    .edge-path.restate {
-      stroke: var(--edge-semantic);
-    }
-
-    .edge-path.selected {
-      stroke: var(--accent-2);
-      stroke-width: 3;
-    }
-
-    .edge-path.stream {
-      stroke-width: 2.5;
-    }
-
-    .edge-path.cdc {
-      stroke-dasharray: 8 5;
-    }
-
-    .edge-path.api {
-      stroke-dasharray: 4 4;
-    }
-
-    .edge-path.file {
-      stroke-dasharray: 10 4;
-    }
-
-    .edge-path.event {
-      stroke-dasharray: 2 5;
-    }
-
-    .edge-path.read,
-    .edge-path.queries {
-      stroke-dasharray: 5 4;
-    }
-
-    .edge-path.emits,
-    .edge-path.triggers,
-    .edge-path.schedules {
-      stroke-dasharray: 7 4;
-    }
-
-    .edge-path.depends,
-    .edge-path.retries,
-    .edge-path.alerts {
-      stroke-dasharray: 3 5;
-    }
-
-    .edge-path.owns,
-    .edge-path.belongs {
-      stroke-dasharray: 7 7;
-    }
-
-    .edge-path.runs {
-      stroke-dasharray: 10 5;
-    }
-
-    .edge-path.builds {
-      stroke-dasharray: 9 4;
-    }
-
-    .edge-path.tests {
-      stroke-dasharray: 3 5;
-    }
-
-    .edge-path.monitors {
-      stroke-dasharray: 2 6;
-    }
-
-    .edge-path.governs {
-      stroke-dasharray: 12 5;
-    }
-
-    .edge-path.catalogs,
-    .edge-path.secures,
-    .edge-path.documents,
-    .edge-path.contracts {
-      stroke-dasharray: 8 5;
-    }
-
-    .edge-path.dir-none {
-      stroke-dasharray: 6 5;
-    }
-
-    .edge-label {
-      font-size: 15px;
-      font-weight: 650;
-      fill: var(--edge-label);
-      paint-order: stroke;
-      stroke: var(--edge-label-halo);
-      stroke-width: 8px;
-      stroke-linejoin: round;
-      dominant-baseline: middle;
-    }
-
-    .node {
-      position: absolute;
-      width: 184px;
-      min-height: 82px;
-      border: 1px solid var(--line);
-      border-top: 5px solid var(--accent);
-      border-radius: var(--radius);
-      background: var(--node-bg, var(--panel));
-      box-shadow: var(--node-shadow, 0 8px 18px rgba(29, 37, 32, 0.08));
-      cursor: grab;
-      user-select: none;
-      display: grid;
-      grid-template-rows: auto 1fr;
-      z-index: 5;
-    }
-
-    .node:active {
-      cursor: grabbing;
-    }
-
-    .node.selected {
-      outline: 3px solid var(--accent-soft);
-      border-color: var(--accent);
-    }
-
-    .node.source { border-top-color: var(--c-source); }
-    .node.ingest { border-top-color: var(--c-ingest); }
-    .node.store { border-top-color: var(--c-store); }
-    .node.compute { border-top-color: var(--c-compute); }
-    .node.transform { border-top-color: var(--c-transform); }
-    .node.orchestrate { border-top-color: var(--c-orchestrate); }
-    .node.contract { border-top-color: var(--c-contract); }
-    .node.quality { border-top-color: var(--c-quality); }
-    .node.catalog { border-top-color: var(--c-catalog); }
-    .node.serve { border-top-color: var(--c-serve); }
-    .node.monitor { border-top-color: var(--c-monitor); }
-    .node.metric { border-top-color: var(--c-metric); }
-    .node.contract,
-    .node.compute,
-    .node.orchestrate,
-    .node.quality,
-    .node.catalog {
-      background:
-        linear-gradient(180deg, var(--panel), var(--panel-2)),
-        repeating-linear-gradient(135deg, var(--node-pattern) 0, var(--node-pattern) 6px, transparent 6px, transparent 12px);
-    }
-    .node.table {
-      border-top-color: var(--c-table);
-      width: 320px;
-      min-height: 220px;
-    }
-    .node.area {
-      width: 300px;
-      min-height: 220px;
-      height: 220px;
-      border: 2px dashed var(--area-border);
-      border-top: 2px dashed var(--area-border);
-      background: var(--area-bg);
-      box-shadow: none;
-      z-index: 1;
-    }
-
-    .node:not(.area) {
-      z-index: 8;
-    }
-
-    .node.area .node-head {
-      background: var(--area-head-bg);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .resize-handle {
-      position: absolute;
-      right: 4px;
-      bottom: 4px;
-      width: 16px;
-      height: 16px;
-      cursor: nwse-resize;
-      border-right: 2px solid var(--area-border);
-      border-bottom: 2px solid var(--area-border);
-      border-radius: 2px;
-      background: var(--panel);
-    }
-
-    .node.area .resize-handle {
-      background: var(--area-head-bg);
-    }
-
-    .node-head {
-      padding: 9px 10px 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .node-title {
-      font-weight: 750;
-      font-size: 14px;
-      line-height: 1.2;
-      overflow-wrap: anywhere;
-    }
-
-    .node-type {
-      flex: 0 0 auto;
-      color: var(--muted);
-      font-size: 11px;
-      text-transform: uppercase;
-    }
-
-    .node-body {
-      padding: 2px 10px 10px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.35;
-      overflow-wrap: anywhere;
-    }
+    /* Canvas card/edge chrome — see canvas-v3.css */
 
     .node-summary {
       margin-bottom: 5px;
@@ -530,15 +285,9 @@
 
     .connect-handle {
       position: absolute;
-      right: -8px;
       top: 50%;
-      width: 15px;
-      height: 15px;
       transform: translateY(-50%);
-      border: 2px solid var(--connect-handle-ring, #fff);
       border-radius: 999px;
-      background: var(--accent);
-      box-shadow: var(--connect-handle-shadow, 0 2px 7px rgba(29, 37, 32, 0.2));
       cursor: crosshair;
       opacity: 0;
       transition: opacity 120ms ease;
@@ -989,12 +738,6 @@
       width: 260px;
     }
 
-    .docs-mode .node.area {
-      border-style: solid;
-      border-color: rgba(47, 111, 94, 0.28);
-      background: rgba(238, 243, 238, 0.58);
-    }
-
     .docs-mode .node {
       box-shadow: 0 6px 16px rgba(29, 37, 32, 0.07);
     }
@@ -1033,9 +776,6 @@
     }
 
     .card-legend-swatch {
-      width: 28px;
-      height: 4px;
-      border-radius: 2px;
       flex: 0 0 auto;
     }
 
