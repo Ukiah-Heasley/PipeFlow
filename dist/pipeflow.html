@@ -1,24 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="campus-paper">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mock System Design Whiteboard</title>
+  <title>PipeFlow</title>
   <style>
-        :root {
-          --bg: #f6f7f4;
-          --panel: #ffffff;
-          --panel-2: #eef3ee;
-          --ink: #1d2520;
-          --muted: #66736b;
-          --line: #c9d3cb;
-          --accent: #2f6f5e;
-          --accent-2: #b4573f;
-          --warn: #a6671b;
-          --shadow: 0 10px 30px rgba(29, 37, 32, 0.12);
-          --radius: 8px;
-          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        }
+        /* Theme tokens live in themes.css */
 
         * {
           box-sizing: border-box;
@@ -55,7 +42,7 @@
         button.primary {
           background: var(--accent);
           border-color: var(--accent);
-          color: #fff;
+          color: var(--btn-on-accent);
         }
 
         button.danger {
@@ -74,7 +61,7 @@
           width: 100%;
           border: 1px solid var(--line);
           border-radius: 6px;
-          background: #fff;
+          background: var(--input-bg, #fff);
           color: var(--ink);
           padding: 8px 9px;
         }
@@ -199,11 +186,8 @@
           position: relative;
           min-width: 0;
           overflow: hidden;
-          background:
-            linear-gradient(rgba(47, 111, 94, 0.06) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(47, 111, 94, 0.06) 1px, transparent 1px),
-            var(--bg);
-          background-size: 24px 24px;
+          background: var(--canvas-bg, var(--bg));
+          background-size: var(--canvas-grid-size, 24px 24px);
         }
 
         .topbar {
@@ -223,17 +207,18 @@
           display: flex;
           flex-wrap: wrap;
           gap: 8px;
-          background: rgba(255, 255, 255, 0.92);
+          background: var(--topbar-bg, rgba(255, 255, 255, 0.92));
           border: 1px solid var(--line);
           border-radius: var(--radius);
           padding: 8px;
           box-shadow: var(--shadow);
+          backdrop-filter: blur(8px);
         }
 
         .topbar button.active {
           background: var(--accent);
           border-color: var(--accent);
-          color: #fff;
+          color: var(--btn-on-accent);
         }
 
         .breadcrumb-bar {
@@ -277,9 +262,42 @@
 
         .edge-path {
           fill: none;
-          stroke: #5d6a63;
+          stroke: var(--edge-default, #5d6a63);
           stroke-width: 2;
           pointer-events: stroke;
+        }
+
+        .edge-path.flow,
+        .edge-path.batch,
+        .edge-path.stream,
+        .edge-path.file,
+        .edge-path.event,
+        .edge-path.read,
+        .edge-path.write,
+        .edge-path.loads,
+        .edge-path.publishes,
+        .edge-path.materializes,
+        .edge-path.queries,
+        .edge-path.serves,
+        .edge-path.quarantine,
+        .edge-path.replay {
+          stroke: var(--edge-movement);
+        }
+
+        .edge-path.owns,
+        .edge-path.runs,
+        .edge-path.builds,
+        .edge-path.tests,
+        .edge-path.monitors,
+        .edge-path.governs,
+        .edge-path.catalogs,
+        .edge-path.secures,
+        .edge-path.documents,
+        .edge-path.contracts,
+        .edge-path.belongs,
+        .edge-path.reconcile,
+        .edge-path.restate {
+          stroke: var(--edge-semantic);
         }
 
         .edge-path.selected {
@@ -390,9 +408,9 @@
         .edge-label {
           font-size: 15px;
           font-weight: 650;
-          fill: #52615a;
+          fill: var(--edge-label);
           paint-order: stroke;
-          stroke: rgba(255, 255, 255, 0.92);
+          stroke: var(--edge-label-halo);
           stroke-width: 8px;
           stroke-linejoin: round;
           dominant-baseline: middle;
@@ -406,7 +424,7 @@
           border-top: 5px solid var(--accent);
           border-radius: var(--radius);
           background: var(--panel);
-          box-shadow: 0 8px 18px rgba(29, 37, 32, 0.08);
+          box-shadow: var(--node-shadow, 0 8px 18px rgba(29, 37, 32, 0.08));
           cursor: grab;
           user-select: none;
           display: grid;
@@ -419,33 +437,33 @@
         }
 
         .node.selected {
-          outline: 3px solid rgba(47, 111, 94, 0.28);
+          outline: 3px solid var(--accent-soft);
           border-color: var(--accent);
         }
 
-        .node.source { border-top-color: #3e6d9f; }
-        .node.ingest { border-top-color: #a6671b; }
-        .node.store { border-top-color: #2f6f5e; }
-        .node.compute { border-top-color: #5f7b2f; }
-        .node.transform { border-top-color: #6d5b96; }
-        .node.orchestrate { border-top-color: #8a6b2a; }
-        .node.contract { border-top-color: #5b7f95; }
-        .node.quality { border-top-color: #6f7f3a; }
-        .node.catalog { border-top-color: #6e6a77; }
-        .node.serve { border-top-color: #b4573f; }
-        .node.monitor { border-top-color: #59646c; }
-        .node.metric { border-top-color: #7a5d2f; }
+        .node.source { border-top-color: var(--c-source); }
+        .node.ingest { border-top-color: var(--c-ingest); }
+        .node.store { border-top-color: var(--c-store); }
+        .node.compute { border-top-color: var(--c-compute); }
+        .node.transform { border-top-color: var(--c-transform); }
+        .node.orchestrate { border-top-color: var(--c-orchestrate); }
+        .node.contract { border-top-color: var(--c-contract); }
+        .node.quality { border-top-color: var(--c-quality); }
+        .node.catalog { border-top-color: var(--c-catalog); }
+        .node.serve { border-top-color: var(--c-serve); }
+        .node.monitor { border-top-color: var(--c-monitor); }
+        .node.metric { border-top-color: var(--c-metric); }
         .node.contract,
         .node.compute,
         .node.orchestrate,
         .node.quality,
         .node.catalog {
           background:
-            linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(252, 253, 250, 0.96)),
-            repeating-linear-gradient(135deg, rgba(47, 111, 94, 0.05) 0, rgba(47, 111, 94, 0.05) 6px, transparent 6px, transparent 12px);
+            linear-gradient(180deg, var(--panel), var(--panel-2)),
+            repeating-linear-gradient(135deg, var(--node-pattern) 0, var(--node-pattern) 6px, transparent 6px, transparent 12px);
         }
         .node.table {
-          border-top-color: #2d6f88;
+          border-top-color: var(--c-table);
           width: 320px;
           min-height: 220px;
         }
@@ -453,9 +471,9 @@
           width: 300px;
           min-height: 220px;
           height: 220px;
-          border: 2px dashed rgba(47, 111, 94, 0.45);
-          border-top: 2px dashed rgba(47, 111, 94, 0.45);
-          background: rgba(255, 255, 255, 0.42);
+          border: 2px dashed var(--area-border);
+          border-top: 2px dashed var(--area-border);
+          background: var(--area-bg);
           box-shadow: none;
           z-index: 1;
         }
@@ -465,8 +483,8 @@
         }
 
         .node.area .node-head {
-          background: rgba(238, 243, 238, 0.72);
-          border-bottom: 1px solid rgba(201, 211, 203, 0.7);
+          background: var(--area-head-bg);
+          border-bottom: 1px solid var(--line);
         }
 
         .resize-handle {
@@ -476,14 +494,14 @@
           width: 16px;
           height: 16px;
           cursor: nwse-resize;
-          border-right: 2px solid rgba(47, 111, 94, 0.55);
-          border-bottom: 2px solid rgba(47, 111, 94, 0.55);
+          border-right: 2px solid var(--area-border);
+          border-bottom: 2px solid var(--area-border);
           border-radius: 2px;
-          background: rgba(255, 255, 255, 0.72);
+          background: var(--panel);
         }
 
         .node.area .resize-handle {
-          background: rgba(238, 243, 238, 0.8);
+          background: var(--area-head-bg);
         }
 
         .node-head {
@@ -897,7 +915,7 @@
         .mode-toggle button.active {
           background: var(--accent);
           border-color: var(--accent);
-          color: #fff;
+          color: var(--btn-on-accent);
         }
 
         .checklist {
@@ -954,9 +972,10 @@
           width: 220px;
           border: 1px solid var(--line);
           border-radius: var(--radius);
-          background: rgba(255, 255, 255, 0.92);
+          background: var(--topbar-bg, rgba(255, 255, 255, 0.92));
           box-shadow: var(--shadow);
           padding: 8px;
+          backdrop-filter: blur(8px);
         }
 
         .minimap-title {
@@ -974,23 +993,23 @@
           display: block;
           width: 100%;
           height: 122px;
-          border: 1px solid rgba(201, 211, 203, 0.7);
+          border: 1px solid var(--line);
           border-radius: 5px;
           background:
-            linear-gradient(rgba(47, 111, 94, 0.05) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(47, 111, 94, 0.05) 1px, transparent 1px),
-            #fbfcfa;
+            linear-gradient(var(--minimap-grid) 1px, transparent 1px),
+            linear-gradient(90deg, var(--minimap-grid) 1px, transparent 1px),
+            var(--minimap-bg);
           background-size: 12px 12px;
           cursor: pointer;
         }
 
         .minimap-node {
-          fill: rgba(47, 111, 94, 0.58);
+          fill: var(--minimap-node);
         }
 
         .minimap-area {
-          fill: rgba(47, 111, 94, 0.08);
-          stroke: rgba(47, 111, 94, 0.38);
+          fill: var(--minimap-area-fill);
+          stroke: var(--minimap-area-stroke);
           stroke-dasharray: 16 10;
         }
 
@@ -1031,7 +1050,68 @@
           display: none;
           place-items: start center;
           padding-top: 90px;
-          background: rgba(29, 37, 32, 0.18);
+          background: var(--palette-backdrop);
+        }
+
+        .card-legend {
+          display: grid;
+          gap: 6px;
+          font-size: 11px;
+        }
+
+        .card-legend-item {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          color: var(--muted);
+        }
+
+        .card-legend-swatch {
+          width: 28px;
+          height: 4px;
+          border-radius: 2px;
+          flex: 0 0 auto;
+        }
+
+        .import-errors {
+          border: 1px solid #d9aaa0;
+          background: #fff1ee;
+          color: #8b2f22;
+          border-radius: 6px;
+          padding: 10px;
+          font-size: 12px;
+          line-height: 1.45;
+          white-space: pre-wrap;
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        [data-theme="nord-canvas"] .import-errors {
+          border-color: #bf616a;
+          background: rgba(191, 97, 106, 0.12);
+          color: #d8dee9;
+        }
+
+        .toast {
+          position: fixed;
+          left: 50%;
+          bottom: 24px;
+          transform: translateX(-50%);
+          z-index: 80;
+          max-width: min(520px, calc(100vw - 32px));
+          padding: 10px 14px;
+          border-radius: 8px;
+          border: 1px solid var(--line);
+          background: var(--panel);
+          color: var(--ink);
+          box-shadow: var(--shadow);
+          font-size: 13px;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 160ms ease;
+        }
+
+        .toast.visible {
+          opacity: 1;
         }
 
         .palette-backdrop.open {
@@ -1094,6 +1174,222 @@
             height: 70vh;
           }
         }
+
+    /* Theme tokens — Campus Paper (default), Stone Gallery, Nord Canvas */
+
+    :root,
+    [data-theme="campus-paper"] {
+      --font-ui: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --bg: #f7f0e8;
+      --panel: #fffcf8;
+      --panel-2: #f5ede4;
+      --ink: #2c2825;
+      --muted: #6e6760;
+      --line: #e5d9cc;
+      --accent: #003262;
+      --accent-soft: rgba(0, 50, 98, 0.12);
+      --accent-2: #b07d2e;
+      --warn: #9a6b1f;
+      --btn-on-accent: #fffcf8;
+      --shadow: 0 1px 3px rgba(44, 40, 37, 0.05), 0 10px 30px rgba(44, 40, 37, 0.08);
+      --radius: 5px;
+      --canvas-bg:
+        radial-gradient(ellipse at 20% 0%, rgba(255, 241, 229, 0.9), transparent 55%),
+        radial-gradient(ellipse at 80% 100%, rgba(0, 50, 98, 0.04), transparent 50%),
+        #f5ede4;
+      --canvas-grid-size: auto;
+      --canvas-grid-line: transparent;
+      --topbar-bg: rgba(255, 252, 248, 0.95);
+      --input-bg: #ffffff;
+      --edge-default: #6e6760;
+      --edge-movement: #003262;
+      --edge-semantic: #9a9088;
+      --edge-label: #524c47;
+      --edge-label-halo: rgba(245, 237, 228, 0.94);
+      --edge-arrow: #003262;
+      --area-bg: rgba(0, 50, 98, 0.025);
+      --area-border: rgba(0, 50, 98, 0.2);
+      --area-head-bg: rgba(245, 237, 228, 0.72);
+      --node-shadow: 0 1px 3px rgba(44, 40, 37, 0.05);
+      --node-pattern: rgba(0, 50, 98, 0.04);
+      --minimap-bg: #f5ede4;
+      --minimap-grid: rgba(0, 50, 98, 0.05);
+      --minimap-node: rgba(0, 50, 98, 0.5);
+      --minimap-area-fill: rgba(0, 50, 98, 0.06);
+      --minimap-area-stroke: rgba(0, 50, 98, 0.28);
+      --palette-backdrop: rgba(44, 40, 37, 0.18);
+      --c-source: #3a5568;
+      --c-ingest: #a08050;
+      --c-store: #356b5c;
+      --c-compute: #4a6a5c;
+      --c-transform: #5a4a68;
+      --c-orchestrate: #9a7b4f;
+      --c-contract: #5a6f7d;
+      --c-quality: #4f6f4a;
+      --c-catalog: #6a6470;
+      --c-serve: #8a5a48;
+      --c-monitor: #5c6268;
+      --c-metric: #7a6848;
+      --c-table: #356878;
+      --c-area: #003262;
+    }
+
+    [data-theme="stone-gallery"] {
+      --font-display: var(--font-ui);
+      --bg: #eceae6;
+      --panel: #f6f5f2;
+      --panel-2: #eceae6;
+      --ink: #3a3835;
+      --muted: #7a756e;
+      --line: #d4d0c8;
+      --accent: #4a5560;
+      --accent-soft: rgba(74, 85, 96, 0.12);
+      --accent-2: #7a6e5d;
+      --warn: #8a7348;
+      --btn-on-accent: #f6f5f2;
+      --shadow: 0 2px 8px rgba(58, 56, 53, 0.04);
+      --radius: 8px;
+      --canvas-bg: #e8e6e2;
+      --topbar-bg: rgba(246, 245, 242, 0.96);
+      --edge-default: #7a756e;
+      --edge-movement: #5a626b;
+      --edge-semantic: #a8a29a;
+      --edge-label: #5c5854;
+      --edge-label-halo: rgba(232, 230, 226, 0.95);
+      --edge-arrow: #5a626b;
+      --area-bg: rgba(74, 85, 96, 0.04);
+      --area-border: rgba(74, 85, 96, 0.2);
+      --area-head-bg: rgba(236, 234, 230, 0.8);
+      --node-shadow: 0 2px 8px rgba(58, 56, 53, 0.04);
+      --node-pattern: rgba(74, 85, 96, 0.04);
+      --minimap-bg: #e8e6e2;
+      --minimap-grid: rgba(74, 85, 96, 0.06);
+      --minimap-node: rgba(74, 85, 96, 0.52);
+      --minimap-area-fill: rgba(74, 85, 96, 0.07);
+      --minimap-area-stroke: rgba(74, 85, 96, 0.26);
+      --palette-backdrop: rgba(58, 56, 53, 0.16);
+      --c-source: #5a6a75;
+      --c-ingest: #8a7d6b;
+      --c-store: #5f756a;
+      --c-compute: #5f756a;
+      --c-transform: #6e6478;
+      --c-orchestrate: #8a7d6b;
+      --c-contract: #6a7078;
+      --c-quality: #5f756a;
+      --c-catalog: #6e6478;
+      --c-serve: #8a7060;
+      --c-monitor: #6a7078;
+      --c-metric: #8a7d6b;
+      --c-table: #5a6a75;
+      --c-area: #4a5560;
+    }
+
+    [data-theme="nord-canvas"] {
+      --font-display: var(--font-ui);
+      --bg: #2e3440;
+      --panel: #3b4252;
+      --panel-2: #343b48;
+      --ink: #eceff4;
+      --muted: #a8b0bd;
+      --line: #4c566a;
+      --accent: #88c0d0;
+      --accent-soft: rgba(136, 192, 208, 0.28);
+      --accent-2: #ebcb8b;
+      --warn: #ebcb8b;
+      --btn-on-accent: #2e3440;
+      --shadow: 0 2px 12px rgba(15, 17, 21, 0.28);
+      --radius: 7px;
+      --canvas-bg:
+        linear-gradient(rgba(76, 86, 106, 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(76, 86, 106, 0.35) 1px, transparent 1px),
+        #2e3440;
+      --canvas-grid-size: 32px 32px;
+      --topbar-bg: rgba(59, 66, 82, 0.94);
+      --input-bg: #2e3440;
+      --edge-default: #6e7686;
+      --edge-movement: #8fbcbb;
+      --edge-semantic: #6e7686;
+      --edge-label: #e5e9f0;
+      --edge-label-halo: rgba(46, 52, 64, 0.9);
+      --edge-arrow: #8fbcbb;
+      --area-bg: rgba(136, 192, 208, 0.06);
+      --area-border: rgba(136, 192, 208, 0.45);
+      --area-head-bg: rgba(52, 59, 72, 0.72);
+      --node-shadow: 0 2px 12px rgba(15, 17, 21, 0.28);
+      --node-pattern: rgba(136, 192, 208, 0.05);
+      --minimap-bg: #2e3440;
+      --minimap-grid: rgba(76, 86, 106, 0.35);
+      --minimap-node: rgba(143, 188, 187, 0.62);
+      --minimap-area-fill: rgba(136, 192, 208, 0.08);
+      --minimap-area-stroke: rgba(136, 192, 208, 0.38);
+      --palette-backdrop: rgba(15, 17, 21, 0.45);
+      --c-source: #81a1c1;
+      --c-ingest: #ebcb8b;
+      --c-store: #8fbcbb;
+      --c-compute: #8fbcbb;
+      --c-transform: #b48ead;
+      --c-orchestrate: #ebcb8b;
+      --c-contract: #a3be8c;
+      --c-quality: #a3be8c;
+      --c-catalog: #b48ead;
+      --c-serve: #bf616a;
+      --c-monitor: #a8b0bd;
+      --c-metric: #ebcb8b;
+      --c-table: #81a1c1;
+      --c-area: #88c0d0;
+    }
+
+    [data-theme="nord-canvas"] .mode-toggle button.active,
+    [data-theme="nord-canvas"] button.primary {
+      background: #5e81ac;
+      border-color: #5e81ac;
+    }
+
+    [data-theme="nord-canvas"] .nudge {
+      border-color: #4c566a;
+      background: #343b48;
+      color: #d8dee9;
+    }
+
+    [data-theme="nord-canvas"] .nudge.ok {
+      border-color: rgba(163, 190, 140, 0.45);
+      background: rgba(163, 190, 140, 0.12);
+      color: #a3be8c;
+    }
+
+    [data-theme="nord-canvas"] .badge,
+    [data-theme="nord-canvas"] .badge-neutral {
+      border-color: #4c566a;
+      background: #343b48;
+      color: #d8dee9;
+    }
+
+    [data-theme="nord-canvas"] input,
+    [data-theme="nord-canvas"] textarea,
+    [data-theme="nord-canvas"] select {
+      background: var(--input-bg);
+      color: var(--ink);
+    }
+
+    [data-theme="nord-canvas"] .topbar button.active {
+      background: #5e81ac;
+      border-color: #5e81ac;
+      color: var(--btn-on-accent);
+    }
+
+    body {
+      font-family: var(--font-ui);
+    }
+
+    .panel-title,
+    .node-title {
+      font-family: var(--font-display);
+    }
+
+    .edge-arrow-head {
+      fill: var(--edge-arrow);
+    }
   </style>
 </head>
 <body>
@@ -1102,7 +1398,14 @@
       <section class="panel-section">
         <h2 class="panel-title">Board</h2>
         <div class="stack">
-          <input id="boardTitle" aria-label="Board title" value="TrailShop pipeline">
+          <input id="boardTitle" aria-label="Board title" value="Pipeline Overview" placeholder="Board title">
+          <label class="stack">Theme
+            <select id="themeSelect" aria-label="Color theme">
+              <option value="campus-paper">Campus Paper (light)</option>
+              <option value="stone-gallery">Stone Gallery (light)</option>
+              <option value="nord-canvas">Nord Canvas (dark)</option>
+            </select>
+          </label>
           <div class="mode-toggle">
             <button id="modeInterview" class="active">Interview</button>
             <button id="modeDocs">Docs</button>
@@ -1156,6 +1459,16 @@
           </select>
           <div class="nudge-list" id="designNudges"></div>
         </div>
+      </details>
+
+      <section class="panel-section">
+        <h2 class="panel-title">Card colors</h2>
+        <div class="card-legend" id="cardLegend"></div>
+      </section>
+
+      <details class="panel-section">
+        <summary class="panel-title">Interview Templates</summary>
+        <div class="stack" id="interviewTemplates"></div>
       </details>
 
       <details class="panel-section">
@@ -1380,7 +1693,7 @@
           <svg class="edges" id="edges" aria-hidden="true">
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#6c7d72"></path>
+                <path d="M 0 0 L 10 5 L 0 10 z" class="edge-arrow-head"></path>
               </marker>
             </defs>
           </svg>
@@ -1394,7 +1707,7 @@
       </div>
       <div class="minimap" id="minimap" aria-label="Board minimap">
         <div class="minimap-title">
-          <span>Map</span>
+          <span id="minimapBoardLabel">Overview</span>
           <span id="minimapStats">0 cards</span>
         </div>
         <svg id="minimapSvg" viewBox="0 0 4200 2400" role="img" aria-label="Miniature board overview"></svg>
@@ -1442,6 +1755,7 @@
         <div class="stack">
           <textarea class="output" id="importText" spellcheck="false" placeholder="Paste board JSON here"></textarea>
           <button id="importJson">Import JSON</button>
+          <div class="import-errors" id="importErrors" hidden></div>
           <p class="status" id="status"></p>
         </div>
       </section>
@@ -1455,6 +1769,395 @@
     </div>
   </div>
 
+  <datalist id="store-layer-options">
+    <option value="source"></option>
+    <option value="raw-landing"></option>
+    <option value="accepted"></option>
+    <option value="quarantine"></option>
+    <option value="changelog"></option>
+    <option value="bronze"></option>
+    <option value="silver"></option>
+    <option value="gold"></option>
+    <option value="raw"></option>
+    <option value="staging"></option>
+    <option value="mart"></option>
+    <option value="features"></option>
+    <option value="metadata"></option>
+  </datalist>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const edgeKinds = [
+        "flow", "batch", "stream", "cdc", "api", "file", "event",
+        "read", "write", "loads", "publishes", "materializes", "queries", "serves",
+        "quarantine", "replay",
+        "emits", "triggers", "schedules", "depends", "retries", "alerts", "restate",
+        "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs",
+        "reconcile"
+      ];
+      const edgeDirections = ["forward", "both", "none"];
+      const edgeSides = ["auto", "left", "right", "top", "bottom"];
+      const relationshipKinds = [
+        "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "depends", "relates"
+      ];
+      const edgeKindGroups = {
+        movement: ["flow", "batch", "stream", "cdc", "api", "file", "event", "read", "write", "loads", "publishes", "materializes", "queries", "serves", "quarantine", "replay"],
+        control: ["emits", "triggers", "schedules", "depends", "retries", "alerts", "restate"],
+        semantic: ["owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"]
+      };
+      const storeLayers = [
+        "source", "raw-landing", "accepted", "quarantine", "changelog", "bronze", "silver", "gold", "metadata", "features", "raw", "staging", "mart"
+      ];
+
+      function suggestEdgeKind(kind) {
+        const value = String(kind || "").trim();
+        if (!value) return null;
+        if (value === "writes") return "write";
+        const lower = value.toLowerCase();
+        const exact = edgeKinds.find(item => item === lower);
+        if (exact) return exact;
+        const prefix = edgeKinds.find(item => item.startsWith(lower) || lower.startsWith(item));
+        return prefix || null;
+      }
+
+      function normalizeRelationshipTargets(item) {
+        const rawTargets = Array.isArray(item?.targets) ? item.targets : [];
+        const targets = rawTargets.map(target => {
+          if (typeof target === "string") return { nodeId: target };
+          if (!target || typeof target !== "object") return null;
+          const normalized = {};
+          if (target.nodeId) normalized.nodeId = String(target.nodeId);
+          if (target.areaId) normalized.areaId = String(target.areaId);
+          if (target.selector && typeof target.selector === "object") normalized.selector = target.selector;
+          return Object.keys(normalized).length ? normalized : null;
+        }).filter(Boolean);
+        const deduped = [];
+        const seen = new Set();
+        targets.forEach(target => {
+          const key = JSON.stringify(target);
+          if (seen.has(key)) return;
+          seen.add(key);
+          deduped.push(target);
+        });
+        return deduped;
+      }
+
+      function normalizeRelationships(relationships) {
+        if (!Array.isArray(relationships)) return [];
+        const seen = new Set();
+        return relationships
+          .filter(item => item && typeof item === "object")
+          .map(item => {
+            const kind = relationshipKinds.includes(item.kind) ? item.kind : "relates";
+            const label = String(item.label || "");
+            let id = String(item.id || `rel_${Math.random().toString(36).slice(2, 9)}`);
+            if (seen.has(id)) id = `rel_${Math.random().toString(36).slice(2, 9)}`;
+            seen.add(id);
+            return {
+              id,
+              kind,
+              from: String(item.from || ""),
+              targets: normalizeRelationshipTargets(item),
+              label,
+              notes: String(item.notes || ""),
+              display: {
+                mode: String(item.display?.mode || "rollup"),
+                label
+              }
+            };
+          })
+          .filter(item => item.from && item.targets.length);
+      }
+
+      function collectBoardIssues(key, board) {
+        const issues = [];
+        if (!board || !Array.isArray(board.nodes) || !Array.isArray(board.edges)) {
+          issues.push({ board: key, code: "missing-arrays", message: "Board must include nodes and edges arrays." });
+          return issues;
+        }
+        const ids = new Set();
+        for (const node of board.nodes) {
+          if (!node?.id) {
+            issues.push({ board: key, code: "missing-node-id", message: "A node is missing an id." });
+            continue;
+          }
+          if (ids.has(node.id)) {
+            issues.push({ board: key, code: "duplicate-node-id", message: `Duplicate node id ${node.id}.`, nodeId: node.id });
+          }
+          ids.add(node.id);
+        }
+        for (const edge of board.edges) {
+          if (!ids.has(edge.from) || !ids.has(edge.to)) {
+            issues.push({
+              board: key,
+              code: "missing-edge-node",
+              message: `Edge ${edge.id || "(no id)"} points at missing node(s): from=${edge.from} to=${edge.to}.`,
+              edgeId: edge.id,
+              from: edge.from,
+              to: edge.to
+            });
+          }
+          if (edge.kind && !edgeKinds.includes(edge.kind)) {
+            const suggestion = suggestEdgeKind(edge.kind);
+            issues.push({
+              board: key,
+              code: "invalid-edge-kind",
+              message: `Edge ${edge.id || "(no id)"} has invalid kind "${edge.kind}".`,
+              edgeId: edge.id,
+              kind: edge.kind,
+              suggestion: suggestion ? `Did you mean "${suggestion}"?` : `Valid kinds include: ${edgeKinds.slice(0, 8).join(", ")}…`
+            });
+          }
+          if (edge.direction && !edgeDirections.includes(edge.direction)) {
+            issues.push({
+              board: key,
+              code: "invalid-edge-direction",
+              message: `Edge ${edge.id || "(no id)"} has invalid direction "${edge.direction}".`,
+              edgeId: edge.id
+            });
+          }
+          if ((edge.fromSide && !edgeSides.includes(edge.fromSide)) || (edge.toSide && !edgeSides.includes(edge.toSide))) {
+            issues.push({
+              board: key,
+              code: "invalid-edge-side",
+              message: `Edge ${edge.id || "(no id)"} has invalid anchor side.`,
+              edgeId: edge.id
+            });
+          }
+        }
+        for (const node of board.nodes) {
+          if (node.parentId && !ids.has(node.parentId)) {
+            issues.push({
+              board: key,
+              code: "missing-parent",
+              message: `Node ${node.id} references missing parentId ${node.parentId}.`,
+              nodeId: node.id
+            });
+          }
+        }
+        for (const relationship of board.relationships || []) {
+          if (!ids.has(relationship.from)) {
+            issues.push({
+              board: key,
+              code: "missing-rel-from",
+              message: `Relationship ${relationship.id || "(no id)"} references missing from node ${relationship.from}.`,
+              relationshipId: relationship.id
+            });
+          }
+          const badTarget = (relationship.targets || []).find(target => {
+            if (target.nodeId) return !ids.has(target.nodeId);
+            if (target.areaId) return !ids.has(target.areaId);
+            return !target.selector;
+          });
+          if (badTarget) {
+            issues.push({
+              board: key,
+              code: "missing-rel-target",
+              message: `Relationship ${relationship.id || "(no id)"} points at a missing target.`,
+              relationshipId: relationship.id
+            });
+          }
+        }
+        return issues;
+      }
+
+      function validateBoard(key, board) {
+        const issues = collectBoardIssues(key, board);
+        if (issues.length) {
+          const error = new Error(formatImportErrors(issues));
+          error.issues = issues;
+          throw error;
+        }
+      }
+
+      function validateBoardBundle(key, board) {
+        validateBoard(key, board);
+        const boards = board.boards || {};
+        const overviewIds = new Set((board.nodes || []).map(node => node.id));
+        for (const [areaId, detailBoard] of Object.entries(boards)) {
+          if (areaId === "__overview__") continue;
+          if (!overviewIds.has(areaId)) {
+            const error = new Error(`${key} has detail board ${areaId} without a matching overview node.`);
+            error.issues = [{ board: `${key}:${areaId}`, code: "orphan-detail-board", message: error.message, areaId }];
+            throw error;
+          }
+          validateBoard(`${key}:${areaId}`, detailBoard);
+        }
+        const badPromotions = (board.nodes || []).filter(node => {
+          const details = node.details || {};
+          if (!details.promotedFromArea) return false;
+          return !boards[details.promotedFromArea]?.nodes?.some(detailNode => detailNode.id === details.promotedFromNode);
+        });
+        if (badPromotions.length) {
+          const error = new Error(`${key} has ${badPromotions.length} invalid promoted overview node(s).`);
+          error.issues = badPromotions.map(node => ({
+            board: key,
+            code: "invalid-promotion",
+            message: `Node ${node.id} has invalid promotedFromArea/promotedFromNode.`,
+            nodeId: node.id
+          }));
+          throw error;
+        }
+      }
+
+      function formatImportErrors(issues) {
+        if (!issues.length) return "Import validation failed.";
+        return issues.map(issue => {
+          const parts = [`[${issue.board}] ${issue.message}`];
+          if (issue.suggestion) parts.push(`  → ${issue.suggestion}`);
+          return parts.join("\n");
+        }).join("\n");
+      }
+
+      window.PIPEFLOW_VALIDATION = {
+        edgeKinds,
+        edgeDirections,
+        edgeSides,
+        relationshipKinds,
+        edgeKindGroups,
+        storeLayers,
+        suggestEdgeKind,
+        normalizeRelationshipTargets,
+        normalizeRelationships,
+        collectBoardIssues,
+        validateBoard,
+        validateBoardBundle,
+        formatImportErrors
+      };
+    })();
+  </script>
+  <script>
+    window.PIPEFLOW_INTERVIEW_TEMPLATES = {
+      "tpl-warehouse-elt": {
+        label: "Warehouse ELT",
+        hint: "Sources → ingest → raw → dbt → serve → governance",
+        board: {
+          schemaVersion: 2,
+          title: "Daily Warehouse ELT",
+          nodes: [
+            { id: "tpl_sources", label: "Source Systems", type: "area", notes: "Product DB, events, billing, CRM", x: 60, y: 90, width: 420, height: 620, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "source", scope: "domain" } },
+            { id: "tpl_ingest", label: "Extract & Load", type: "area", notes: "Connectors, orchestration, publish gate", x: 520, y: 90, width: 420, height: 620, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "ingestion", platform: "fivetran" } },
+            { id: "tpl_raw", label: "RAW Layer", type: "area", notes: "Immutable source-shaped landing", x: 980, y: 90, width: 380, height: 620, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "warehouse", platform: "snowflake", layer: "raw" } },
+            { id: "tpl_dbt", label: "dbt Transform", type: "area", notes: "Staging, intermediate, marts, tests", x: 1400, y: 90, width: 420, height: 620, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "transformation", platform: "dbt" } },
+            { id: "tpl_serve", label: "Serving", type: "area", notes: "Dashboards, metrics, exports", x: 1860, y: 90, width: 360, height: 620, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "semantic", platform: "looker" } },
+            { id: "tpl_gov", label: "Governance & Ops", type: "area", notes: "Catalog, monitors, contracts, backfill", x: 2260, y: 90, width: 360, height: 620, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "governance" } },
+            { id: "tpl_contract", label: "Ingestion Contract", type: "contract", notes: "keys, watermarks, SLA", x: 120, y: 760, width: 260, height: 120, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { objectKind: "schema-contract" } }
+          ],
+          edges: [
+            { id: "tpl_e1", from: "tpl_sources", to: "tpl_ingest", label: "extract", kind: "batch", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e2", from: "tpl_ingest", to: "tpl_raw", label: "loads", kind: "loads", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e3", from: "tpl_raw", to: "tpl_dbt", label: "builds", kind: "builds", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e4", from: "tpl_dbt", to: "tpl_serve", label: "serves", kind: "serves", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e5", from: "tpl_contract", to: "tpl_ingest", label: "governs", kind: "contracts", direction: "none", fromSide: "top", toSide: "bottom" }
+          ],
+          relationships: [],
+          boards: {}
+        }
+      },
+      "tpl-file-quarantine": {
+        label: "File Ingest + Quarantine",
+        hint: "SFTP landing → validate → accepted / quarantine",
+        board: {
+          schemaVersion: 2,
+          title: "Partner File Ingestion",
+          nodes: [
+            { id: "tpl_sources", label: "Partner Files", type: "area", notes: "SFTP drop, manifest, checksum", x: 60, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "source" } },
+            { id: "tpl_landing", label: "Landing & Validation", type: "area", notes: "Immutable landing, schema gate", x: 500, y: 90, width: 440, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "ingestion", layer: "raw-landing" } },
+            { id: "tpl_wh", label: "Warehouse", type: "area", notes: "Accepted rows, quarantine audit", x: 980, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "warehouse", platform: "snowflake" } },
+            { id: "tpl_transform", label: "Transform", type: "area", notes: "Typed staging and marts", x: 1420, y: 90, width: 380, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "transformation", platform: "dbt" } },
+            { id: "tpl_serve", label: "Partner Outputs", type: "area", notes: "Accepted feed + quarantine report", x: 1840, y: 90, width: 360, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "serving" } },
+            { id: "tpl_ops", label: "Ops & Governance", type: "area", notes: "Late files, re-send, reconciliation", x: 2240, y: 90, width: 360, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "governance" } }
+          ],
+          edges: [
+            { id: "tpl_e1", from: "tpl_sources", to: "tpl_landing", label: "file drop", kind: "file", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e2", from: "tpl_landing", to: "tpl_wh", label: "loads", kind: "loads", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e3", from: "tpl_landing", to: "tpl_wh", label: "quarantine", kind: "quarantine", direction: "forward", fromSide: "bottom", toSide: "bottom" },
+            { id: "tpl_e4", from: "tpl_wh", to: "tpl_transform", label: "builds", kind: "builds", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e5", from: "tpl_transform", to: "tpl_serve", label: "serves", kind: "serves", direction: "forward", fromSide: "right", toSide: "left" }
+          ],
+          relationships: [],
+          boards: {}
+        }
+      },
+      "tpl-cdc-warehouse": {
+        label: "CDC to Warehouse",
+        hint: "OLTP CDC → changelog → dedupe → marts",
+        board: {
+          schemaVersion: 2,
+          title: "CDC Pipeline — PostgreSQL to Snowflake",
+          nodes: [
+            { id: "tpl_sources", label: "OLTP Sources", type: "area", notes: "PostgreSQL replicas, deletes, updates", x: 60, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "source", platform: "postgres" } },
+            { id: "tpl_ingest", label: "CDC Ingest", type: "area", notes: "Debezium/DMS, snapshot + log", x: 500, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "ingestion", extractMode: "cdc" } },
+            { id: "tpl_changelog", label: "Changelog Layer", type: "area", notes: "Append-only op + offset history", x: 940, y: 90, width: 420, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "warehouse", layer: "changelog" } },
+            { id: "tpl_transform", label: "Transform", type: "area", notes: "Dedupe merge, SCD, marts", x: 1400, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "transformation" } },
+            { id: "tpl_serve", label: "Serving", type: "area", notes: "Current-state marts and exports", x: 1840, y: 90, width: 360, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "semantic" } },
+            { id: "tpl_ops", label: "Ops & Governance", type: "area", notes: "Replay, reconciliation, delete policy", x: 2240, y: 90, width: 360, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "governance" } }
+          ],
+          edges: [
+            { id: "tpl_e1", from: "tpl_sources", to: "tpl_ingest", label: "cdc", kind: "cdc", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e2", from: "tpl_ingest", to: "tpl_changelog", label: "loads", kind: "loads", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e3", from: "tpl_changelog", to: "tpl_transform", label: "materializes", kind: "materializes", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e4", from: "tpl_transform", to: "tpl_serve", label: "serves", kind: "serves", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e5", from: "tpl_ops", to: "tpl_changelog", label: "replay", kind: "replay", direction: "forward", fromSide: "left", toSide: "bottom" }
+          ],
+          relationships: [],
+          boards: {}
+        }
+      },
+      "tpl-event-analytics": {
+        label: "Event Analytics",
+        hint: "Stream buffer → staging → sessions → marts",
+        board: {
+          schemaVersion: 2,
+          title: "Clickstream Event Pipeline",
+          nodes: [
+            { id: "tpl_producers", label: "Event Producers", type: "area", notes: "App, web, mobile telemetry", x: 60, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "source", extractMode: "event" } },
+            { id: "tpl_buffer", label: "Stream Buffer", type: "area", notes: "Kafka/MSK, schema registry", x: 500, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "streaming" } },
+            { id: "tpl_raw", label: "Raw / Staging", type: "area", notes: "Deduped events, late arrival policy", x: 940, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "warehouse", layer: "staging" } },
+            { id: "tpl_model", label: "Modeling", type: "area", notes: "Sessions, funnels, attribution", x: 1380, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "transformation" } },
+            { id: "tpl_serve", label: "Analytics Serving", type: "area", notes: "Dashboards, experimentation", x: 1820, y: 90, width: 360, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "semantic" } },
+            { id: "tpl_ops", label: "Ops & Quality", type: "area", notes: "Late data, volume monitors, restate", x: 2220, y: 90, width: 360, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "observability" } }
+          ],
+          edges: [
+            { id: "tpl_e1", from: "tpl_producers", to: "tpl_buffer", label: "stream", kind: "stream", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e2", from: "tpl_buffer", to: "tpl_raw", label: "loads", kind: "loads", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e3", from: "tpl_raw", to: "tpl_model", label: "builds", kind: "builds", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e4", from: "tpl_model", to: "tpl_serve", label: "serves", kind: "serves", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e5", from: "tpl_ops", to: "tpl_model", label: "restate", kind: "restate", direction: "forward", fromSide: "left", toSide: "bottom" }
+          ],
+          relationships: [],
+          boards: {}
+        }
+      },
+      "tpl-lakehouse-ml": {
+        label: "Lakehouse + ML",
+        hint: "Medallion lakehouse with feature and model consumers",
+        board: {
+          schemaVersion: 2,
+          title: "Lakehouse & ML Platform",
+          nodes: [
+            { id: "tpl_sources", label: "Source Systems", type: "area", notes: "DB, SaaS, events, files", x: 60, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "source" } },
+            { id: "tpl_ingest", label: "Ingest & Landing", type: "area", notes: "CDC, connectors, streaming landing", x: 500, y: 90, width: 420, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "ingestion", platform: "aws" } },
+            { id: "tpl_lake", label: "Lakehouse Medallion", type: "area", notes: "Bronze, silver, gold Delta tables", x: 960, y: 90, width: 460, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "lakehouse", platform: "databricks", layer: "bronze" } },
+            { id: "tpl_etl", label: "ETL / Features", type: "area", notes: "Spark jobs, feature tables", x: 1460, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "transformation", layer: "features" } },
+            { id: "tpl_consumers", label: "Consumers", type: "area", notes: "BI, reverse ETL, ML training/serving", x: 1900, y: 90, width: 400, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "serving" } },
+            { id: "tpl_gov", label: "Governance", type: "area", notes: "Unity Catalog, lineage, contracts", x: 2340, y: 90, width: 360, height: 580, columns: "", grain: "", primaryKey: "", foreignKeys: "", timestamps: "", tests: "", details: { boundaryKind: "governance", platform: "unity-catalog" } }
+          ],
+          edges: [
+            { id: "tpl_e1", from: "tpl_sources", to: "tpl_ingest", label: "extract", kind: "batch", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e2", from: "tpl_ingest", to: "tpl_lake", label: "loads", kind: "loads", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e3", from: "tpl_lake", to: "tpl_etl", label: "materializes", kind: "materializes", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e4", from: "tpl_etl", to: "tpl_consumers", label: "serves", kind: "serves", direction: "forward", fromSide: "right", toSide: "left" },
+            { id: "tpl_e5", from: "tpl_gov", to: "tpl_lake", label: "governs", kind: "governs", direction: "none", fromSide: "left", toSide: "bottom" }
+          ],
+          relationships: [],
+          boards: {}
+        }
+      }
+    };
+  </script>
   <script>
     window.WHITEBOARD_STARTERS = {
       "sample-etl-lakehouse": {
@@ -8943,9 +9646,26 @@
     };
   </script>
   <script>
+        const schema = window.PIPEFLOW_VALIDATION || {};
+        const edgeKinds = schema.edgeKinds || ["flow", "batch", "stream", "cdc", "api", "file", "event", "read", "write", "loads", "publishes", "materializes", "queries", "serves", "quarantine", "replay", "emits", "triggers", "schedules", "depends", "retries", "alerts", "restate", "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"];
+        const edgeDirections = schema.edgeDirections || ["forward", "both", "none"];
+        const edgeSides = schema.edgeSides || ["auto", "left", "right", "top", "bottom"];
+        const relationshipKinds = schema.relationshipKinds || ["owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "depends", "relates"];
+        const edgeKindGroups = schema.edgeKindGroups || {
+          movement: edgeKinds.filter(kind => !["emits", "triggers", "schedules", "depends", "retries", "alerts", "restate", "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"].includes(kind)),
+          control: ["emits", "triggers", "schedules", "depends", "retries", "alerts", "restate"],
+          semantic: ["owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"]
+        };
+        const storeLayers = schema.storeLayers || ["source", "raw-landing", "accepted", "quarantine", "changelog", "bronze", "silver", "gold", "metadata", "features", "raw", "staging", "mart"];
+        const themeOptions = [
+          { id: "campus-paper", label: "Campus Paper (light)" },
+          { id: "stone-gallery", label: "Stone Gallery (light)" },
+          { id: "nord-canvas", label: "Nord Canvas (dark)" }
+        ];
+
         const state = {
           schemaVersion: 2,
-          title: "TrailShop pipeline",
+          title: "Pipeline Overview",
           nodes: [],
           edges: [],
           relationships: [],
@@ -8963,7 +9683,8 @@
             leftCollapsed: false,
             rightCollapsed: false,
             focusCanvas: false,
-            coachingMode: "quiet"
+            coachingMode: "quiet",
+            theme: "campus-paper"
           },
           activeAreaId: null,
           boards: {
@@ -8978,10 +9699,6 @@
 
         const typeOrder = ["area", "source", "contract", "ingest", "store", "compute", "orchestrate", "transform", "quality", "table", "metric", "catalog", "serve", "monitor"];
         const nodeTypes = ["source", "contract", "ingest", "store", "compute", "orchestrate", "transform", "quality", "table", "metric", "catalog", "serve", "monitor", "area"];
-        const edgeKinds = ["flow", "batch", "stream", "cdc", "api", "file", "event", "read", "write", "loads", "publishes", "materializes", "queries", "serves", "emits", "triggers", "schedules", "depends", "retries", "alerts", "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs"];
-        const edgeDirections = ["forward", "both", "none"];
-        const edgeSides = ["auto", "left", "right", "top", "bottom"];
-        const relationshipKinds = ["owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "depends", "relates"];
         const boundaryKinds = ["generic", "domain", "source", "ingestion", "storage", "object-storage", "lakehouse", "warehouse", "orchestration", "transformation", "compute", "quality", "semantic", "serving", "observability", "governance", "security", "streaming", "cloud", "platform"];
         const platformOptions = [
           "",
@@ -9143,6 +9860,8 @@
         const nodeEditor = document.getElementById("nodeEditor");
         const exportText = document.getElementById("exportText");
         const statusEl = document.getElementById("status");
+        const toastEl = document.getElementById("toast");
+        const importErrorsEl = document.getElementById("importErrors");
         const canvas = document.getElementById("canvas");
         const starterBoards = window.WHITEBOARD_STARTERS || {};
         const starterLabels = {
@@ -10065,10 +10784,101 @@
         function setStatus(message) {
           statusEl.textContent = message;
           if (message) {
+            showToast(message);
             window.setTimeout(() => {
               if (statusEl.textContent === message) statusEl.textContent = "";
             }, 2400);
           }
+        }
+
+        function showToast(message) {
+          if (!toastEl || !message) return;
+          toastEl.textContent = message;
+          toastEl.classList.add("visible");
+          window.clearTimeout(showToast.timer);
+          showToast.timer = window.setTimeout(() => toastEl.classList.remove("visible"), 2200);
+        }
+
+        function clearImportErrors() {
+          if (!importErrorsEl) return;
+          importErrorsEl.hidden = true;
+          importErrorsEl.textContent = "";
+        }
+
+        function showImportErrors(error) {
+          if (!importErrorsEl) return;
+          const issues = error?.issues;
+          const text = issues?.length
+            ? (schema.formatImportErrors ? schema.formatImportErrors(issues) : issues.map(item => item.message).join("\n"))
+            : String(error?.message || error || "Import validation failed.");
+          importErrorsEl.textContent = text;
+          importErrorsEl.hidden = !text;
+        }
+
+        function applyTheme(themeId) {
+          const theme = themeOptions.some(item => item.id === themeId) ? themeId : "campus-paper";
+          state.ui.theme = theme;
+          document.documentElement.dataset.theme = theme;
+          const selector = document.getElementById("themeSelect");
+          if (selector && selector.value !== theme) selector.value = theme;
+          renderCardLegend();
+          saveUiState();
+        }
+
+        function renderCardLegend() {
+          const container = document.getElementById("cardLegend");
+          if (!container) return;
+          const items = [
+            ["source", "var(--c-source)"],
+            ["ingest", "var(--c-ingest)"],
+            ["store", "var(--c-store)"],
+            ["transform", "var(--c-transform)"],
+            ["contract", "var(--c-contract)"]
+          ];
+          container.innerHTML = items.map(([type, color]) => `
+            <div class="card-legend-item">
+              <span class="card-legend-swatch" style="background:${color}"></span>
+              <span>${type}</span>
+            </div>
+          `).join("");
+        }
+
+        function renderInterviewTemplates() {
+          const container = document.getElementById("interviewTemplates");
+          const bundle = window.PIPEFLOW_INTERVIEW_TEMPLATES || {};
+          if (!container) return;
+          const entries = Object.entries(bundle);
+          if (!entries.length) {
+            container.innerHTML = '<p class="hint">Interview templates not loaded.</p>';
+            return;
+          }
+          container.innerHTML = entries.map(([id, item]) => `
+            <button class="starter-card" data-load-template="${id}">
+              <strong>${escapeHtml(item.label)}</strong>
+              <span>${escapeHtml(item.hint || "")}</span>
+            </button>
+          `).join("");
+          container.querySelectorAll("[data-load-template]").forEach(button => {
+            button.addEventListener("click", () => {
+              const template = bundle[button.dataset.loadTemplate];
+              if (!template?.board) return;
+              importBoardJson(JSON.stringify(template.board));
+              setStatus(`Loaded ${template.label} template.`);
+            });
+          });
+        }
+
+        function renderEdgeKindOptions(selected) {
+          const groups = [
+            ["Movement", edgeKindGroups.movement || []],
+            ["Control", edgeKindGroups.control || []],
+            ["Semantic", edgeKindGroups.semantic || []]
+          ];
+          return groups.map(([label, kinds]) => `
+            <optgroup label="${label}">
+              ${kinds.map(kind => `<option value="${kind}" ${selected === kind ? "selected" : ""}>${kind}</option>`).join("")}
+            </optgroup>
+          `).join("");
         }
 
         function inferType(label, index) {
@@ -10853,8 +11663,11 @@
 
         function updateBreadcrumb() {
           const owner = activeDetailOwner();
-          document.getElementById("activeScopeLabel").textContent = owner ? `Pipeline Overview / ${owner.label}` : "Pipeline Overview";
+          const scopeLabel = owner ? `Pipeline Overview / ${owner.label}` : (state.title || "Pipeline Overview");
+          document.getElementById("activeScopeLabel").textContent = scopeLabel;
           document.getElementById("goOverview").disabled = !state.activeAreaId;
+          const minimapLabel = document.getElementById("minimapBoardLabel");
+          if (minimapLabel) minimapLabel.textContent = owner ? owner.label : "Overview";
         }
 
         function updateModeUi() {
@@ -11803,7 +12616,7 @@
             nodeEditor.innerHTML = `
               <label class="stack">Edge type
                 <select id="editEdgeKind">
-                  ${edgeKinds.map(kind => `<option value="${kind}" ${edge.kind === kind ? "selected" : ""}>${kind}</option>`).join("")}
+                  ${renderEdgeKindOptions(edge.kind)}
                 </select>
               </label>
               <label class="stack">Direction
@@ -12004,6 +12817,9 @@
         }
 
         function renderDetailInput(key, label, value) {
+          if (key === "layer") {
+            return `<label class="stack">${escapeHtml(label)}<input data-detail-key="${key}" value="${escapeAttr(value)}" list="store-layer-options"></label>`;
+          }
           return `<label class="stack">${escapeHtml(label)}<input data-detail-key="${key}" value="${escapeAttr(value)}"></label>`;
         }
 
@@ -13629,6 +14445,7 @@
         }
 
         function importBoardJson(text, options = {}) {
+          clearImportErrors();
           const parsed = JSON.parse(text);
           if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
             throw new Error("JSON must include nodes and edges arrays.");
@@ -13781,6 +14598,25 @@
         }
 
         function validateImportedBoards(boards) {
+          const overview = boards.__overview__;
+          if (!overview) throw new Error("import missing overview board.");
+          const bundle = {
+            schemaVersion: 2,
+            title: state.title,
+            nodes: overview.nodes,
+            edges: overview.edges,
+            relationships: overview.relationships,
+            boards: Object.fromEntries(Object.entries(boards).filter(([key]) => key !== "__overview__").map(([key, boardData]) => [key, {
+              title: boardData.title,
+              nodes: boardData.nodes,
+              edges: boardData.edges,
+              relationships: boardData.relationships
+            }]))
+          };
+          if (schema.validateBoardBundle) {
+            schema.validateBoardBundle("import", bundle);
+            return;
+          }
           Object.entries(boards).forEach(([key, boardData]) => validateImportedBoard(key, boardData));
         }
 
@@ -13979,7 +14815,8 @@
           localStorage.setItem("mockSystemDesignWhiteboardUi", JSON.stringify({
             mode: state.mode,
             checklist: state.checklist,
-            ui: state.ui
+            ui: state.ui,
+            theme: state.ui.theme
           }));
         }
 
@@ -13994,8 +14831,12 @@
                 leftCollapsed: Boolean(saved.ui.leftCollapsed),
                 rightCollapsed: Boolean(saved.ui.rightCollapsed),
                 focusCanvas: Boolean(saved.ui.focusCanvas),
-                coachingMode: ["quiet", "full", "off"].includes(saved.ui.coachingMode) ? saved.ui.coachingMode : state.ui.coachingMode
+                coachingMode: ["quiet", "full", "off"].includes(saved.ui.coachingMode) ? saved.ui.coachingMode : state.ui.coachingMode,
+                theme: themeOptions.some(item => item.id === saved.ui.theme) ? saved.ui.theme : state.ui.theme
               };
+            }
+            if (themeOptions.some(item => item.id === saved.theme)) {
+              state.ui.theme = saved.theme;
             }
           } catch {
             localStorage.removeItem("mockSystemDesignWhiteboardUi");
@@ -14399,12 +15240,16 @@
           copyText(exportText.value);
         });
         document.getElementById("downloadJson").addEventListener("click", downloadJson);
+        document.getElementById("themeSelect")?.addEventListener("change", event => applyTheme(event.target.value));
+
         document.getElementById("importJson").addEventListener("click", () => {
           try {
             importBoardJson(document.getElementById("importText").value);
+            clearImportErrors();
             setStatus("Imported board JSON.");
           } catch (error) {
-            setStatus(error.message);
+            showImportErrors(error);
+            setStatus("Import failed. See errors below.");
           }
         });
         document.getElementById("zoomIn").addEventListener("click", () => {
@@ -14641,6 +15486,9 @@
 
         seedStarterSnapshots();
         loadUiState();
+        applyTheme(state.ui.theme || "campus-paper");
+        renderCardLegend();
+        renderInterviewTemplates();
         load();
         render();
         if (!state.nodes.length) {

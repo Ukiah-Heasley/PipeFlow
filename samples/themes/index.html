@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PipeFlow Theme Previews</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      background: #f3f0e8;
+      color: #1f2933;
+    }
+    body { margin: 0; padding: 48px 24px; max-width: 760px; margin-inline: auto; }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    p { color: #5c6b73; line-height: 1.5; }
+    h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #7a756e; margin: 32px 0 12px; }
+    .cards { display: grid; gap: 12px; }
+    a.card {
+      display: block;
+      padding: 18px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid #d8d2c4;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    a.card:hover { border-color: #9a9088; box-shadow: 0 2px 8px rgba(31, 41, 51, 0.06); }
+    a.card strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+    a.card span { color: #6e6760; font-size: 0.88rem; line-height: 1.4; }
+    .campus { background: linear-gradient(135deg, #f7f0e8, #fffcf8); border-color: #e5d9cc; }
+    .stone { background: linear-gradient(135deg, #eceae6, #f6f5f2); border-color: #d4d0c8; }
+    .slate { background: linear-gradient(135deg, #222226, #111113); color: #ececef; border-color: #2e2e34; }
+    .slate span { color: #8b8b95; }
+    .nord { background: linear-gradient(135deg, #3b4252, #2e3440); color: #eceff4; border-color: #4c566a; }
+    .nord span { color: #a8b0bd; }
+    .midnight { background: linear-gradient(135deg, #1a2332, #0f1419); color: #e8eef4; border-color: #334155; }
+    .midnight span { color: #94a3b8; }
+    .note { margin-top: 32px; font-size: 0.85rem; }
+    .note a { color: #003262; }
+  </style>
+</head>
+<body>
+  <h1>PipeFlow theme previews</h1>
+  <p>Static mocks for visual evaluation. Not connected to the live app.</p>
+
+  <h2>Light themes</h2>
+  <div class="cards">
+    <a class="card campus" href="theme-campus-paper.html">
+      <strong>Campus Paper</strong>
+      <span>Berkeley blue + warm newsprint — primary light default</span>
+    </a>
+    <a class="card stone" href="theme-stone-gallery.html">
+      <strong>Stone Gallery</strong>
+      <span>Neutral museum catalog — color stays out of the way</span>
+    </a>
+  </div>
+
+  <h2>Dark themes</h2>
+  <div class="cards">
+    <a class="card slate" href="theme-slate-focus.html">
+      <strong>Slate Focus</strong>
+      <span>Modern zinc dark — elevated nodes, soft blue edges, graph-first contrast</span>
+    </a>
+    <a class="card nord" href="theme-nord-canvas.html">
+      <strong>Nord Canvas</strong>
+      <span>Arctic palette — equal-luminance categories, calm long-session readability</span>
+    </a>
+    <a class="card midnight" href="theme-midnight-ops.html">
+      <strong>Midnight Ops</strong>
+      <span>Deep navy + teal neon — ops terminal feel</span>
+    </a>
+  </div>
+
+  <p class="note">Production app: <a href="/pipeflow.html">pipeflow.html</a> (current sage theme)</p>
+</body>
+</html>

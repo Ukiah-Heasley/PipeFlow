@@ -1,0 +1,215 @@
+/* Theme tokens — Campus Paper (default), Stone Gallery, Nord Canvas */
+
+:root,
+[data-theme="campus-paper"] {
+  --font-ui: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --bg: #f7f0e8;
+  --panel: #fffcf8;
+  --panel-2: #f5ede4;
+  --ink: #2c2825;
+  --muted: #6e6760;
+  --line: #e5d9cc;
+  --accent: #003262;
+  --accent-soft: rgba(0, 50, 98, 0.12);
+  --accent-2: #b07d2e;
+  --warn: #9a6b1f;
+  --btn-on-accent: #fffcf8;
+  --shadow: 0 1px 3px rgba(44, 40, 37, 0.05), 0 10px 30px rgba(44, 40, 37, 0.08);
+  --radius: 5px;
+  --canvas-bg:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 241, 229, 0.9), transparent 55%),
+    radial-gradient(ellipse at 80% 100%, rgba(0, 50, 98, 0.04), transparent 50%),
+    #f5ede4;
+  --canvas-grid-size: auto;
+  --canvas-grid-line: transparent;
+  --topbar-bg: rgba(255, 252, 248, 0.95);
+  --input-bg: #ffffff;
+  --edge-default: #6e6760;
+  --edge-movement: #003262;
+  --edge-semantic: #9a9088;
+  --edge-label: #524c47;
+  --edge-label-halo: rgba(245, 237, 228, 0.94);
+  --edge-arrow: #003262;
+  --area-bg: rgba(0, 50, 98, 0.025);
+  --area-border: rgba(0, 50, 98, 0.2);
+  --area-head-bg: rgba(245, 237, 228, 0.72);
+  --node-shadow: 0 1px 3px rgba(44, 40, 37, 0.05);
+  --node-pattern: rgba(0, 50, 98, 0.04);
+  --minimap-bg: #f5ede4;
+  --minimap-grid: rgba(0, 50, 98, 0.05);
+  --minimap-node: rgba(0, 50, 98, 0.5);
+  --minimap-area-fill: rgba(0, 50, 98, 0.06);
+  --minimap-area-stroke: rgba(0, 50, 98, 0.28);
+  --palette-backdrop: rgba(44, 40, 37, 0.18);
+  --c-source: #3a5568;
+  --c-ingest: #a08050;
+  --c-store: #356b5c;
+  --c-compute: #4a6a5c;
+  --c-transform: #5a4a68;
+  --c-orchestrate: #9a7b4f;
+  --c-contract: #5a6f7d;
+  --c-quality: #4f6f4a;
+  --c-catalog: #6a6470;
+  --c-serve: #8a5a48;
+  --c-monitor: #5c6268;
+  --c-metric: #7a6848;
+  --c-table: #356878;
+  --c-area: #003262;
+}
+
+[data-theme="stone-gallery"] {
+  --font-display: var(--font-ui);
+  --bg: #eceae6;
+  --panel: #f6f5f2;
+  --panel-2: #eceae6;
+  --ink: #3a3835;
+  --muted: #7a756e;
+  --line: #d4d0c8;
+  --accent: #4a5560;
+  --accent-soft: rgba(74, 85, 96, 0.12);
+  --accent-2: #7a6e5d;
+  --warn: #8a7348;
+  --btn-on-accent: #f6f5f2;
+  --shadow: 0 2px 8px rgba(58, 56, 53, 0.04);
+  --radius: 8px;
+  --canvas-bg: #e8e6e2;
+  --topbar-bg: rgba(246, 245, 242, 0.96);
+  --edge-default: #7a756e;
+  --edge-movement: #5a626b;
+  --edge-semantic: #a8a29a;
+  --edge-label: #5c5854;
+  --edge-label-halo: rgba(232, 230, 226, 0.95);
+  --edge-arrow: #5a626b;
+  --area-bg: rgba(74, 85, 96, 0.04);
+  --area-border: rgba(74, 85, 96, 0.2);
+  --area-head-bg: rgba(236, 234, 230, 0.8);
+  --node-shadow: 0 2px 8px rgba(58, 56, 53, 0.04);
+  --node-pattern: rgba(74, 85, 96, 0.04);
+  --minimap-bg: #e8e6e2;
+  --minimap-grid: rgba(74, 85, 96, 0.06);
+  --minimap-node: rgba(74, 85, 96, 0.52);
+  --minimap-area-fill: rgba(74, 85, 96, 0.07);
+  --minimap-area-stroke: rgba(74, 85, 96, 0.26);
+  --palette-backdrop: rgba(58, 56, 53, 0.16);
+  --c-source: #5a6a75;
+  --c-ingest: #8a7d6b;
+  --c-store: #5f756a;
+  --c-compute: #5f756a;
+  --c-transform: #6e6478;
+  --c-orchestrate: #8a7d6b;
+  --c-contract: #6a7078;
+  --c-quality: #5f756a;
+  --c-catalog: #6e6478;
+  --c-serve: #8a7060;
+  --c-monitor: #6a7078;
+  --c-metric: #8a7d6b;
+  --c-table: #5a6a75;
+  --c-area: #4a5560;
+}
+
+[data-theme="nord-canvas"] {
+  --font-display: var(--font-ui);
+  --bg: #2e3440;
+  --panel: #3b4252;
+  --panel-2: #343b48;
+  --ink: #eceff4;
+  --muted: #a8b0bd;
+  --line: #4c566a;
+  --accent: #88c0d0;
+  --accent-soft: rgba(136, 192, 208, 0.28);
+  --accent-2: #ebcb8b;
+  --warn: #ebcb8b;
+  --btn-on-accent: #2e3440;
+  --shadow: 0 2px 12px rgba(15, 17, 21, 0.28);
+  --radius: 7px;
+  --canvas-bg:
+    linear-gradient(rgba(76, 86, 106, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(76, 86, 106, 0.35) 1px, transparent 1px),
+    #2e3440;
+  --canvas-grid-size: 32px 32px;
+  --topbar-bg: rgba(59, 66, 82, 0.94);
+  --input-bg: #2e3440;
+  --edge-default: #6e7686;
+  --edge-movement: #8fbcbb;
+  --edge-semantic: #6e7686;
+  --edge-label: #e5e9f0;
+  --edge-label-halo: rgba(46, 52, 64, 0.9);
+  --edge-arrow: #8fbcbb;
+  --area-bg: rgba(136, 192, 208, 0.06);
+  --area-border: rgba(136, 192, 208, 0.45);
+  --area-head-bg: rgba(52, 59, 72, 0.72);
+  --node-shadow: 0 2px 12px rgba(15, 17, 21, 0.28);
+  --node-pattern: rgba(136, 192, 208, 0.05);
+  --minimap-bg: #2e3440;
+  --minimap-grid: rgba(76, 86, 106, 0.35);
+  --minimap-node: rgba(143, 188, 187, 0.62);
+  --minimap-area-fill: rgba(136, 192, 208, 0.08);
+  --minimap-area-stroke: rgba(136, 192, 208, 0.38);
+  --palette-backdrop: rgba(15, 17, 21, 0.45);
+  --c-source: #81a1c1;
+  --c-ingest: #ebcb8b;
+  --c-store: #8fbcbb;
+  --c-compute: #8fbcbb;
+  --c-transform: #b48ead;
+  --c-orchestrate: #ebcb8b;
+  --c-contract: #a3be8c;
+  --c-quality: #a3be8c;
+  --c-catalog: #b48ead;
+  --c-serve: #bf616a;
+  --c-monitor: #a8b0bd;
+  --c-metric: #ebcb8b;
+  --c-table: #81a1c1;
+  --c-area: #88c0d0;
+}
+
+[data-theme="nord-canvas"] .mode-toggle button.active,
+[data-theme="nord-canvas"] button.primary {
+  background: #5e81ac;
+  border-color: #5e81ac;
+}
+
+[data-theme="nord-canvas"] .nudge {
+  border-color: #4c566a;
+  background: #343b48;
+  color: #d8dee9;
+}
+
+[data-theme="nord-canvas"] .nudge.ok {
+  border-color: rgba(163, 190, 140, 0.45);
+  background: rgba(163, 190, 140, 0.12);
+  color: #a3be8c;
+}
+
+[data-theme="nord-canvas"] .badge,
+[data-theme="nord-canvas"] .badge-neutral {
+  border-color: #4c566a;
+  background: #343b48;
+  color: #d8dee9;
+}
+
+[data-theme="nord-canvas"] input,
+[data-theme="nord-canvas"] textarea,
+[data-theme="nord-canvas"] select {
+  background: var(--input-bg);
+  color: var(--ink);
+}
+
+[data-theme="nord-canvas"] .topbar button.active {
+  background: #5e81ac;
+  border-color: #5e81ac;
+  color: var(--btn-on-accent);
+}
+
+body {
+  font-family: var(--font-ui);
+}
+
+.panel-title,
+.node-title {
+  font-family: var(--font-display);
+}
+
+.edge-arrow-head {
+  fill: var(--edge-arrow);
+}

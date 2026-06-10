@@ -1,33 +1,4 @@
-import fs from "node:fs";
-import { validateBoardBundle } from "./board-validation.mjs";
-
-const empty = () => ({
-  columns: "", grain: "", primaryKey: "", foreignKeys: "",
-  timestamps: "", tests: "", parentId: ""
-});
-const area = (id, label, x, y, w, h, notes, details) => ({
-  id, label, type: "area", notes, x, y, width: w, height: h, ...empty(), details
-});
-const card = (id, label, type, x, y, w, h, notes, details) => ({
-  id, label, type, notes, x, y, width: w, height: h, ...empty(), details
-});
-const edge = (id, from, to, label, kind, direction = "forward", fromSide = "right", toSide = "left") => ({
-  id, from, to, label, kind, direction, fromSide, toSide
-});
-const rel = (id, kind, from, targets, label) => ({
-  id, kind, from, targets: targets.map(nodeId => ({ nodeId })),
-  label, notes: "", display: { mode: "rollup", label }
-});
-const table = (id, label, x, y, w, h, notes, details, meta = {}) => ({
-  ...card(id, label, "table", x, y, w, h, notes, details), ...meta
-});
-
-function writeBoard(filename, board) {
-  const outPath = new URL(`../examples/${filename}`, import.meta.url);
-  fs.writeFileSync(outPath, JSON.stringify(board, null, 2));
-  validateBoardBundle(filename, board);
-  console.log(`Wrote ${outPath.pathname} (${board.nodes.length} nodes, ${Object.keys(board.boards).length} detail boards)`);
-}
+import { area, card, edge, rel, table, writeBoard } from "./board-factory.mjs";
 
 // =============================================================================
 // 1. B2B SaaS Daily ELT — Warehouse camp (Snowflake + Fivetran + dbt + Looker)

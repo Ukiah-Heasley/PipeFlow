@@ -1,62 +1,4 @@
-import fs from "node:fs";
-import { validateBoardBundle } from "./board-validation.mjs";
-
-const empty = () => ({
-  columns: "",
-  grain: "",
-  primaryKey: "",
-  foreignKeys: "",
-  timestamps: "",
-  tests: "",
-  parentId: ""
-});
-
-const area = (id, label, x, y, w, h, notes, details) => ({
-  id,
-  label,
-  type: "area",
-  notes,
-  x,
-  y,
-  width: w,
-  height: h,
-  ...empty(),
-  details
-});
-
-const card = (id, label, type, x, y, w, h, notes, details) => ({
-  id,
-  label,
-  type,
-  notes,
-  x,
-  y,
-  width: w,
-  height: h,
-  ...empty(),
-  details
-});
-
-const edge = (id, from, to, label, kind, direction = "forward", fromSide = "right", toSide = "left") => ({
-  id,
-  from,
-  to,
-  label,
-  kind,
-  direction,
-  fromSide,
-  toSide
-});
-
-const rel = (id, kind, from, targets, label) => ({
-  id,
-  kind,
-  from,
-  targets: targets.map(nodeId => ({ nodeId })),
-  label,
-  notes: "",
-  display: { mode: "rollup", label }
-});
+import { area, card, edge, rel, writeBoard } from "./board-factory.mjs";
 
 const board = {
   schemaVersion: 2,
@@ -507,7 +449,4 @@ board.boards.dlh_governance = {
   ]
 };
 
-const outPath = new URL("../examples/etl-aws-databricks-lakehouse.json", import.meta.url);
-fs.writeFileSync(outPath, JSON.stringify(board, null, 2));
-validateBoardBundle("etl-aws-databricks-lakehouse", board);
-console.log(`Wrote ${outPath.pathname}`);
+writeBoard("etl-aws-databricks-lakehouse.json", board);

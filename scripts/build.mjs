@@ -21,12 +21,16 @@ const write = (relativePath, content) => {
 };
 
 const template = read("src/index.template.html");
-const styles = read("src/styles/app.css").trimEnd();
+const styles = `${read("src/styles/app.css").trimEnd()}\n\n${read("src/styles/themes.css").trimEnd()}`;
+const validation = read("src/data/validation.js").trimEnd().replace(/<\/script/gi, "<\\/script");
+const templates = read("src/data/interview-templates.js").trimEnd().replace(/<\/script/gi, "<\\/script");
 const starters = read("src/data/starters.js").trimEnd().replace(/<\/script/gi, "<\\/script");
 const app = read("src/app/app.js").trimEnd().replace(/<\/script/gi, "<\\/script");
 
 const html = template
   .replace("  <!-- PIPEFLOW_STYLES -->", `  <style>\n${indent(styles, 4)}\n  </style>`)
+  .replace("  <!-- PIPEFLOW_VALIDATION -->", `  <script>\n${indent(validation, 4)}\n  </script>`)
+  .replace("  <!-- PIPEFLOW_TEMPLATES -->", `  <script>\n${indent(templates, 4)}\n  </script>`)
   .replace("  <!-- PIPEFLOW_STARTERS -->", `  <script>\n${indent(starters, 4)}\n  </script>`)
   .replace("  <!-- PIPEFLOW_APP -->", `  <script>\n${indent(app, 4)}\n  </script>`)
   .replace(/[ \t]+$/gm, "");

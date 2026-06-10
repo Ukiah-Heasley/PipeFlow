@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PipeFlow Theme Preview — Stone Gallery</title>
+  <link rel="stylesheet" href="_shared-mock.css">
+  <style>
+    :root {
+      /* Neutral museum/catalog — ultra-muted, no brand color loudness */
+      --font-ui: Inter, ui-sans-serif, system-ui, sans-serif;
+      --font-display: Inter, ui-sans-serif, system-ui, sans-serif;
+      --bg: #eceae6;
+      --panel: #f6f5f2;
+      --ink: #3a3835;
+      --muted: #7a756e;
+      --line: #d4d0c8;
+      --accent: #4a5560;
+      --accent-soft: rgba(74, 85, 96, 0.12);
+      --accent-2: #7a6e5d;
+      --btn-on-accent: #f6f5f2;
+      --radius: 8px;
+      --banner-bg: #e4e1db;
+      --banner-ink: #4a5560;
+      --banner-line: #ccc8c0;
+      --canvas-bg: #e8e6e2;
+      --canvas-grid-size: auto;
+      --topbar-bg: rgba(246, 245, 242, 0.96);
+      --card-bg: #f6f5f2;
+      --card-shadow: 0 2px 8px rgba(58, 56, 53, 0.04);
+      --area-bg: rgba(74, 85, 96, 0.04);
+      --area-border: rgba(74, 85, 96, 0.2);
+      --input-bg: #ffffff;
+      --edge-movement: #5a626b;
+      --edge-semantic: #a8a29a;
+      --edge-label: #5c5854;
+      --edge-label-halo: rgba(232, 230, 226, 0.95);
+      --c-source: #5a6a75;
+      --c-ingest: #8a7d6b;
+      --c-store: #5f756a;
+      --c-transform: #6e6478;
+    }
+    .node { border-top-width: 3px; }
+    .mode-toggle button.active { background: #4a5560; }
+    button.primary { background: #4a5560; border-color: #4a5560; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    <span>THEME PREVIEW — Stone Gallery</span>
+    <span><a href="index.html">All themes</a> · <a href="theme-campus-paper.html">Campus Paper →</a></span>
+  </div>
+  <main class="app">
+    <aside class="sidebar">
+      <section class="panel-section">
+        <h2 class="panel-title">Board</h2>
+        <div class="stack">
+          <input value="Clickstream Event Pipeline" aria-label="Board title">
+          <div class="mode-toggle"><button class="active">Interview</button><button>Docs</button></div>
+          <div class="row"><button class="primary grow">Add Node</button><button class="grow">Add Area</button></div>
+          <button>Clean Layout</button>
+          <p class="hint">Neutral stone palette. No grid noise. For users who want color to stay out of the way.</p>
+        </div>
+      </section>
+      <section class="panel-section">
+        <h2 class="panel-title">Card colors</h2>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch" style="background:#5a6a75"></span> source</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#8a7d6b"></span> ingest</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#5f756a"></span> store</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#6e6478"></span> transform</div>
+        </div>
+      </section>
+    </aside>
+    <section class="canvas-wrap">
+      <div class="topbar">
+        <div><button>-</button><button>+</button><button>100%</button><button>Fit</button></div>
+        <div><span class="breadcrumb-label">Overview › Pipeline</span></div>
+        <div><button>Inspector</button><button>Focus</button></div>
+      </div>
+      <div id="canvas">
+        <div class="board">
+          <svg class="edges" viewBox="0 0 1400 900" preserveAspectRatio="none">
+            <path class="edge-path movement" d="M 310 280 C 380 280, 420 280, 480 280" marker-end="url(#arrow)"/>
+            <path class="edge-path movement" d="M 680 280 C 750 280, 790 280, 850 280"/>
+            <path class="edge-path movement" d="M 1050 280 C 1120 280, 1160 280, 1220 280"/>
+            <path class="edge-path semantic" d="M 200 420 C 200 480, 200 520, 280 560"/>
+            <text class="edge-label" x="395" y="268">stream</text>
+            <text class="edge-label" x="765" y="268">cleanses</text>
+            <text class="edge-label" x="1135" y="268">builds</text>
+            <text class="edge-label" x="210" y="500">contracts</text>
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a626b"/></marker></defs>
+          </svg>
+          <div class="node area" style="left:120px;top:120px;width:1100px;height:380px">
+            <div class="node-head"><span class="node-title">Event Buffer &amp; Model</span><span class="node-type">area</span></div>
+            <div class="node-body">MSK → staging → sessions → marts</div>
+          </div>
+          <div class="node source" style="left:160px;top:220px;width:220px">
+            <div class="node-head"><span class="node-title">App Events</span><span class="node-type">source</span></div>
+            <div class="node-body">Kafka · schema registry</div>
+          </div>
+          <div class="node ingest" style="left:480px;top:220px;width:200px">
+            <div class="node-head"><span class="node-title">MSK</span><span class="node-type">ingest</span></div>
+            <div class="node-body">stream buffer</div>
+          </div>
+          <div class="node store selected" style="left:850px;top:220px;width:200px">
+            <div class="node-head"><span class="node-title">stg_events</span><span class="node-type">store</span></div>
+            <div class="node-body">deduped events</div>
+          </div>
+          <div class="node transform" style="left:1220px;top:220px;width:200px">
+            <div class="node-head"><span class="node-title">int_sessions</span><span class="node-type">transform</span></div>
+            <div class="node-body">30-min gap</div>
+          </div>
+          <div class="node contract" style="left:160px;top:520px;width:240px">
+            <div class="node-head"><span class="node-title">Late Data Policy</span><span class="node-type">contract</span></div>
+            <div class="node-body">72h allowed lateness</div>
+          </div>
+        </div>
+      </div>
+      <div class="minimap"><span>Overview</span><div class="minimap-viewport"></div></div>
+    </section>
+    <aside class="inspector">
+      <section class="panel-section">
+        <h2 class="panel-title">Inspector</h2>
+        <label>Label</label><input value="stg_events">
+        <label>Layer</label><input value="staging">
+        <label>Platform</label><input value="dbt">
+        <label>Notes</label><textarea rows="3">event_ts vs received_ts; dedupe by event_id.</textarea>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PipeFlow Theme Preview — Slate Focus</title>
+  <link rel="stylesheet" href="_shared-mock.css">
+  <style>
+    :root {
+      /* Neutral zinc dark — elevated nodes, restrained categorical hues */
+      --font-ui: Inter, ui-sans-serif, system-ui, sans-serif;
+      --font-display: Inter, ui-sans-serif, system-ui, sans-serif;
+      --bg: #111113;
+      --panel: #1a1a1d;
+      --ink: #ececef;
+      --muted: #8b8b95;
+      --line: #2e2e34;
+      --accent: #6e9eff;
+      --accent-soft: rgba(110, 158, 255, 0.22);
+      --accent-2: #c4a86a;
+      --btn-on-accent: #111113;
+      --radius: 8px;
+      --banner-bg: #1a1a1d;
+      --banner-ink: #a1a1ab;
+      --banner-line: #2e2e34;
+      --canvas-bg:
+        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.045) 1px, transparent 0),
+        #161618;
+      --canvas-grid-size: 24px 24px;
+      --topbar-bg: rgba(26, 26, 29, 0.94);
+      --card-bg: #222226;
+      --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.35);
+      --area-bg: rgba(110, 158, 255, 0.04);
+      --area-border: rgba(110, 158, 255, 0.28);
+      --input-bg: #111113;
+      --edge-movement: #8ab4ff;
+      --edge-semantic: #5c5c66;
+      --edge-label: #d4d4dc;
+      --edge-label-halo: rgba(22, 22, 24, 0.92);
+      --c-source: #6b9bd1;
+      --c-ingest: #c9a44a;
+      --c-store: #5db89a;
+      --c-transform: #9b8bd4;
+    }
+    .node { border-color: #35353d; }
+    .node.selected { outline-color: var(--accent-soft); border-color: var(--accent); }
+    .node.contract {
+      --type-color: #7a8fa8;
+      background: #1e1e22;
+      border-left: 2px solid #5c5c66;
+    }
+    .edge-path.movement { stroke-width: 2.25; }
+    .edge-path.semantic { stroke-width: 1.75; opacity: 0.85; }
+    .minimap-viewport { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    <span>THEME PREVIEW — Slate Focus</span>
+    <span>
+      <a href="index.html">All themes</a> ·
+      <a href="theme-nord-canvas.html">Nord Canvas →</a>
+    </span>
+  </div>
+  <main class="app">
+    <aside class="sidebar">
+      <section class="panel-section">
+        <h2 class="panel-title">Board</h2>
+        <div class="stack">
+          <input value="B2B SaaS Daily ELT Platform" aria-label="Board title">
+          <div class="mode-toggle"><button class="active">Interview</button><button>Docs</button></div>
+          <div class="row"><button class="primary grow">Add Node</button><button class="grow">Add Area</button></div>
+          <button>Clean Layout</button>
+          <p class="hint">Modern zinc dark. Nodes lift above canvas; edges and labels tuned for dense graphs.</p>
+        </div>
+      </section>
+      <section class="panel-section">
+        <h2 class="panel-title">Card colors</h2>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch" style="background:#6b9bd1"></span> source</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#c9a44a"></span> ingest</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#5db89a"></span> store</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#9b8bd4"></span> transform</div>
+        </div>
+      </section>
+    </aside>
+    <section class="canvas-wrap">
+      <div class="topbar">
+        <div><button>-</button><button>+</button><button>100%</button><button>Fit</button></div>
+        <div><span class="breadcrumb-label">Overview › Pipeline</span></div>
+        <div><button>Inspector</button><button>Focus</button></div>
+      </div>
+      <div id="canvas">
+        <div class="board">
+          <svg class="edges" viewBox="0 0 1400 900" preserveAspectRatio="none">
+            <path class="edge-path movement" d="M 310 280 C 380 280, 420 280, 480 280" marker-end="url(#arrow)"/>
+            <path class="edge-path movement" d="M 680 280 C 750 280, 790 280, 850 280"/>
+            <path class="edge-path movement" d="M 1050 280 C 1120 280, 1160 280, 1220 280"/>
+            <path class="edge-path semantic" d="M 200 420 C 200 480, 200 520, 280 560"/>
+            <text class="edge-label" x="395" y="268">api sync</text>
+            <text class="edge-label" x="765" y="268">loads</text>
+            <text class="edge-label" x="1135" y="268">builds</text>
+            <text class="edge-label" x="210" y="500">contracts</text>
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ab4ff"/></marker></defs>
+          </svg>
+          <div class="node area" style="left:120px;top:120px;width:1100px;height:380px">
+            <div class="node-head"><span class="node-title">Snowflake RAW + dbt</span><span class="node-type">area</span></div>
+            <div class="node-body">Fivetran → RAW_DB → staging → marts</div>
+          </div>
+          <div class="node source" style="left:160px;top:220px;width:220px">
+            <div class="node-head"><span class="node-title">Stripe Billing</span><span class="node-type">source</span></div>
+            <div class="node-body">API · hourly sync</div>
+          </div>
+          <div class="node ingest" style="left:480px;top:220px;width:200px">
+            <div class="node-head"><span class="node-title">Fivetran</span><span class="node-type">ingest</span></div>
+            <div class="node-body">managed connector</div>
+          </div>
+          <div class="node store selected" style="left:850px;top:220px;width:200px">
+            <div class="node-head"><span class="node-title">RAW_DB</span><span class="node-type">store</span></div>
+            <div class="node-body">source-shaped landing</div>
+          </div>
+          <div class="node transform" style="left:1220px;top:220px;width:200px">
+            <div class="node-head"><span class="node-title">dbt Staging</span><span class="node-type">transform</span></div>
+            <div class="node-body">stg_* models</div>
+          </div>
+          <div class="node contract" style="left:160px;top:520px;width:240px">
+            <div class="node-head"><span class="node-title">Ingestion Contract</span><span class="node-type">contract</span></div>
+            <div class="node-body">keys · watermarks · SLA</div>
+          </div>
+        </div>
+      </div>
+      <div class="minimap"><span>Overview</span><div class="minimap-viewport"></div></div>
+    </section>
+    <aside class="inspector">
+      <section class="panel-section">
+        <h2 class="panel-title">Inspector</h2>
+        <label>Label</label><input value="RAW_DB">
+        <label>Layer</label><input value="raw">
+        <label>Platform</label><input value="snowflake">
+        <label>Notes</label><textarea rows="3">Immutable source-shaped landing; 90d retention.</textarea>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>

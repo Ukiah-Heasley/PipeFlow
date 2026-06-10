@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="campus-paper">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mock System Design Whiteboard</title>
+  <title>PipeFlow</title>
   <!-- PIPEFLOW_STYLES -->
 </head>
 <body>
@@ -12,7 +12,14 @@
       <section class="panel-section">
         <h2 class="panel-title">Board</h2>
         <div class="stack">
-          <input id="boardTitle" aria-label="Board title" value="TrailShop pipeline">
+          <input id="boardTitle" aria-label="Board title" value="Pipeline Overview" placeholder="Board title">
+          <label class="stack">Theme
+            <select id="themeSelect" aria-label="Color theme">
+              <option value="campus-paper">Campus Paper (light)</option>
+              <option value="stone-gallery">Stone Gallery (light)</option>
+              <option value="nord-canvas">Nord Canvas (dark)</option>
+            </select>
+          </label>
           <div class="mode-toggle">
             <button id="modeInterview" class="active">Interview</button>
             <button id="modeDocs">Docs</button>
@@ -66,6 +73,16 @@
           </select>
           <div class="nudge-list" id="designNudges"></div>
         </div>
+      </details>
+
+      <section class="panel-section">
+        <h2 class="panel-title">Card colors</h2>
+        <div class="card-legend" id="cardLegend"></div>
+      </section>
+
+      <details class="panel-section">
+        <summary class="panel-title">Interview Templates</summary>
+        <div class="stack" id="interviewTemplates"></div>
       </details>
 
       <details class="panel-section">
@@ -290,7 +307,7 @@
           <svg class="edges" id="edges" aria-hidden="true">
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#6c7d72"></path>
+                <path d="M 0 0 L 10 5 L 0 10 z" class="edge-arrow-head"></path>
               </marker>
             </defs>
           </svg>
@@ -304,7 +321,7 @@
       </div>
       <div class="minimap" id="minimap" aria-label="Board minimap">
         <div class="minimap-title">
-          <span>Map</span>
+          <span id="minimapBoardLabel">Overview</span>
           <span id="minimapStats">0 cards</span>
         </div>
         <svg id="minimapSvg" viewBox="0 0 4200 2400" role="img" aria-label="Miniature board overview"></svg>
@@ -352,6 +369,7 @@
         <div class="stack">
           <textarea class="output" id="importText" spellcheck="false" placeholder="Paste board JSON here"></textarea>
           <button id="importJson">Import JSON</button>
+          <div class="import-errors" id="importErrors" hidden></div>
           <p class="status" id="status"></p>
         </div>
       </section>
@@ -365,6 +383,26 @@
     </div>
   </div>
 
+  <datalist id="store-layer-options">
+    <option value="source"></option>
+    <option value="raw-landing"></option>
+    <option value="accepted"></option>
+    <option value="quarantine"></option>
+    <option value="changelog"></option>
+    <option value="bronze"></option>
+    <option value="silver"></option>
+    <option value="gold"></option>
+    <option value="raw"></option>
+    <option value="staging"></option>
+    <option value="mart"></option>
+    <option value="features"></option>
+    <option value="metadata"></option>
+  </datalist>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- PIPEFLOW_VALIDATION -->
+  <!-- PIPEFLOW_TEMPLATES -->
   <!-- PIPEFLOW_STARTERS -->
   <!-- PIPEFLOW_APP -->
 </body>

@@ -1,6 +1,23 @@
+    const schema = window.PIPEFLOW_VALIDATION || {};
+    const edgeKinds = schema.edgeKinds || ["flow", "batch", "stream", "cdc", "api", "file", "event", "read", "write", "loads", "publishes", "materializes", "queries", "serves", "quarantine", "replay", "emits", "triggers", "schedules", "depends", "retries", "alerts", "restate", "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"];
+    const edgeDirections = schema.edgeDirections || ["forward", "both", "none"];
+    const edgeSides = schema.edgeSides || ["auto", "left", "right", "top", "bottom"];
+    const relationshipKinds = schema.relationshipKinds || ["owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "depends", "relates"];
+    const edgeKindGroups = schema.edgeKindGroups || {
+      movement: edgeKinds.filter(kind => !["emits", "triggers", "schedules", "depends", "retries", "alerts", "restate", "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"].includes(kind)),
+      control: ["emits", "triggers", "schedules", "depends", "retries", "alerts", "restate"],
+      semantic: ["owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"]
+    };
+    const storeLayers = schema.storeLayers || ["source", "raw-landing", "accepted", "quarantine", "changelog", "bronze", "silver", "gold", "metadata", "features", "raw", "staging", "mart"];
+    const themeOptions = [
+      { id: "campus-paper", label: "Campus Paper (light)" },
+      { id: "stone-gallery", label: "Stone Gallery (light)" },
+      { id: "nord-canvas", label: "Nord Canvas (dark)" }
+    ];
+
     const state = {
       schemaVersion: 2,
-      title: "TrailShop pipeline",
+      title: "Pipeline Overview",
       nodes: [],
       edges: [],
       relationships: [],
@@ -18,7 +35,8 @@
         leftCollapsed: false,
         rightCollapsed: false,
         focusCanvas: false,
-        coachingMode: "quiet"
+        coachingMode: "quiet",
+        theme: "campus-paper"
       },
       activeAreaId: null,
       boards: {
@@ -33,10 +51,6 @@
 
     const typeOrder = ["area", "source", "contract", "ingest", "store", "compute", "orchestrate", "transform", "quality", "table", "metric", "catalog", "serve", "monitor"];
     const nodeTypes = ["source", "contract", "ingest", "store", "compute", "orchestrate", "transform", "quality", "table", "metric", "catalog", "serve", "monitor", "area"];
-    const edgeKinds = ["flow", "batch", "stream", "cdc", "api", "file", "event", "read", "write", "loads", "publishes", "materializes", "queries", "serves", "emits", "triggers", "schedules", "depends", "retries", "alerts", "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs"];
-    const edgeDirections = ["forward", "both", "none"];
-    const edgeSides = ["auto", "left", "right", "top", "bottom"];
-    const relationshipKinds = ["owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "depends", "relates"];
     const boundaryKinds = ["generic", "domain", "source", "ingestion", "storage", "object-storage", "lakehouse", "warehouse", "orchestration", "transformation", "compute", "quality", "semantic", "serving", "observability", "governance", "security", "streaming", "cloud", "platform"];
     const platformOptions = [
       "",
@@ -198,6 +212,8 @@
     const nodeEditor = document.getElementById("nodeEditor");
     const exportText = document.getElementById("exportText");
     const statusEl = document.getElementById("status");
+    const toastEl = document.getElementById("toast");
+    const importErrorsEl = document.getElementById("importErrors");
     const canvas = document.getElementById("canvas");
     const starterBoards = window.WHITEBOARD_STARTERS || {};
     const starterLabels = {
@@ -1120,10 +1136,101 @@
     function setStatus(message) {
       statusEl.textContent = message;
       if (message) {
+        showToast(message);
         window.setTimeout(() => {
           if (statusEl.textContent === message) statusEl.textContent = "";
         }, 2400);
       }
+    }
+
+    function showToast(message) {
+      if (!toastEl || !message) return;
+      toastEl.textContent = message;
+      toastEl.classList.add("visible");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toastEl.classList.remove("visible"), 2200);
+    }
+
+    function clearImportErrors() {
+      if (!importErrorsEl) return;
+      importErrorsEl.hidden = true;
+      importErrorsEl.textContent = "";
+    }
+
+    function showImportErrors(error) {
+      if (!importErrorsEl) return;
+      const issues = error?.issues;
+      const text = issues?.length
+        ? (schema.formatImportErrors ? schema.formatImportErrors(issues) : issues.map(item => item.message).join("\n"))
+        : String(error?.message || error || "Import validation failed.");
+      importErrorsEl.textContent = text;
+      importErrorsEl.hidden = !text;
+    }
+
+    function applyTheme(themeId) {
+      const theme = themeOptions.some(item => item.id === themeId) ? themeId : "campus-paper";
+      state.ui.theme = theme;
+      document.documentElement.dataset.theme = theme;
+      const selector = document.getElementById("themeSelect");
+      if (selector && selector.value !== theme) selector.value = theme;
+      renderCardLegend();
+      saveUiState();
+    }
+
+    function renderCardLegend() {
+      const container = document.getElementById("cardLegend");
+      if (!container) return;
+      const items = [
+        ["source", "var(--c-source)"],
+        ["ingest", "var(--c-ingest)"],
+        ["store", "var(--c-store)"],
+        ["transform", "var(--c-transform)"],
+        ["contract", "var(--c-contract)"]
+      ];
+      container.innerHTML = items.map(([type, color]) => `
+        <div class="card-legend-item">
+          <span class="card-legend-swatch" style="background:${color}"></span>
+          <span>${type}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderInterviewTemplates() {
+      const container = document.getElementById("interviewTemplates");
+      const bundle = window.PIPEFLOW_INTERVIEW_TEMPLATES || {};
+      if (!container) return;
+      const entries = Object.entries(bundle);
+      if (!entries.length) {
+        container.innerHTML = '<p class="hint">Interview templates not loaded.</p>';
+        return;
+      }
+      container.innerHTML = entries.map(([id, item]) => `
+        <button class="starter-card" data-load-template="${id}">
+          <strong>${escapeHtml(item.label)}</strong>
+          <span>${escapeHtml(item.hint || "")}</span>
+        </button>
+      `).join("");
+      container.querySelectorAll("[data-load-template]").forEach(button => {
+        button.addEventListener("click", () => {
+          const template = bundle[button.dataset.loadTemplate];
+          if (!template?.board) return;
+          importBoardJson(JSON.stringify(template.board));
+          setStatus(`Loaded ${template.label} template.`);
+        });
+      });
+    }
+
+    function renderEdgeKindOptions(selected) {
+      const groups = [
+        ["Movement", edgeKindGroups.movement || []],
+        ["Control", edgeKindGroups.control || []],
+        ["Semantic", edgeKindGroups.semantic || []]
+      ];
+      return groups.map(([label, kinds]) => `
+        <optgroup label="${label}">
+          ${kinds.map(kind => `<option value="${kind}" ${selected === kind ? "selected" : ""}>${kind}</option>`).join("")}
+        </optgroup>
+      `).join("");
     }
 
     function inferType(label, index) {
@@ -1908,8 +2015,11 @@
 
     function updateBreadcrumb() {
       const owner = activeDetailOwner();
-      document.getElementById("activeScopeLabel").textContent = owner ? `Pipeline Overview / ${owner.label}` : "Pipeline Overview";
+      const scopeLabel = owner ? `Pipeline Overview / ${owner.label}` : (state.title || "Pipeline Overview");
+      document.getElementById("activeScopeLabel").textContent = scopeLabel;
       document.getElementById("goOverview").disabled = !state.activeAreaId;
+      const minimapLabel = document.getElementById("minimapBoardLabel");
+      if (minimapLabel) minimapLabel.textContent = owner ? owner.label : "Overview";
     }
 
     function updateModeUi() {
@@ -2858,7 +2968,7 @@
         nodeEditor.innerHTML = `
           <label class="stack">Edge type
             <select id="editEdgeKind">
-              ${edgeKinds.map(kind => `<option value="${kind}" ${edge.kind === kind ? "selected" : ""}>${kind}</option>`).join("")}
+              ${renderEdgeKindOptions(edge.kind)}
             </select>
           </label>
           <label class="stack">Direction
@@ -3059,6 +3169,9 @@
     }
 
     function renderDetailInput(key, label, value) {
+      if (key === "layer") {
+        return `<label class="stack">${escapeHtml(label)}<input data-detail-key="${key}" value="${escapeAttr(value)}" list="store-layer-options"></label>`;
+      }
       return `<label class="stack">${escapeHtml(label)}<input data-detail-key="${key}" value="${escapeAttr(value)}"></label>`;
     }
 
@@ -4684,6 +4797,7 @@
     }
 
     function importBoardJson(text, options = {}) {
+      clearImportErrors();
       const parsed = JSON.parse(text);
       if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
         throw new Error("JSON must include nodes and edges arrays.");
@@ -4836,6 +4950,25 @@
     }
 
     function validateImportedBoards(boards) {
+      const overview = boards.__overview__;
+      if (!overview) throw new Error("import missing overview board.");
+      const bundle = {
+        schemaVersion: 2,
+        title: state.title,
+        nodes: overview.nodes,
+        edges: overview.edges,
+        relationships: overview.relationships,
+        boards: Object.fromEntries(Object.entries(boards).filter(([key]) => key !== "__overview__").map(([key, boardData]) => [key, {
+          title: boardData.title,
+          nodes: boardData.nodes,
+          edges: boardData.edges,
+          relationships: boardData.relationships
+        }]))
+      };
+      if (schema.validateBoardBundle) {
+        schema.validateBoardBundle("import", bundle);
+        return;
+      }
       Object.entries(boards).forEach(([key, boardData]) => validateImportedBoard(key, boardData));
     }
 
@@ -5034,7 +5167,8 @@ ${toBoardJson()}`;
       localStorage.setItem("mockSystemDesignWhiteboardUi", JSON.stringify({
         mode: state.mode,
         checklist: state.checklist,
-        ui: state.ui
+        ui: state.ui,
+        theme: state.ui.theme
       }));
     }
 
@@ -5049,8 +5183,12 @@ ${toBoardJson()}`;
             leftCollapsed: Boolean(saved.ui.leftCollapsed),
             rightCollapsed: Boolean(saved.ui.rightCollapsed),
             focusCanvas: Boolean(saved.ui.focusCanvas),
-            coachingMode: ["quiet", "full", "off"].includes(saved.ui.coachingMode) ? saved.ui.coachingMode : state.ui.coachingMode
+            coachingMode: ["quiet", "full", "off"].includes(saved.ui.coachingMode) ? saved.ui.coachingMode : state.ui.coachingMode,
+            theme: themeOptions.some(item => item.id === saved.ui.theme) ? saved.ui.theme : state.ui.theme
           };
+        }
+        if (themeOptions.some(item => item.id === saved.theme)) {
+          state.ui.theme = saved.theme;
         }
       } catch {
         localStorage.removeItem("mockSystemDesignWhiteboardUi");
@@ -5454,12 +5592,16 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
       copyText(exportText.value);
     });
     document.getElementById("downloadJson").addEventListener("click", downloadJson);
+    document.getElementById("themeSelect")?.addEventListener("change", event => applyTheme(event.target.value));
+
     document.getElementById("importJson").addEventListener("click", () => {
       try {
         importBoardJson(document.getElementById("importText").value);
+        clearImportErrors();
         setStatus("Imported board JSON.");
       } catch (error) {
-        setStatus(error.message);
+        showImportErrors(error);
+        setStatus("Import failed. See errors below.");
       }
     });
     document.getElementById("zoomIn").addEventListener("click", () => {
@@ -5696,6 +5838,9 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
 
     seedStarterSnapshots();
     loadUiState();
+    applyTheme(state.ui.theme || "campus-paper");
+    renderCardLegend();
+    renderInterviewTemplates();
     load();
     render();
     if (!state.nodes.length) {

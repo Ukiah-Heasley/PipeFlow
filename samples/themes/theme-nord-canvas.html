@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PipeFlow Theme Preview — Nord Canvas</title>
+  <link rel="stylesheet" href="_shared-mock.css">
+  <style>
+    :root {
+      /* Nordic palette — balanced luminance, proven readability for long sessions */
+      --font-ui: Inter, ui-sans-serif, system-ui, sans-serif;
+      --font-display: Inter, ui-sans-serif, system-ui, sans-serif;
+      --bg: #2e3440;
+      --panel: #3b4252;
+      --ink: #eceff4;
+      --muted: #a8b0bd;
+      --line: #4c566a;
+      --accent: #88c0d0;
+      --accent-soft: rgba(136, 192, 208, 0.28);
+      --accent-2: #ebcb8b;
+      --btn-on-accent: #2e3440;
+      --radius: 7px;
+      --banner-bg: #3b4252;
+      --banner-ink: #d8dee9;
+      --banner-line: #4c566a;
+      --canvas-bg:
+        linear-gradient(rgba(76, 86, 106, 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(76, 86, 106, 0.35) 1px, transparent 1px),
+        #2e3440;
+      --canvas-grid-size: 32px 32px;
+      --topbar-bg: rgba(59, 66, 82, 0.94);
+      --card-bg: #3b4252;
+      --card-shadow: 0 2px 12px rgba(15, 17, 21, 0.28);
+      --area-bg: rgba(136, 192, 208, 0.06);
+      --area-border: rgba(136, 192, 208, 0.45);
+      --input-bg: #2e3440;
+      --edge-movement: #8fbcbb;
+      --edge-semantic: #6e7686;
+      --edge-label: #e5e9f0;
+      --edge-label-halo: rgba(46, 52, 64, 0.9);
+      --c-source: #81a1c1;
+      --c-ingest: #ebcb8b;
+      --c-store: #8fbcbb;
+      --c-transform: #b48ead;
+    }
+    .node { border-color: #4c566a; border-top-width: 4px; }
+    .node.area { background: rgba(59, 66, 82, 0.55); }
+    .node.contract {
+      --type-color: #a3be8c;
+      background: #343b48;
+      border-style: solid;
+      border-top-width: 4px;
+    }
+    .edge-path.movement { stroke-width: 2.5; }
+    .edge-path.semantic { stroke-dasharray: 6 5; }
+    .mode-toggle button.active { background: #5e81ac; }
+    button.primary { background: #5e81ac; border-color: #5e81ac; }
+    .minimap-viewport { border-color: #88c0d0; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    <span>THEME PREVIEW — Nord Canvas</span>
+    <span>
+      <a href="index.html">All themes</a> ·
+      <a href="theme-slate-focus.html">Slate Focus →</a>
+    </span>
+  </div>
+  <main class="app">
+    <aside class="sidebar">
+      <section class="panel-section">
+        <h2 class="panel-title">Board</h2>
+        <div class="stack">
+          <input value="ETL Lakehouse — AWS / Databricks" aria-label="Board title">
+          <div class="mode-toggle"><button class="active">Interview</button><button>Docs</button></div>
+          <div class="row"><button class="primary grow">Add Node</button><button class="grow">Add Area</button></div>
+          <button>Clean Layout</button>
+          <p class="hint">Soft arctic dark. Equal-luminance card stripes; movement vs governance edges clearly separated.</p>
+        </div>
+      </section>
+      <section class="panel-section">
+        <h2 class="panel-title">Card colors</h2>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch" style="background:#81a1c1"></span> source</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#ebcb8b"></span> ingest</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#8fbcbb"></span> store</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#b48ead"></span> transform</div>
+        </div>
+      </section>
+    </aside>
+    <section class="canvas-wrap">
+      <div class="topbar">
+        <div><button>-</button><button>+</button><button>100%</button><button>Fit</button></div>
+        <div><span class="breadcrumb-label">Overview › Pipeline</span></div>
+        <div><button>Inspector</button><button>Focus</button></div>
+      </div>
+      <div id="canvas">
+        <div class="board">
+          <svg class="edges" viewBox="0 0 1400 900" preserveAspectRatio="none">
+            <path class="edge-path movement" d="M 310 280 C 380 280, 420 280, 480 280" marker-end="url(#arrow)"/>
+            <path class="edge-path movement" d="M 680 280 C 750 280, 790 280, 850 280"/>
+            <path class="edge-path movement" d="M 1050 280 C 1120 280, 1160 280, 1220 280"/>
+            <path class="edge-path semantic" d="M 200 420 C 200 480, 200 520, 280 560"/>
+            <text class="edge-label" x="395" y="268">cdc</text>
+            <text class="edge-label" x="765" y="268">loads</text>
+            <text class="edge-label" x="1135" y="268">materializes</text>
+            <text class="edge-label" x="210" y="500">contracts</text>
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8fbcbb"/></marker></defs>
+          </svg>
+          <div class="node area" style="left:120px;top:120px;width:1100px;height:380px">
+            <div class="node-head"><span class="node-title">Databricks Lakehouse</span><span class="node-type">area</span></div>
+            <div class="node-body">Medallion: bronze → silver → gold</div>
+          </div>
+          <div class="node source" style="left:160px;top:220px;width:220px">
+            <div class="node-head"><span class="node-title">PostgreSQL</span><span class="node-type">source</span></div>
+            <div class="node-body">OLTP · CDC · hourly</div>
+          </div>
+          <div class="node ingest" style="left:480px;top:220px;width:200px">
+            <div class="node-head"><span class="node-title">AWS DMS</span><span class="node-type">ingest</span></div>
+            <div class="node-body">continuous CDC</div>
+          </div>
+          <div class="node store selected" style="left:850px;top:220px;width:200px">
+            <div class="node-head"><span class="node-title">Bronze Delta</span><span class="node-type">store</span></div>
+            <div class="node-body">append / merge · S3</div>
+          </div>
+          <div class="node transform" style="left:1220px;top:220px;width:200px">
+            <div class="node-head"><span class="node-title">Spark ETL</span><span class="node-type">transform</span></div>
+            <div class="node-body">bronze → silver</div>
+          </div>
+          <div class="node contract" style="left:160px;top:520px;width:240px">
+            <div class="node-head"><span class="node-title">Ingestion Contract</span><span class="node-type">contract</span></div>
+            <div class="node-body">PK + LSN · schema policy</div>
+          </div>
+        </div>
+      </div>
+      <div class="minimap"><span>Overview</span><div class="minimap-viewport"></div></div>
+    </section>
+    <aside class="inspector">
+      <section class="panel-section">
+        <h2 class="panel-title">Inspector</h2>
+        <label>Label</label><input value="Bronze Delta">
+        <label>Layer</label><input value="bronze">
+        <label>Platform</label><input value="databricks">
+        <label>Notes</label><textarea rows="3">Auto Loader from S3 landing; append/merge by source PK.</textarea>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>

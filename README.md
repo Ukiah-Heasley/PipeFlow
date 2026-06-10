@@ -19,9 +19,12 @@ For day-to-day use, run the local server and open the localhost URL. The built f
 
 ```text
 npm run build
+npm run generate:examples
 npm run serve
 npm test
 ```
+
+`npm test` regenerates committed example boards, builds `dist/pipeflow.html`, and validates starters, interview templates, and all `examples/*.json`.
 
 The scripts use only Node built-ins.
 
@@ -39,18 +42,37 @@ You can still open `dist/pipeflow.html` directly for offline sharing, but Safari
 src/
   index.template.html
   styles/app.css
+  styles/themes.css
   data/starters.js
+  data/interview-templates.js
+  data/validation.js
   app/app.js
 scripts/
   build.mjs
-  serve-dist.mjs
+  board-factory.mjs
   board-validation.mjs
+  generate-examples.mjs
+  serve-dist.mjs
   test.mjs
 dist/
   pipeflow.html
 examples/
   *.json
+samples/themes/
+  *.html            # static theme previews (optional)
 ```
+
+## Themes (v0.2)
+
+Built-in themes in the Board sidebar:
+
+| Theme | Style |
+|-------|-------|
+| **Campus Paper** | Default light — Berkeley blue on warm newsprint |
+| **Stone Gallery** | Neutral light — museum catalog, minimal color |
+| **Nord Canvas** | Dark — arctic palette tuned for dense graphs |
+
+Choice persists in browser local storage. Static mocks remain in `samples/themes/` for comparison.
 
 ## Design Constraints
 
@@ -106,8 +128,12 @@ Areas are reserved for visual/system boundaries: domains, layers, ownership scop
 
 Edges support both movement kinds and semantic relationship kinds. Use movement edges for lineage and execution paths, and semantic edges when you want to show ownership or coverage without implying data movement:
 
-- movement: `flow`, `batch`, `stream`, `cdc`, `api`, `file`, `event`, `read`, `write`, `loads`, `publishes`, `materializes`, `queries`, `serves`, `emits`, `triggers`
-- control and semantic: `schedules`, `depends`, `retries`, `alerts`, `owns`, `runs`, `builds`, `tests`, `monitors`, `governs`, `catalogs`, `secures`, `documents`, `contracts`, `belongs`
+- movement: `flow`, `batch`, `stream`, `cdc`, `api`, `file`, `event`, `read`, `write`, `loads`, `publishes`, `materializes`, `queries`, `serves`, `quarantine`, `replay`, `emits`, `triggers`
+- control and semantic: `schedules`, `depends`, `retries`, `alerts`, `restate`, `owns`, `runs`, `builds`, `tests`, `monitors`, `governs`, `catalogs`, `secures`, `documents`, `contracts`, `belongs`, `reconcile`
+
+Detail boards are self-contained: edges reference nodes within the same board. Use overview rollup relationships or promoted nodes to connect detail work back to the overview.
+
+Standard `store.details.layer` vocabulary: `raw-landing`, `accepted`, `quarantine`, `changelog`, `bronze`, `silver`, `gold`, and related values documented in the inspector layer field.
 
 Visual edges also support `direction` (`forward`, `both`, `none`) and optional side anchors (`fromSide`, `toSide`: `auto`, `left`, `right`, `top`, `bottom`) so documentation diagrams can route cleanly from the nearest card side.
 
