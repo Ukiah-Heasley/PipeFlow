@@ -31,12 +31,14 @@
       checklist: {},
       history: [],
       lastHistoryLabel: "",
-      ui: {
+        ui: {
         leftCollapsed: false,
         rightCollapsed: false,
         focusCanvas: false,
         coachingMode: "quiet",
-        theme: "campus-paper"
+        theme: "campus-paper",
+        sidebarTab: "build",
+        inspectorTab: "props"
       },
       activeAreaId: null,
       boards: {
@@ -1979,6 +1981,9 @@
       state.nodes.filter(node => node.type === "area").forEach(renderNode);
       state.nodes.filter(node => node.type !== "area").forEach(renderNode);
       renderEditor();
+      renderInspectorContext();
+      renderConnectionsPanel();
+      syncTabUi();
       if (savedBoardsDirty) renderSavedBoards();
       if (customPatternsDirty) renderCustomPatterns();
       renderChecklist();
@@ -2804,9 +2809,10 @@
     }
 
     function sizeLabelHalos(root = edgesSvg) {
-      const PAD_X = 9;
-      const HEIGHT = 18;
       root.querySelectorAll(".e-lbl-wrap").forEach(wrap => {
+        const isMeta = wrap.getAttribute("data-lbl") === "meta";
+        const PAD_X = isMeta ? 11 : 9;
+        const HEIGHT = isMeta ? 22 : 18;
         const text = wrap.querySelector("text");
         const halo = wrap.querySelector(".e-lbl-halo");
         if (!text || !halo) return;
@@ -2842,7 +2848,10 @@
       const defs = edgesSvg.querySelector("defs");
       edgesSvg.innerHTML = "";
       if (defs) edgesSvg.appendChild(defs);
+      const selectedEdge = state.edges.find(item => item.id === state.selectedEdgeId);
+      const selectedSemantic = selectedEdge && isSemanticEdgeKind(selectedEdge.kind || "flow");
       edgesSvg.classList.toggle("has-sel", Boolean(state.selectedEdgeId));
+      edgesSvg.classList.toggle("has-sel-semantic", Boolean(selectedSemantic));
       const nodeById = new Map(state.nodes.map(node => [node.id, node]));
 
       state.edges.forEach(edge => {
@@ -2868,6 +2877,7 @@
 
         if (selected && route.semantic) {
           segmentPieces.forEach(piece => {
+            appendEdgePath(edgesSvg, piece, "e-trace-glow-outer", edge.id);
             appendEdgePath(edgesSvg, piece, "e-trace-glow", edge.id);
           });
         }
@@ -2887,7 +2897,7 @@
           const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
           dot.setAttribute("cx", route.end.x);
           dot.setAttribute("cy", route.end.y);
-          dot.setAttribute("r", "4.5");
+          dot.setAttribute("r", "5.5");
           dot.setAttribute("class", `e-dot-meta${selected ? " is-sel" : ""}`);
           dot.dataset.edgeId = edge.id;
           dot.style.pointerEvents = "stroke";
@@ -3054,6 +3064,154 @@
       }
       fitBounds(boardBounds([selected]));
       setStatus("Fit selected card.");
+    }
+
+    function applySidebarTab(tabId) {
+      const tab = ["build", "library", "session"].includes(tabId) ? tabId : "build";
+      state.ui.sidebarTab = tab;
+      saveUiState();
+      syncTabUi();
+    }
+
+    function applyInspectorTab(tabId) {
+      const tab = ["props", "conn", "export"].includes(tabId) ? tabId : "props";
+      state.ui.inspectorTab = tab;
+      saveUiState();
+      syncTabUi();
+      if (tab === "export" && !state.ui.rightCollapsed && !state.ui.focusCanvas) updateExports();
+    }
+
+    function syncTabUi() {
+      document.querySelectorAll("[data-sidebar-tab]").forEach(button => {
+        const active = button.dataset.sidebarTab === state.ui.sidebarTab;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll(".sidebar .tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `sidebar-tab-${state.ui.sidebarTab}`);
+      });
+      document.querySelectorAll("[data-inspector-tab]").forEach(button => {
+        const active = button.dataset.inspectorTab === state.ui.inspectorTab;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll(".inspector .itab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `inspector-tab-${state.ui.inspectorTab}`);
+      });
+    }
+
+    function renderInspectorContext() {
+      const container = document.getElementById("inspectorContext");
+      if (!container) return;
+      const node = state.nodes.find(item => item.id === state.selectedNodeId);
+      const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+      if (node) {
+        const kind = shortKindLabel(node);
+        const iconClass = node.type === "area" ? "area" : (node.type || "store");
+        container.innerHTML = `
+          <div class="context-icon ${escapeAttr(iconClass)}">${escapeHtml(kind.slice(0, 2))}</div>
+          <div class="context-meta">
+            <h3>${escapeHtml(node.label)}</h3>
+            <p>${escapeHtml(kind)} · ${node.id === state.selectedNodeId ? "selected" : "card"}</p>
+          </div>
+        `;
+        return;
+      }
+      if (edge) {
+        const from = state.nodes.find(item => item.id === edge.from);
+        const to = state.nodes.find(item => item.id === edge.to);
+        const kind = edge.kind || "flow";
+        container.innerHTML = `
+          <div class="context-icon edge">↗</div>
+          <div class="context-meta">
+            <h3>${escapeHtml(edge.label || kind)}</h3>
+            <p>${escapeHtml(from?.label || edge.from)} → ${escapeHtml(to?.label || edge.to)}</p>
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = `
+        <div class="context-icon empty">—</div>
+        <div class="context-meta">
+          <h3>Nothing selected</h3>
+          <p>Select a card or edge on the canvas</p>
+        </div>
+      `;
+    }
+
+    function edgeKindBadgeClass(kind) {
+      return isSemanticEdgeKind(kind) ? "semantic" : "movement";
+    }
+
+    function renderConnectionItem(direction, edge, peerLabel) {
+      const kind = edge.kind || "flow";
+      const label = edge.label || kind;
+      return `
+        <button type="button" class="conn-item" data-select-edge="${escapeAttr(edge.id)}">
+          <span class="conn-dir">${direction}</span>
+          <span>${escapeHtml(peerLabel)} <span class="conn-kind ${edgeKindBadgeClass(kind)}">${escapeHtml(label)}</span></span>
+          <span class="hint">→</span>
+        </button>
+      `;
+    }
+
+    function renderConnectionsPanel() {
+      const panel = document.getElementById("connectionsPanel");
+      if (!panel) return;
+      const node = state.nodes.find(item => item.id === state.selectedNodeId);
+      const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+      if (edge) {
+        const from = state.nodes.find(item => item.id === edge.from);
+        const to = state.nodes.find(item => item.id === edge.to);
+        const kind = edge.kind || "flow";
+        panel.innerHTML = `
+          <p class="tool-group-title">Selected edge</p>
+          <div class="conn-list">
+            ${renderConnectionItem("edge", edge, `${from?.label || edge.from} → ${to?.label || edge.to}`)}
+          </div>
+          <p class="hint" style="margin-top:10px">Edge kind: <span class="conn-kind ${edgeKindBadgeClass(kind)}">${escapeHtml(kind)}</span>. Edit in Properties.</p>
+        `;
+        panel.querySelectorAll("[data-select-edge]").forEach(button => {
+          button.addEventListener("click", () => {
+            state.selectedEdgeId = button.dataset.selectEdge;
+            state.selectedNodeId = null;
+            render();
+          });
+        });
+        return;
+      }
+      if (node) {
+        const inbound = state.edges.filter(item => item.to === node.id);
+        const outbound = state.edges.filter(item => item.from === node.id);
+        const inboundHtml = inbound.length
+          ? inbound.map(item => {
+            const peer = state.nodes.find(n => n.id === item.from);
+            return renderConnectionItem("in", item, peer?.label || item.from);
+          }).join("")
+          : '<p class="hint">No inbound edges.</p>';
+        const outboundHtml = outbound.length
+          ? outbound.map(item => {
+            const peer = state.nodes.find(n => n.id === item.to);
+            return renderConnectionItem("out", item, peer?.label || item.to);
+          }).join("")
+          : '<p class="hint">No outbound edges.</p>';
+        panel.innerHTML = `
+          <p class="tool-group-title">Inbound</p>
+          <div class="conn-list">${inboundHtml}</div>
+          <p class="tool-group-title" style="margin-top:12px">Outbound</p>
+          <div class="conn-list">${outboundHtml}</div>
+        `;
+        panel.querySelectorAll("[data-select-edge]").forEach(button => {
+          button.addEventListener("click", () => {
+            state.selectedEdgeId = button.dataset.selectEdge;
+            state.selectedNodeId = null;
+            applyInspectorTab("props");
+            render();
+          });
+        });
+        return;
+      }
+      panel.innerHTML = '<p class="hint">Select a card or edge to see connections.</p>';
     }
 
     function renderEditor() {
@@ -5475,7 +5633,9 @@ ${toBoardJson()}`;
             rightCollapsed: Boolean(saved.ui.rightCollapsed),
             focusCanvas: Boolean(saved.ui.focusCanvas),
             coachingMode: ["quiet", "full", "off"].includes(saved.ui.coachingMode) ? saved.ui.coachingMode : state.ui.coachingMode,
-            theme: themeOptions.some(item => item.id === saved.ui.theme) ? saved.ui.theme : state.ui.theme
+            theme: themeOptions.some(item => item.id === saved.ui.theme) ? saved.ui.theme : state.ui.theme,
+            sidebarTab: ["build", "library", "session"].includes(saved.ui.sidebarTab) ? saved.ui.sidebarTab : state.ui.sidebarTab,
+            inspectorTab: ["props", "conn", "export"].includes(saved.ui.inspectorTab) ? saved.ui.inspectorTab : state.ui.inspectorTab
           };
         }
         if (themeOptions.some(item => item.id === saved.theme)) {
@@ -6134,8 +6294,16 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
       }
     });
 
+    document.querySelectorAll("[data-sidebar-tab]").forEach(button => {
+      button.addEventListener("click", () => applySidebarTab(button.dataset.sidebarTab));
+    });
+    document.querySelectorAll("[data-inspector-tab]").forEach(button => {
+      button.addEventListener("click", () => applyInspectorTab(button.dataset.inspectorTab));
+    });
+
     seedStarterSnapshots();
     loadUiState();
+    syncTabUi();
     applyTheme(state.ui.theme || "campus-paper");
     renderCardLegend();
     renderInterviewTemplates();

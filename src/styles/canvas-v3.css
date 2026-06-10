@@ -27,41 +27,56 @@ svg.edges .e-ortho-meta {
 .e-ortho-meta {
   fill: none;
   stroke: var(--edge-meta, var(--edge-semantic));
-  stroke-width: 1;
+  stroke-width: 1.5;
   stroke-linecap: square;
   stroke-linejoin: miter;
 }
 
 .e-ortho-meta.is-sel {
   stroke: var(--edge-trace, var(--focus, var(--accent-2)));
-  stroke-width: 2;
+  stroke-width: 2.75;
   opacity: 1;
 }
 
 /* Selection-only trace — no extra hue when idle */
+.e-trace-glow-outer {
+  fill: none;
+  stroke: var(--edge-trace-glow, var(--focus-soft));
+  stroke-width: 22;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.38;
+  pointer-events: none;
+}
+
 .e-trace-glow {
   fill: none;
   stroke: var(--edge-trace-glow, var(--focus-soft));
-  stroke-width: 10;
+  stroke-width: 14;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.55;
+  opacity: 0.72;
   pointer-events: none;
 }
 
 svg.edges.has-sel .e-ortho:not(.is-sel),
 svg.edges.has-sel .e-ortho-meta:not(.is-sel) {
-  opacity: 0.22;
+  opacity: 0.16;
 }
 
 svg.edges.has-sel .e-ortho-arrow:not(.is-sel),
 svg.edges.has-sel .e-dot-meta:not(.is-sel),
 svg.edges.has-sel .e-lbl-wrap:not(.is-sel) {
-  opacity: 0.3;
+  opacity: 0.22;
 }
 
 svg.edges.has-sel .e-ortho-meta.is-sel {
-  filter: drop-shadow(0 0 3px var(--edge-trace-glow, var(--focus-soft)));
+  filter: drop-shadow(0 0 5px var(--edge-trace-glow, var(--focus-soft)))
+    drop-shadow(0 0 10px rgba(176, 125, 46, 0.22));
+}
+
+svg.edges.has-sel-semantic .e-ortho-meta.is-sel {
+  stroke-width: 3;
 }
 
 .e-lbl-wrap.is-sel .e-lbl-meta {
@@ -79,10 +94,13 @@ svg.edges.has-sel .e-ortho-meta.is-sel {
 
 .e-dot-meta {
   fill: var(--edge-meta, var(--edge-semantic));
+  stroke: var(--card-bg, var(--panel));
+  stroke-width: 1.5;
 }
 
 .e-dot-meta.is-sel {
   fill: var(--focus, var(--accent-2));
+  stroke: var(--lbl-halo-flow-sel, var(--panel));
 }
 
 .e-lbl-wrap {
@@ -122,8 +140,8 @@ svg.edges.has-sel .e-ortho-meta.is-sel {
 }
 
 .e-lbl-meta {
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 650;
   fill: var(--lbl-ink-meta, var(--muted));
 }
 

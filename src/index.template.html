@@ -9,84 +9,84 @@
 <body>
   <main class="app" id="app">
     <aside class="sidebar">
-      <section class="panel-section">
-        <h2 class="panel-title">Board</h2>
-        <div class="stack">
-          <input id="boardTitle" aria-label="Board title" value="Pipeline Overview" placeholder="Board title">
-          <label class="stack">Theme
-            <select id="themeSelect" aria-label="Color theme">
-              <option value="campus-paper">Campus Paper (light)</option>
-              <option value="stone-gallery">Stone Gallery (light)</option>
-              <option value="nord-canvas">Nord Canvas (dark)</option>
-            </select>
-          </label>
-          <div class="mode-toggle">
-            <button id="modeInterview" class="active">Interview</button>
-            <button id="modeDocs">Docs</button>
-          </div>
-          <div class="row">
-            <button class="primary grow" id="addNode">Add Node</button>
-            <button class="grow" id="addTable">Add Table</button>
-          </div>
-          <div class="row">
-            <button class="grow" id="addArea">Add Area</button>
-            <button class="icon" id="autoLayout" title="Fit by type" aria-label="Fit by type">Fit</button>
-          </div>
-          <div class="row">
-            <button class="grow" id="linkMode">Link Mode</button>
-            <button class="grow" id="deleteSelected">Delete</button>
-          </div>
-          <div class="row">
-            <button class="grow" id="layoutSwimlanes">Clean Layout</button>
-            <button class="grow" id="openPalette">Cmd+K</button>
-          </div>
-          <div class="row">
-            <button class="grow" id="saveComponentPattern">Save Pattern</button>
-            <button class="grow" id="showQuickAddDocs">Quick Add Docs</button>
-          </div>
-          <button id="layoutStar">Snap Star View</button>
-          <p class="hint">Drag boxes. Drag the dot on a card or area to connect. Clean Layout tightens the board into pipeline stages.</p>
-        </div>
-      </section>
-
-      <details class="panel-section" open>
-        <summary class="panel-title">Quick Add</summary>
-        <div class="stack">
-          <textarea id="quickAddText" placeholder="Examples:&#10;Postgres[source|postgres|replica] -> Airflow DAG[orchestrate|airflow|dag] -batch-> raw_orders[table|snowflake|table] -> dbt Project[area|transformation|dbt|project] -> Dashboard[serve|looker|dashboard]&#10;S3 Landing[store|aws|s3-bucket] -event-> Snowpipe[ingest|snowflake|snowpipe] -> raw_events[table|snowflake|table]"></textarea>
-          <button id="quickAdd">Add Flow</button>
-          <p class="hint">Use Name[role|platform|object-kind]. Areas use Name[area|boundary-kind|platform|scope]. Edge kinds include movement and semantic links such as owns, runs, tests, monitors, and governs.</p>
-        </div>
-      </details>
-
-      <details class="panel-section">
-        <summary class="panel-title">Interview Checklist</summary>
-        <div class="checklist" id="interviewChecklist"></div>
-      </details>
-
-      <details class="panel-section" open>
-        <summary class="panel-title">Design Nudges</summary>
-        <div class="stack">
-          <select id="coachingMode" aria-label="Coaching level">
-            <option value="quiet">Quiet coaching</option>
-            <option value="full">Full coaching</option>
-            <option value="off">Coaching off</option>
+      <header class="sidebar-header">
+        <input id="boardTitle" class="board-title-input" aria-label="Board title" value="Pipeline Overview" placeholder="Board title">
+        <label class="stack" style="margin-top:10px">Theme
+          <select id="themeSelect" aria-label="Color theme">
+            <option value="campus-paper">Campus Paper (light)</option>
+            <option value="stone-gallery">Stone Gallery (light)</option>
+            <option value="nord-canvas">Nord Canvas (dark)</option>
           </select>
-          <div class="nudge-list" id="designNudges"></div>
+        </label>
+        <div class="mode-toggle" style="margin-top:10px">
+          <button id="modeInterview" class="active">Interview</button>
+          <button id="modeDocs">Docs</button>
         </div>
-      </details>
+      </header>
 
-      <section class="panel-section">
-        <h2 class="panel-title">Card colors</h2>
-        <div class="card-legend" id="cardLegend"></div>
+      <section class="panel-section sidebar-actions">
+        <div class="action-rail">
+          <button class="primary" id="addNode"><span class="rail-icon">＋</span>Card</button>
+          <button id="addTable"><span class="rail-icon">▤</span>Table</button>
+          <button id="addArea"><span class="rail-icon">▢</span>Area</button>
+          <button id="linkMode"><span class="rail-icon">↗</span>Link</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="grow" id="deleteSelected">Delete</button>
+          <button class="icon" id="openPalette" title="Command palette" aria-label="Command palette">⌘K</button>
+        </div>
       </section>
 
-      <details class="panel-section">
-        <summary class="panel-title">Interview Templates</summary>
-        <div class="stack" id="interviewTemplates"></div>
-      </details>
+      <div class="sidebar-tabs-wrap">
+        <div class="sidebar-tabs" role="tablist" aria-label="Tools sections">
+          <button type="button" class="active" data-sidebar-tab="build" role="tab" aria-selected="true">Build</button>
+          <button type="button" data-sidebar-tab="library" role="tab" aria-selected="false">Library</button>
+          <button type="button" data-sidebar-tab="session" role="tab" aria-selected="false">Session</button>
+        </div>
+      </div>
 
-      <details class="panel-section">
-        <summary class="panel-title">Types</summary>
+      <div class="sidebar-scroll">
+        <div class="tab-panel active" id="sidebar-tab-build" role="tabpanel">
+          <section class="panel-section">
+            <p class="tool-group-title">Quick add</p>
+            <div class="stack">
+              <textarea id="quickAddText" placeholder="Examples:&#10;Postgres[source|postgres|replica] -> Airflow DAG[orchestrate|airflow|dag] -batch-> raw_orders[table|snowflake|table] -> dbt Project[area|transformation|dbt|project] -> Dashboard[serve|looker|dashboard]&#10;S3 Landing[store|aws|s3-bucket] -event-> Snowpipe[ingest|snowflake|snowpipe] -> raw_events[table|snowflake|table]"></textarea>
+              <button class="primary" id="quickAdd">Add Flow</button>
+              <p class="hint">Use Name[role|platform|object-kind]. Areas use Name[area|boundary-kind|platform|scope].</p>
+            </div>
+          </section>
+          <section class="panel-section">
+            <p class="tool-group-title">Layout</p>
+            <div class="layout-row">
+              <button id="layoutSwimlanes">Clean</button>
+              <button id="layoutStar">Star</button>
+              <button id="autoLayout">Fit</button>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button class="grow" id="saveComponentPattern">Save Pattern</button>
+              <button class="grow" id="showQuickAddDocs">Quick Add Docs</button>
+            </div>
+          </section>
+          <section class="panel-section">
+            <p class="tool-group-title">Edges</p>
+            <div class="legend">
+              <div class="legend-item"><span class="legend-swatch ortho"></span> movement · 2px orthogonal</div>
+              <div class="legend-item"><span class="legend-swatch meta"></span> semantic · lower lane</div>
+            </div>
+          </section>
+          <section class="panel-section">
+            <p class="tool-group-title">Card rails</p>
+            <div class="card-legend" id="cardLegend"></div>
+          </section>
+        </div>
+
+        <div class="tab-panel" id="sidebar-tab-library" role="tabpanel">
+          <details class="panel-section" open>
+            <summary class="panel-title">Interview Templates</summary>
+            <div class="stack" id="interviewTemplates"></div>
+          </details>
+          <details class="panel-section">
+            <summary class="panel-title">Types</summary>
         <div class="pill-list">
           <span class="pill">source</span>
           <span class="pill">contract</span>
@@ -228,11 +228,11 @@
         </div>
       </details>
 
-      <details class="panel-section">
-        <summary class="panel-title">Starter Patterns</summary>
-        <div class="stack">
-          <div class="starter-group">
-            <p class="starter-group-title">Warehouse + Lakehouse</p>
+          <details class="panel-section">
+            <summary class="panel-title">Starter Boards</summary>
+            <div class="stack">
+              <div class="starter-group">
+                <p class="starter-group-title">Warehouse + Lakehouse</p>
             <button class="starter-card" data-load-starter="sample-elt-industry-pattern">
               <strong>ELT Industry Pattern</strong>
               <span>Executive overview plus engineering detail boards</span>
@@ -264,19 +264,40 @@
               <span>Postgres, S3 CSV, payments, Snowflake, dbt</span>
             </button>
           </div>
-          <p class="hint" id="starterStatus"></p>
-          <button id="clearBoard" class="danger">Clear Board</button>
+              <p class="hint" id="starterStatus"></p>
+            </div>
+          </details>
         </div>
-      </details>
 
-      <section class="panel-section">
-        <h2 class="panel-title">Saved Boards</h2>
-        <div class="stack">
-          <button id="saveBoardSnapshot">Save Current Board</button>
-          <div class="saved-list" id="savedBoards"></div>
-          <p class="hint">Saved boards live in this browser's local storage. Download JSON when you want a file.</p>
+        <div class="tab-panel" id="sidebar-tab-session" role="tabpanel">
+          <details class="panel-section" open>
+            <summary class="panel-title">Interview Checklist</summary>
+            <div class="checklist" id="interviewChecklist"></div>
+          </details>
+          <details class="panel-section" open>
+            <summary class="panel-title">Design Nudges</summary>
+            <div class="stack">
+              <select id="coachingMode" aria-label="Coaching level">
+                <option value="quiet">Quiet coaching</option>
+                <option value="full">Full coaching</option>
+                <option value="off">Coaching off</option>
+              </select>
+              <div class="nudge-list" id="designNudges"></div>
+            </div>
+          </details>
+          <section class="panel-section">
+            <p class="tool-group-title">Saved boards</p>
+            <div class="stack">
+              <button id="saveBoardSnapshot">Save Current Board</button>
+              <div class="saved-list" id="savedBoards"></div>
+              <p class="hint">Saved boards live in this browser's local storage. Download JSON when you want a file.</p>
+            </div>
+          </section>
+          <section class="panel-section">
+            <button id="clearBoard" class="danger">Clear Board</button>
+          </section>
         </div>
-      </section>
+      </div>
     </aside>
 
     <section class="canvas-wrap" aria-label="Diagram canvas">
@@ -329,50 +350,71 @@
     </section>
 
     <aside class="inspector">
-      <section class="panel-section">
-        <h2 class="panel-title">Inspector</h2>
-        <div class="stack" id="nodeEditor">
-          <p class="hint">Select a node to edit its label, type, and notes.</p>
+      <div class="inspector-context" id="inspectorContext">
+        <div class="context-icon empty">—</div>
+        <div class="context-meta">
+          <h3>Nothing selected</h3>
+          <p>Select a card or edge on the canvas</p>
         </div>
-      </section>
-
-      <section class="panel-section">
-        <h2 class="panel-title">Export</h2>
-        <div class="stack">
-          <div class="split-buttons">
-            <button id="showJson">JSON</button>
-            <button id="showMermaid">Mermaid</button>
-          </div>
-          <div class="split-buttons">
-            <button id="showDebrief">Debrief</button>
-            <button id="showDocs">Docs Markdown</button>
-          </div>
-          <textarea class="output" id="exportText" spellcheck="false" aria-label="Export output"></textarea>
-          <div class="row">
-            <button class="grow" id="copyExport">Copy</button>
-            <button class="grow" id="downloadJson">Download Export</button>
-          </div>
+      </div>
+      <nav class="inspector-tabs" role="tablist" aria-label="Inspector sections">
+        <button type="button" class="active" data-inspector-tab="props" role="tab" aria-selected="true">Properties</button>
+        <button type="button" data-inspector-tab="conn" role="tab" aria-selected="false">Connections</button>
+        <button type="button" data-inspector-tab="export" role="tab" aria-selected="false">Export</button>
+      </nav>
+      <div class="inspector-scroll">
+        <div class="itab-panel active" id="inspector-tab-props" role="tabpanel">
+          <section class="panel-section">
+            <div class="stack" id="nodeEditor">
+              <p class="hint">Select a node to edit its label, type, and notes.</p>
+            </div>
+          </section>
         </div>
-      </section>
-
-      <section class="panel-section">
-        <h2 class="panel-title">AI Handoff</h2>
-        <div class="stack">
-          <textarea id="aiInstruction" placeholder="Example: Clean this into a left-to-right daily sales pipeline and add missing observability nodes I explicitly mention here..."></textarea>
-          <button id="buildHandoff">Build Handoff Prompt</button>
-          <p class="hint">Copy this prompt to Codex. Ask for updated board JSON, then paste it below and import.</p>
+        <div class="itab-panel" id="inspector-tab-conn" role="tabpanel">
+          <section class="panel-section">
+            <div id="connectionsPanel">
+              <p class="hint">Select a card or edge to see connections.</p>
+            </div>
+          </section>
         </div>
-      </section>
-
-      <section class="panel-section">
-        <h2 class="panel-title">Import</h2>
-        <div class="stack">
-          <textarea class="output" id="importText" spellcheck="false" placeholder="Paste board JSON here"></textarea>
-          <button id="importJson">Import JSON</button>
-          <div class="import-errors" id="importErrors" hidden></div>
-          <p class="status" id="status"></p>
+        <div class="itab-panel" id="inspector-tab-export" role="tabpanel">
+          <section class="panel-section">
+            <p class="tool-group-title">Export</p>
+            <div class="stack">
+              <div class="split-buttons">
+                <button id="showJson">JSON</button>
+                <button id="showMermaid">Mermaid</button>
+              </div>
+              <div class="split-buttons">
+                <button id="showDebrief">Debrief</button>
+                <button id="showDocs">Docs Markdown</button>
+              </div>
+              <textarea class="output" id="exportText" spellcheck="false" aria-label="Export output"></textarea>
+              <div class="row">
+                <button class="grow" id="copyExport">Copy</button>
+                <button class="grow" id="downloadJson">Download Export</button>
+              </div>
+            </div>
+          </section>
+          <section class="panel-section">
+            <p class="tool-group-title">AI handoff</p>
+            <div class="stack">
+              <textarea id="aiInstruction" placeholder="Example: Clean this into a left-to-right daily sales pipeline and add missing observability nodes I explicitly mention here..."></textarea>
+              <button id="buildHandoff">Build Handoff Prompt</button>
+              <p class="hint">Copy this prompt to Codex. Ask for updated board JSON, then paste it below and import.</p>
+            </div>
+          </section>
+          <section class="panel-section">
+            <p class="tool-group-title">Import</p>
+            <div class="stack">
+              <textarea class="output" id="importText" spellcheck="false" placeholder="Paste board JSON here"></textarea>
+              <button id="importJson">Import JSON</button>
+              <div class="import-errors" id="importErrors" hidden></div>
+              <p class="status" id="status"></p>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
     </aside>
   </main>
 
