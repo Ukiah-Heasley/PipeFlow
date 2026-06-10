@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import { execFileSync } from "node:child_process";
+import { validateBoardBundle } from "./board-validation.mjs";
 
 const root = new URL("..", import.meta.url);
 const read = relativePath => fs.readFileSync(new URL(relativePath, root), "utf8");
@@ -26,36 +27,17 @@ const context = { window: {} };
 vm.runInNewContext(read("src/data/starters.js"), context);
 const starters = context.window.WHITEBOARD_STARTERS || {};
 const starterKeys = Object.keys(starters);
-if (starterKeys.length !== 4) {
-  throw new Error(`Expected 4 starter boards, found ${starterKeys.length}.`);
+if (starterKeys.length !== 5) {
+  throw new Error(`Expected 5 starter boards, found ${starterKeys.length}.`);
 }
 
 for (const [key, starter] of Object.entries(starters)) {
-  validateBoard(key, starter.board);
+  validateBoardBundle(key, starter.board);
+}
+
+const examplesUrl = new URL("examples/", root);
+for (const file of fs.readdirSync(examplesUrl).filter(file => file.endsWith(".json"))) {
+  validateBoardBundle(`examples/${file}`, JSON.parse(read(`examples/${file}`)));
 }
 
 console.log("PipeFlow tests passed.");
-
-function validateBoard(key, board) {
-  if (!board || !Array.isArray(board.nodes) || !Array.isArray(board.edges)) {
-    throw new Error(`${key} must include nodes and edges arrays.`);
-  }
-  const ids = new Set(board.nodes.map(node => node.id));
-  const badEdges = board.edges.filter(edge => !ids.has(edge.from) || !ids.has(edge.to));
-  if (badEdges.length) {
-    throw new Error(`${key} has ${badEdges.length} edge(s) pointing at missing nodes.`);
-  }
-  const boards = board.boards || {};
-  const badPromotions = board.nodes.filter(node => {
-    const details = node.details || {};
-    if (!details.promotedFromArea) return false;
-    return !boards[details.promotedFromArea]?.nodes?.some(detailNode => detailNode.id === details.promotedFromNode);
-  });
-  if (badPromotions.length) {
-    throw new Error(`${key} has ${badPromotions.length} invalid promoted overview node(s).`);
-  }
-  for (const [areaId, detailBoard] of Object.entries(boards)) {
-    if (areaId === "__overview__") continue;
-    validateBoard(`${key}:${areaId}`, detailBoard);
-  }
-}

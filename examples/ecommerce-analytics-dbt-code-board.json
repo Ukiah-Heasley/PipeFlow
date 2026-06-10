@@ -195,26 +195,50 @@
     {
       "id": "rel_overview_1",
       "from": "area_warehouse",
-      "to": "area_dbt",
       "kind": "owns",
+      "targets": [
+        {
+          "nodeId": "area_dbt"
+        }
+      ],
       "label": "dbt project operates inside DuckDB warehouse",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "dbt project operates inside DuckDB warehouse"
+      }
     },
     {
       "id": "rel_overview_2",
       "from": "area_dbt",
-      "to": "area_observability",
       "kind": "tests",
+      "targets": [
+        {
+          "nodeId": "area_observability"
+        }
+      ],
       "label": "dbt tests and audits cover dbt assets",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "dbt tests and audits cover dbt assets"
+      }
     },
     {
       "id": "rel_overview_3",
       "from": "area_dbt",
-      "to": "area_serving",
       "kind": "governs",
+      "targets": [
+        {
+          "nodeId": "area_serving"
+        }
+      ],
       "label": "published marts feed dashboard",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "published marts feed dashboard"
+      }
     }
   ],
   "boards": {
@@ -520,34 +544,66 @@
         {
           "id": "rel_extract_raw_1",
           "from": "job_load_raw",
-          "to": "raw_raw_users",
           "kind": "runs",
+          "targets": [
+            {
+              "nodeId": "raw_raw_users"
+            }
+          ],
           "label": "load_raw.py materializes raw table",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "load_raw.py materializes raw table"
+          }
         },
         {
           "id": "rel_extract_raw_2",
           "from": "job_load_raw",
-          "to": "raw_raw_products",
           "kind": "runs",
+          "targets": [
+            {
+              "nodeId": "raw_raw_products"
+            }
+          ],
           "label": "load_raw.py materializes raw table",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "load_raw.py materializes raw table"
+          }
         },
         {
           "id": "rel_extract_raw_3",
           "from": "job_load_raw",
-          "to": "raw_raw_sessions",
           "kind": "runs",
+          "targets": [
+            {
+              "nodeId": "raw_raw_sessions"
+            }
+          ],
           "label": "load_raw.py materializes raw table",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "load_raw.py materializes raw table"
+          }
         },
         {
           "id": "rel_extract_raw_4",
           "from": "job_load_raw",
-          "to": "raw_raw_transactions",
           "kind": "runs",
+          "targets": [
+            {
+              "nodeId": "raw_raw_transactions"
+            }
+          ],
           "label": "load_raw.py materializes raw table",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "load_raw.py materializes raw table"
+          }
         }
       ]
     },
@@ -1383,192 +1439,368 @@
           "from": "node_stg_products",
           "to": "node_products_snapshot",
           "label": "snapshot",
-          "kind": "snapshots"
+          "kind": "builds"
         },
         {
           "id": "edge_wh_dep_22",
           "from": "node_stg_users",
           "to": "node_users_snapshot",
           "label": "snapshot",
-          "kind": "snapshots"
+          "kind": "builds"
         }
       ],
       "relationships": [
         {
           "id": "rel_wh_parent_1",
           "from": "layer_raw",
-          "to": "wh_raw_users",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "wh_raw_users"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_2",
           "from": "layer_raw",
-          "to": "wh_raw_products",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "wh_raw_products"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_3",
           "from": "layer_raw",
-          "to": "wh_raw_sessions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "wh_raw_sessions"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_4",
           "from": "layer_raw",
-          "to": "wh_raw_transactions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "wh_raw_transactions"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_5",
           "from": "layer_staging",
-          "to": "node_stg_products",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_stg_products"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_6",
           "from": "layer_staging",
-          "to": "node_stg_sessions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_stg_sessions"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_7",
           "from": "layer_staging",
-          "to": "node_stg_transactions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_stg_transactions"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_8",
           "from": "layer_staging",
-          "to": "node_stg_users",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_stg_users"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_9",
           "from": "layer_snapshot_int",
-          "to": "node_products_snapshot",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_products_snapshot"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_10",
           "from": "layer_snapshot_int",
-          "to": "node_users_snapshot",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_users_snapshot"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_11",
           "from": "layer_snapshot_int",
-          "to": "node_int_sessions_deduped",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_int_sessions_deduped"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_12",
           "from": "layer_snapshot_int",
-          "to": "node_int_users",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_int_users"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_13",
           "from": "layer_marts",
-          "to": "node_dim_products",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_dim_products"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_14",
           "from": "layer_marts",
-          "to": "node_dim_referrer",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_dim_referrer"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_15",
           "from": "layer_marts",
-          "to": "node_dim_refund_reason",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_dim_refund_reason"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_16",
           "from": "layer_marts",
-          "to": "node_dim_session_context",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_dim_session_context"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_17",
           "from": "layer_marts",
-          "to": "node_dim_users",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_dim_users"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_18",
           "from": "layer_marts",
-          "to": "node_fct_daily_sessions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_fct_daily_sessions"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_19",
           "from": "layer_marts",
-          "to": "node_fct_daily_transactions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_fct_daily_transactions"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_20",
           "from": "layer_marts",
-          "to": "node_fct_sessions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_fct_sessions"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_21",
           "from": "layer_marts",
-          "to": "node_fct_transactions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_fct_transactions"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         },
         {
           "id": "rel_wh_parent_22",
           "from": "layer_snapshot_int",
-          "to": "node_audit_late_arrivals",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_audit_late_arrivals"
+            }
+          ],
           "label": "layer owns asset",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "layer owns asset"
+          }
         }
       ]
     },
@@ -2308,14 +2540,14 @@
           "from": "node_stg_products",
           "to": "node_products_snapshot",
           "label": "snapshot",
-          "kind": "snapshots"
+          "kind": "builds"
         },
         {
           "id": "edge_dbt_dep_22",
           "from": "node_stg_users",
           "to": "node_users_snapshot",
           "label": "snapshot",
-          "kind": "snapshots"
+          "kind": "builds"
         },
         {
           "id": "edge_dbt_tests_1",
@@ -2329,170 +2561,338 @@
         {
           "id": "rel_dbt_parent_1",
           "from": "dbt_project",
-          "to": "node_int_sessions_deduped",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_int_sessions_deduped"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_2",
           "from": "dbt_project",
-          "to": "node_int_users",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_int_users"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_3",
           "from": "dbt_project",
-          "to": "node_dim_products",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_dim_products"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_4",
           "from": "dbt_project",
-          "to": "node_dim_referrer",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_dim_referrer"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_5",
           "from": "dbt_project",
-          "to": "node_dim_refund_reason",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_dim_refund_reason"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_6",
           "from": "dbt_project",
-          "to": "node_dim_session_context",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_dim_session_context"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_7",
           "from": "dbt_project",
-          "to": "node_dim_users",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_dim_users"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_8",
           "from": "dbt_project",
-          "to": "node_fct_daily_sessions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_fct_daily_sessions"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_9",
           "from": "dbt_project",
-          "to": "node_fct_daily_transactions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_fct_daily_transactions"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_10",
           "from": "dbt_project",
-          "to": "node_fct_sessions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_fct_sessions"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_11",
           "from": "dbt_project",
-          "to": "node_fct_transactions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_fct_transactions"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_12",
           "from": "dbt_project",
-          "to": "node_stg_products",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_stg_products"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_13",
           "from": "dbt_project",
-          "to": "node_stg_sessions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_stg_sessions"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_14",
           "from": "dbt_project",
-          "to": "node_stg_transactions",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_stg_transactions"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_15",
           "from": "dbt_project",
-          "to": "node_stg_users",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_stg_users"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_16",
           "from": "dbt_project",
-          "to": "node_audit_late_arrivals",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_audit_late_arrivals"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_17",
           "from": "dbt_project",
-          "to": "node_products_snapshot",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_products_snapshot"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_18",
           "from": "dbt_project",
-          "to": "node_users_snapshot",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_users_snapshot"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_19",
           "from": "dbt_tests_area",
-          "to": "quality_schema_tests",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "quality_schema_tests"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_parent_20",
           "from": "dbt_tests_area",
-          "to": "quality_late_arrivals",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "quality_late_arrivals"
+            }
+          ],
           "label": "belongs to dbt project/test group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to dbt project/test group"
+          }
         },
         {
           "id": "rel_dbt_tests_project",
           "from": "dbt_project",
-          "to": "dbt_tests_area",
           "kind": "tests",
+          "targets": [
+            {
+              "nodeId": "dbt_tests_area"
+            }
+          ],
           "label": "tests cover dbt project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "tests cover dbt project"
+          }
         }
       ]
     },
@@ -2608,18 +3008,34 @@
         {
           "id": "rel_obs_1",
           "from": "obs_schema_tests",
-          "to": "obs_docs",
           "kind": "governs",
+          "targets": [
+            {
+              "nodeId": "obs_docs"
+            }
+          ],
           "label": "",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": ""
+          }
         },
         {
           "id": "rel_obs_2",
           "from": "obs_late_arrivals",
-          "to": "obs_replay_windows",
           "kind": "monitors",
+          "targets": [
+            {
+              "nodeId": "obs_replay_windows"
+            }
+          ],
           "label": "",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": ""
+          }
         }
       ]
     },
@@ -2716,25 +3132,41 @@
         {
           "id": "rel_serving_1",
           "from": "metric_daily_revenue",
-          "to": "dashboard_evidence",
           "kind": "governs",
+          "targets": [
+            {
+              "nodeId": "dashboard_evidence"
+            }
+          ],
           "label": "",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": ""
+          }
         },
         {
           "id": "rel_serving_2",
           "from": "metric_sessions",
-          "to": "dashboard_evidence",
           "kind": "governs",
+          "targets": [
+            {
+              "nodeId": "dashboard_evidence"
+            }
+          ],
           "label": "",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": ""
+          }
         }
       ]
     }
   },
   "metadata": {
     "generatedFrom": "/Users/ukiahheasley/Hobby/ecommerce-analytics-dbt",
-    "generatedAt": "2026-06-07T22:25:03.892Z",
+    "generatedAt": "2026-06-09T23:02:50.530Z",
     "sourceFiles": [
       "models/intermediate/int_sessions_deduped.sql",
       "models/intermediate/int_users.sql",

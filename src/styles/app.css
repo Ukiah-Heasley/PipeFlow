@@ -272,7 +272,6 @@
       fill: none;
       stroke: #5d6a63;
       stroke-width: 2;
-      marker-end: url(#arrow);
       pointer-events: stroke;
     }
 
@@ -310,6 +309,34 @@
       stroke-dasharray: 2 5;
     }
 
+    .edge-path.read,
+    .edge-path.queries {
+      stroke: #4f746d;
+      stroke-dasharray: 5 4;
+    }
+
+    .edge-path.write,
+    .edge-path.loads,
+    .edge-path.publishes,
+    .edge-path.materializes,
+    .edge-path.serves {
+      stroke: #2f6f5e;
+    }
+
+    .edge-path.emits,
+    .edge-path.triggers,
+    .edge-path.schedules {
+      stroke: #8a6b2a;
+      stroke-dasharray: 7 4;
+    }
+
+    .edge-path.depends,
+    .edge-path.retries,
+    .edge-path.alerts {
+      stroke: #59646c;
+      stroke-dasharray: 3 5;
+    }
+
     .edge-path.owns,
     .edge-path.belongs {
       stroke: #6f7f3a;
@@ -339,6 +366,18 @@
     .edge-path.governs {
       stroke: #6e6a77;
       stroke-dasharray: 12 5;
+    }
+
+    .edge-path.catalogs,
+    .edge-path.secures,
+    .edge-path.documents,
+    .edge-path.contracts {
+      stroke: #6e6a77;
+      stroke-dasharray: 8 5;
+    }
+
+    .edge-path.dir-none {
+      stroke-dasharray: 6 5;
     }
 
     .edge-label {
@@ -380,6 +419,7 @@
     .node.source { border-top-color: #3e6d9f; }
     .node.ingest { border-top-color: #a6671b; }
     .node.store { border-top-color: #2f6f5e; }
+    .node.compute { border-top-color: #5f7b2f; }
     .node.transform { border-top-color: #6d5b96; }
     .node.orchestrate { border-top-color: #8a6b2a; }
     .node.contract { border-top-color: #5b7f95; }
@@ -389,6 +429,7 @@
     .node.monitor { border-top-color: #59646c; }
     .node.metric { border-top-color: #7a5d2f; }
     .node.contract,
+    .node.compute,
     .node.orchestrate,
     .node.quality,
     .node.catalog {
@@ -528,6 +569,7 @@
     }
 
     .node.contract .node-body,
+    .node.compute .node-body,
     .node.quality .node-body,
     .node.catalog .node-body,
     .node.orchestrate .node-body {
@@ -652,6 +694,25 @@
       border-radius: 5px;
       background: rgba(255, 255, 255, 0.68);
       padding: 4px 6px;
+    }
+
+    .detail-rollup {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(201, 211, 203, 0.65);
+      color: var(--ink);
+      font-size: 10px;
+    }
+
+    .detail-rollup span {
+      border: 1px solid rgba(201, 211, 203, 0.78);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 2px 6px;
+      white-space: nowrap;
     }
 
     .summary-panel {

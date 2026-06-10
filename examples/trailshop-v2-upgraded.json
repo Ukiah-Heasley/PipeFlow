@@ -612,106 +612,210 @@
     {
       "id": "rel_trail_1",
       "from": "node_c0iu4cw",
-      "to": "node_b8hruru",
       "kind": "owns",
+      "targets": [
+        {
+          "nodeId": "node_b8hruru"
+        }
+      ],
       "label": "Airflow DAG boundary",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "Airflow DAG boundary"
+      }
     },
     {
       "id": "rel_trail_2",
       "from": "node_c0iu4cw",
-      "to": "node_686ekf1",
       "kind": "owns",
+      "targets": [
+        {
+          "nodeId": "node_686ekf1"
+        }
+      ],
       "label": "connector sync belongs to extract/load",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "connector sync belongs to extract/load"
+      }
     },
     {
       "id": "rel_trail_3",
       "from": "node_c0iu4cw",
-      "to": "node_je3n9ra",
       "kind": "owns",
+      "targets": [
+        {
+          "nodeId": "node_je3n9ra"
+        }
+      ],
       "label": "landing bucket belongs to extract/load",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "landing bucket belongs to extract/load"
+      }
     },
     {
       "id": "rel_trail_4",
       "from": "node_kb19dwp",
-      "to": "node_3475tr5",
       "kind": "owns",
+      "targets": [
+        {
+          "nodeId": "node_3475tr5"
+        }
+      ],
       "label": "dbt project in Snowflake",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "dbt project in Snowflake"
+      }
     },
     {
       "id": "rel_trail_5",
       "from": "node_3475tr5",
-      "to": "node_hqdsrt0",
       "kind": "owns",
+      "targets": [
+        {
+          "nodeId": "node_hqdsrt0"
+        }
+      ],
       "label": "dbt owns staging models",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "dbt owns staging models"
+      }
     },
     {
       "id": "rel_trail_6",
       "from": "node_3475tr5",
-      "to": "node_8d9cbnb",
       "kind": "owns",
+      "targets": [
+        {
+          "nodeId": "node_8d9cbnb"
+        }
+      ],
       "label": "dbt owns intermediate models",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "dbt owns intermediate models"
+      }
     },
     {
       "id": "rel_trail_7",
       "from": "node_3475tr5",
-      "to": "node_ojxodvv",
       "kind": "owns",
+      "targets": [
+        {
+          "nodeId": "node_ojxodvv"
+        }
+      ],
       "label": "dbt owns marts",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "dbt owns marts"
+      }
     },
     {
       "id": "rel_trail_8",
       "from": "node_3475tr5",
-      "to": "node_nih0x4t",
       "kind": "tests",
+      "targets": [
+        {
+          "nodeId": "node_nih0x4t"
+        }
+      ],
       "label": "tests grouped separately",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "tests grouped separately"
+      }
     },
     {
       "id": "rel_trail_9",
       "from": "node_3475tr5",
-      "to": "node_5xsgzlp",
       "kind": "governs",
+      "targets": [
+        {
+          "nodeId": "node_5xsgzlp"
+        }
+      ],
       "label": "metrics defined from dbt marts",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "metrics defined from dbt marts"
+      }
     },
     {
       "id": "rel_trail_10",
       "from": "node_nih0x4t",
-      "to": "node_hqdsrt0",
       "kind": "tests",
+      "targets": [
+        {
+          "nodeId": "node_hqdsrt0"
+        }
+      ],
       "label": "staging tests",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "staging tests"
+      }
     },
     {
       "id": "rel_trail_11",
       "from": "node_nih0x4t",
-      "to": "node_8d9cbnb",
       "kind": "tests",
+      "targets": [
+        {
+          "nodeId": "node_8d9cbnb"
+        }
+      ],
       "label": "intermediate tests",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "intermediate tests"
+      }
     },
     {
       "id": "rel_trail_12",
       "from": "node_nih0x4t",
-      "to": "node_ojxodvv",
       "kind": "tests",
+      "targets": [
+        {
+          "nodeId": "node_ojxodvv"
+        }
+      ],
       "label": "mart tests",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "mart tests"
+      }
     },
     {
       "id": "rel_trail_13",
       "from": "node_5xsgzlp",
-      "to": "node_ojxodvv",
       "kind": "governs",
+      "targets": [
+        {
+          "nodeId": "node_ojxodvv"
+        }
+      ],
       "label": "metrics are served from marts",
-      "notes": ""
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "metrics are served from marts"
+      }
     }
   ],
   "boards": {
@@ -1507,138 +1611,274 @@
         {
           "id": "rel_extract_group_1",
           "from": "node_3oa7qhb",
-          "to": "node_qwikz9y",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_qwikz9y"
+            }
+          ],
           "label": "DAG owns task group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "DAG owns task group"
+          }
         },
         {
           "id": "rel_extract_group_2",
           "from": "node_3oa7qhb",
-          "to": "node_25okh1h",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_25okh1h"
+            }
+          ],
           "label": "DAG owns task group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "DAG owns task group"
+          }
         },
         {
           "id": "rel_extract_group_3",
           "from": "node_3oa7qhb",
-          "to": "node_ps6hcr5",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_ps6hcr5"
+            }
+          ],
           "label": "DAG owns task group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "DAG owns task group"
+          }
         },
         {
           "id": "rel_extract_task_1",
           "from": "node_qwikz9y",
-          "to": "node_am132yw",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_am132yw"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_2",
           "from": "node_qwikz9y",
-          "to": "node_y62bh2y",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_y62bh2y"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_3",
           "from": "node_qwikz9y",
-          "to": "node_ft1uilw",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_ft1uilw"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_4",
           "from": "node_qwikz9y",
-          "to": "node_jfoudhn",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_jfoudhn"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_5",
           "from": "node_qwikz9y",
-          "to": "node_if8wsqp",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_if8wsqp"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_6",
           "from": "node_qwikz9y",
-          "to": "node_tn7ei7t",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_tn7ei7t"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_7",
           "from": "node_qwikz9y",
-          "to": "node_4l9yp6t",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_4l9yp6t"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_8",
           "from": "node_25okh1h",
-          "to": "node_0qdyh4q",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_0qdyh4q"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_9",
           "from": "node_ps6hcr5",
-          "to": "node_an9j1j7",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_an9j1j7"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_10",
           "from": "node_25okh1h",
-          "to": "node_olmgg1e",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_olmgg1e"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_11",
           "from": "node_25okh1h",
-          "to": "node_mjmd9gy",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_mjmd9gy"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_12",
           "from": "node_25okh1h",
-          "to": "node_n67b0km",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_n67b0km"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_13",
           "from": "node_ps6hcr5",
-          "to": "node_evogbhq",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_evogbhq"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         },
         {
           "id": "rel_extract_task_14",
           "from": "node_25okh1h",
-          "to": "node_oe6s1rr",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_oe6s1rr"
+            }
+          ],
           "label": "task belongs to DAG/group",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "task belongs to DAG/group"
+          }
         }
       ]
     },
@@ -2380,164 +2620,292 @@
       ],
       "relationships": [
         {
-          "id": "rel_snowflake_raw_to_dbt",
-          "from": "node_sp6x13w",
-          "to": "node_ojfym4q",
-          "kind": "builds",
-          "label": "raw feeds dbt",
-          "notes": ""
-        },
-        {
-          "id": "rel_snowflake_dbt_to_marts",
-          "from": "node_ojfym4q",
-          "to": "node_sm9hq9i",
-          "kind": "builds",
-          "label": "dbt publishes marts",
-          "notes": ""
-        },
-        {
           "id": "rel_snowflake_parent_1",
           "from": "node_ojfym4q",
-          "to": "node_zm93b96",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_zm93b96"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_2",
           "from": "node_sp6x13w",
-          "to": "node_1msu1aa",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_1msu1aa"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_3",
           "from": "node_ojfym4q",
-          "to": "node_5pyka2y",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_5pyka2y"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_4",
           "from": "node_ojfym4q",
-          "to": "node_vrc3y7p",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_vrc3y7p"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_5",
           "from": "node_ojfym4q",
-          "to": "node_hqj6v00",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_hqj6v00"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_6",
           "from": "node_sp6x13w",
-          "to": "node_62r4tzt",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_62r4tzt"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_7",
           "from": "node_sp6x13w",
-          "to": "node_uuwvgf6",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_uuwvgf6"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_8",
           "from": "node_sp6x13w",
-          "to": "node_9tzi9pn",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_9tzi9pn"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_9",
           "from": "node_sp6x13w",
-          "to": "node_it7g18b",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_it7g18b"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_10",
           "from": "node_ojfym4q",
-          "to": "node_65eo8ch",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_65eo8ch"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_11",
           "from": "node_ojfym4q",
-          "to": "node_i315y6t",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_i315y6t"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_12",
           "from": "node_sm9hq9i",
-          "to": "node_ikrolhm",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_ikrolhm"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_13",
           "from": "node_sm9hq9i",
-          "to": "node_koibqc2",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_koibqc2"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_14",
           "from": "node_sm9hq9i",
-          "to": "node_w381qax",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_w381qax"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_15",
           "from": "node_ojfym4q",
-          "to": "node_nxpioy8",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_nxpioy8"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_16",
           "from": "node_sm9hq9i",
-          "to": "node_01c3ey1",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_01c3ey1"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_17",
           "from": "node_ojfym4q",
-          "to": "node_vfah70b",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_vfah70b"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         },
         {
           "id": "rel_snowflake_parent_18",
           "from": "node_sm9hq9i",
-          "to": "node_q415qwz",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "node_q415qwz"
+            }
+          ],
           "label": "belongs to layer/project",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "belongs to layer/project"
+          }
         }
       ]
     },
@@ -2681,26 +3049,50 @@
         {
           "id": "rel_tests_1",
           "from": "area_source_tests",
-          "to": "test_raw_freshness",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "test_raw_freshness"
+            }
+          ],
           "label": "",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": ""
+          }
         },
         {
           "id": "rel_tests_2",
           "from": "area_model_tests",
-          "to": "test_stg_unique",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "test_stg_unique"
+            }
+          ],
           "label": "",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": ""
+          }
         },
         {
           "id": "rel_tests_3",
           "from": "area_model_tests",
-          "to": "test_marts_relationships",
           "kind": "owns",
+          "targets": [
+            {
+              "nodeId": "test_marts_relationships"
+            }
+          ],
           "label": "",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": ""
+          }
         }
       ]
     },
@@ -2826,26 +3218,50 @@
         {
           "id": "rel_metric_1",
           "from": "metric_orders",
-          "to": "exposure_dashboard",
           "kind": "governs",
+          "targets": [
+            {
+              "nodeId": "exposure_dashboard"
+            }
+          ],
           "label": "",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": ""
+          }
         },
         {
           "id": "rel_metric_2",
           "from": "metric_revenue",
-          "to": "exposure_dashboard",
           "kind": "governs",
+          "targets": [
+            {
+              "nodeId": "exposure_dashboard"
+            }
+          ],
           "label": "",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": ""
+          }
         },
         {
           "id": "rel_metric_3",
           "from": "metric_refunds",
-          "to": "exposure_dashboard",
           "kind": "governs",
+          "targets": [
+            {
+              "nodeId": "exposure_dashboard"
+            }
+          ],
           "label": "",
-          "notes": ""
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": ""
+          }
         }
       ]
     },

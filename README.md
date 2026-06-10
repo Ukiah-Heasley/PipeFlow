@@ -13,16 +13,25 @@ The source is modular, but the usable artifact is still one portable HTML file:
 dist/pipeflow.html
 ```
 
-Open it in a browser. No server, backend, account, package install, or framework runtime required.
+For day-to-day use, run the local server and open the localhost URL. The built file is still portable and can be downloaded/shared as one HTML file, but the server workflow avoids browser `file://` edge cases while rebuilding.
 
 ## Commands
 
 ```text
 npm run build
+npm run serve
 npm test
 ```
 
 The scripts use only Node built-ins.
+
+Then open:
+
+```text
+http://127.0.0.1:4173/pipeflow.html
+```
+
+You can still open `dist/pipeflow.html` directly for offline sharing, but Safari can occasionally hold a stale `file://` handle if the artifact is rebuilt while the tab is open. Use `npm run serve` for active editing.
 
 ## Project Shape
 
@@ -34,6 +43,8 @@ src/
   app/app.js
 scripts/
   build.mjs
+  serve-dist.mjs
+  board-validation.mjs
   test.mjs
 dist/
   pipeflow.html
@@ -50,6 +61,7 @@ examples/
 - Fast builds.
 - Durable JSON data model.
 - Easy exports to Markdown, Mermaid, HTML docs, and wiki-style documentation.
+- Forward-only schema evolution. The project does not optimize for backwards compatibility with old board shapes when the UI vocabulary changes.
 
 ## Data Model
 
@@ -68,6 +80,7 @@ Supported node types are:
 - `contract`
 - `ingest`
 - `store`
+- `compute`
 - `orchestrate`
 - `transform`
 - `quality`
@@ -78,35 +91,48 @@ Supported node types are:
 - `monitor`
 - `area`
 
-The data-engineering-specific cards carry documentation fields for source ownership, access method, volume, freshness, data contracts, orchestration schedules, retry/backfill policy, quality gates, semantic metrics, catalog coverage, classifications, and serving SLAs. Docs mode renders more of these fields directly on the cards, while the documentation export turns them into Markdown sections.
+The data-engineering-specific cards carry documentation fields for source ownership, access method, volume, freshness, data contracts, compute/runtime details, orchestration schedules, retry/backfill policy, quality gates, semantic metrics, catalog coverage, classifications, and serving SLAs. Docs mode renders more of these fields directly on the cards, while the documentation export turns them into Markdown sections.
 
-Use broad `type` values for durability, then add data-engineering-specific `subtype` values for first-class workflow concepts. Current focused subtypes include:
+The UI taxonomy is intentionally generic-to-specific:
 
-- `dbt.project`
-- `dbt.model`
-- `dbt.snapshot`
-- `dbt.seed`
-- `dbt.source`
-- `dbt.test`
-- `dbt.metric`
-- `airflow.dag`
-- `airflow.task_group`
-- `airflow.task`
-- `airflow.sensor`
+- Areas are boundaries. Set `type: "area"`, then classify with `details.boundaryKind`, `details.platform`, and `details.scope`.
+- Cards are objects or concepts. Set a broad card role in `type`, then classify with `details.platform` and `details.objectKind`.
+- `platform` is a common tool or ecosystem, such as Snowflake, dbt, Airflow, AWS, Postgres, Kafka, Fivetran, DataHub, Monte Carlo, Looker, Tableau, or Power BI.
+- `objectKind` and `scope` describe the concrete thing inside that platform: table, model, snapshot, DAG, task, connector, catalog, policy, dashboard, metric, warehouse, database, schema, project, layer, or task group.
+
+This keeps overview diagrams readable while still letting Docs mode and detailed boards capture first-class data-engineering concepts such as dbt models/tests/snapshots/metrics, Airflow DAG internals, Snowflake tables/tasks/Snowpipe, warehouse layers, semantic metrics, catalogs, governance policies, monitors, and contracts.
+
+Areas are reserved for visual/system boundaries: domains, layers, ownership scopes, platforms, warehouses, lakehouses, orchestration scopes, governance scopes, and similar containers. Cards represent semantic or tooling objects. Semantic/tooling cards can own a nested detail board under `boards[nodeId]`, so a `contract`, `catalog`, `quality`, `metric`, `orchestrate`, Snowflake, dbt, AWS, or Iceberg card can stay compact on the overview while its internals live one layer down. Imported table-owned detail boards are preserved, but the UI keeps ordinary table cards focused on schema/grain.
 
 Edges support both movement kinds and semantic relationship kinds. Use movement edges for lineage and execution paths, and semantic edges when you want to show ownership or coverage without implying data movement:
 
-- movement: `flow`, `batch`, `stream`, `cdc`, `api`, `file`, `event`
-- semantic: `owns`, `runs`, `builds`, `tests`, `monitors`, `governs`, `belongs`
+- movement: `flow`, `batch`, `stream`, `cdc`, `api`, `file`, `event`, `read`, `write`, `loads`, `publishes`, `materializes`, `queries`, `serves`, `emits`, `triggers`
+- control and semantic: `schedules`, `depends`, `retries`, `alerts`, `owns`, `runs`, `builds`, `tests`, `monitors`, `governs`, `catalogs`, `secures`, `documents`, `contracts`, `belongs`
 
-The `relationships` collection is for non-visual relationships such as monitoring coverage, ownership, SLAs, test coverage, and semantic dependencies.
+Visual edges also support `direction` (`forward`, `both`, `none`) and optional side anchors (`fromSide`, `toSide`: `auto`, `left`, `right`, `top`, `bottom`) so documentation diagrams can route cleanly from the nearest card side.
+
+The `relationships` collection is for non-visual relationships such as monitoring coverage, ownership, SLAs, test coverage, and semantic dependencies. Canonical relationship records use:
+
+```json
+{
+  "id": "rel_dbt_owns_stg",
+  "kind": "owns",
+  "from": "dbt_project",
+  "targets": [{ "nodeId": "stg_orders" }],
+  "label": "owns staging model",
+  "notes": "",
+  "display": { "mode": "rollup", "label": "owns staging model" }
+}
+```
+
+Relationship imports expect this canonical shape. Older relationship aliases are intentionally not maintained.
 
 PipeFlow is opinionated but should not be tiring. Design Nudges support quiet, full, and off modes. Clean Layout tightens a board into area-aware pipeline stages, preserving user-created Areas where possible and using managed lanes only when there are no meaningful grouping Areas yet.
 
-Selected objects can be duplicated, copied as object JSON, copied as Quick Add syntax, or saved as reusable patterns. Custom patterns preserve Areas and Area detail boards so dbt projects, metrics areas, and Airflow DAGs remain reusable.
+Selected objects can be duplicated, copied as object JSON, copied as Quick Add syntax, or saved as reusable patterns. Custom patterns preserve Areas, card detail boards, and nested relationships so dbt projects, metrics areas, contracts, governance cards, and Airflow DAGs remain reusable.
 
 ## Performance Notes
 
 The app avoids storing starter boards in local storage. Starters are built into the HTML artifact, while Saved Boards stores only user snapshots.
 
-Autosave is debounced to avoid repeated full-board serialization during rapid edits. Minimap rendering is scheduled with `requestAnimationFrame`.
+Autosave and exports are debounced to avoid repeated full-board serialization during rapid edits. Minimap and edge redraws are scheduled with `requestAnimationFrame`. Undo history is capped by entry count and serialized byte size so long sessions do not retain unlimited board snapshots.

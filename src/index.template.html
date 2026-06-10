@@ -45,9 +45,9 @@
       <details class="panel-section" open>
         <summary class="panel-title">Quick Add</summary>
         <div class="stack">
-          <textarea id="quickAddText" placeholder="Examples:&#10;Postgres[source] -> Airflow[ingest] -batch-> raw_orders[table] -> dbt[transform] -> Dashboard[serve]&#10;S3[source] -event-> SQS[ingest] -> Snowpipe[ingest] -> raw_events[table]"></textarea>
+          <textarea id="quickAddText" placeholder="Examples:&#10;Postgres[source|postgres|replica] -> Airflow DAG[orchestrate|airflow|dag] -batch-> raw_orders[table|snowflake|table] -> dbt Project[area|transformation|dbt|project] -> Dashboard[serve|looker|dashboard]&#10;S3 Landing[store|aws|s3-bucket] -event-> Snowpipe[ingest|snowflake|snowpipe] -> raw_events[table|snowflake|table]"></textarea>
           <button id="quickAdd">Add Flow</button>
-          <p class="hint">Use Name[type] or Name[type:subtype]. Edge kinds include movement and semantic links such as owns, runs, tests, monitors, and governs.</p>
+          <p class="hint">Use Name[role|platform|object-kind]. Areas use Name[area|boundary-kind|platform|scope]. Edge kinds include movement and semantic links such as owns, runs, tests, monitors, and governs.</p>
         </div>
       </details>
 
@@ -75,6 +75,7 @@
           <span class="pill">contract</span>
           <span class="pill">ingest</span>
           <span class="pill">store</span>
+          <span class="pill">compute</span>
           <span class="pill">orchestrate</span>
           <span class="pill">transform</span>
           <span class="pill">quality</span>
@@ -93,8 +94,14 @@
           <button data-template="source">Source</button>
           <button data-template="contract">Contract</button>
           <button data-template="ingest">Ingest</button>
+          <button data-template="compute">Compute</button>
           <button data-template="orchestrate">DAG</button>
           <button data-template="table">Table</button>
+          <button data-special-template="aws-s3">S3 Bucket</button>
+          <button data-special-template="aws-lambda">Lambda</button>
+          <button data-special-template="iceberg-table">Iceberg</button>
+          <button data-special-template="snowflake-table">Snowflake Table</button>
+          <button data-special-template="snowpipe">Snowpipe</button>
           <button data-special-template="dbt-project">dbt Project</button>
           <button data-special-template="dbt-model">dbt Model</button>
           <button data-special-template="dbt-snapshot">dbt Snapshot</button>
@@ -200,7 +207,7 @@
             <button id="addCloudArea">Cloud</button>
           </div>
           <button id="addWarehouseArea">Data Warehouse</button>
-          <p class="hint">Areas are visual grouping boxes. Drag them behind entities to show ownership or platform boundaries.</p>
+          <p class="hint">Areas are boundaries: domains, platforms, layers, governance scopes, or ownership scopes. Cards are the concrete or conceptual objects inside them.</p>
         </div>
       </details>
 
@@ -209,6 +216,10 @@
         <div class="stack">
           <div class="starter-group">
             <p class="starter-group-title">Warehouse + Lakehouse</p>
+            <button class="starter-card" data-load-starter="sample-elt-industry-pattern">
+              <strong>ELT Industry Pattern</strong>
+              <span>Executive overview plus engineering detail boards</span>
+            </button>
             <button class="starter-card" data-load-starter="sample-elt-pipeline">
               <strong>ELT Warehouse</strong>
               <span>Source -> raw warehouse -> dbt -> marts</span>
