@@ -1,0 +1,3410 @@
+{
+  "schemaVersion": 2,
+  "title": "ETL Data Lakehouse - AWS / Databricks",
+  "nodes": [
+    {
+      "id": "dlh_sources",
+      "label": "Source Systems",
+      "type": "area",
+      "notes": "Operational DBs, SaaS, events, files, IoT, and producer contracts.",
+      "x": 60,
+      "y": 90,
+      "width": 480,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "source",
+        "platform": "",
+        "scope": "domain",
+        "owner": "source owners",
+        "freshness": "real-time to daily"
+      }
+    },
+    {
+      "id": "dlh_ingest",
+      "label": "Extract, Stream & Landing",
+      "type": "area",
+      "notes": "CDC, managed connectors, streaming buffers, S3 landing, and orchestration.",
+      "x": 590,
+      "y": 90,
+      "width": 560,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "ingestion",
+        "platform": "aws",
+        "scope": "deployment",
+        "owner": "data-platform",
+        "sla": "loads complete by 06:30 UTC"
+      }
+    },
+    {
+      "id": "dlh_lakehouse",
+      "label": "Databricks Lakehouse (Delta on S3)",
+      "type": "area",
+      "notes": "Medallion architecture: bronze, silver, gold Delta tables governed by Unity Catalog.",
+      "x": 1200,
+      "y": 90,
+      "width": 720,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "warehouse",
+        "platform": "databricks",
+        "scope": "catalog",
+        "owner": "data-platform",
+        "freshness": "per source SLA"
+      }
+    },
+    {
+      "id": "dlh_transform",
+      "label": "ETL Curation & Quality",
+      "type": "area",
+      "notes": "Spark ETL jobs, dbt gold models, expectations, and publish gates.",
+      "x": 1970,
+      "y": 90,
+      "width": 560,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "transformation",
+        "platform": "databricks",
+        "scope": "project",
+        "owner": "data-engineering",
+        "status": "bronze→silver→gold pipelines"
+      }
+    },
+    {
+      "id": "dlh_consumers",
+      "label": "Analytics, BI & ML Consumers",
+      "type": "area",
+      "notes": "SQL warehouses, dashboards, feature store, MLflow, model serving, reverse ETL.",
+      "x": 2580,
+      "y": 90,
+      "width": 560,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "semantic",
+        "platform": "databricks",
+        "scope": "workspace",
+        "owner": "analytics + ML"
+      }
+    },
+    {
+      "id": "dlh_governance",
+      "label": "Governance & Operations",
+      "type": "area",
+      "notes": "Unity Catalog, Lake Formation, policies, lineage, monitors, and incident response.",
+      "x": 3190,
+      "y": 90,
+      "width": 560,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "governance",
+        "platform": "unity-catalog",
+        "scope": "catalog",
+        "owner": "data-governance"
+      }
+    },
+    {
+      "id": "dlh_pg",
+      "label": "Operational PostgreSQL",
+      "type": "source",
+      "notes": "orders, customers, inventory, subscriptions",
+      "x": 100,
+      "y": 200,
+      "width": 320,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "postgres",
+        "objectKind": "replica",
+        "owner": "commerce engineering",
+        "access": "read replica + logical replication",
+        "volume": "25M rows/day",
+        "freshness": "near-real-time CDC",
+        "schemaDrift": "contract-reviewed",
+        "sensitivity": "customer PII"
+      }
+    },
+    {
+      "id": "dlh_saas",
+      "label": "SaaS APIs",
+      "type": "source",
+      "notes": "Salesforce CRM, Stripe billing, HubSpot marketing",
+      "x": 100,
+      "y": 390,
+      "width": 320,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "salesforce",
+        "objectKind": "api",
+        "owner": "revops + marketing",
+        "access": "managed API connectors",
+        "volume": "2M events/day",
+        "freshness": "hourly to daily",
+        "schemaDrift": "vendor-controlled",
+        "sensitivity": "financial + contact PII"
+      }
+    },
+    {
+      "id": "dlh_events",
+      "label": "Application Event Stream",
+      "type": "source",
+      "notes": "clickstream, product telemetry, order lifecycle events",
+      "x": 100,
+      "y": 580,
+      "width": 320,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "kafka",
+        "objectKind": "topic",
+        "owner": "platform engineering",
+        "access": "MSK producers",
+        "volume": "50M events/day",
+        "freshness": "sub-minute",
+        "schemaDrift": "schema registry",
+        "sensitivity": "behavioral + device IDs"
+      }
+    },
+    {
+      "id": "dlh_files",
+      "label": "Partner & ERP Files",
+      "type": "source",
+      "notes": "SAP extracts, partner CSV/Parquet drops via SFTP",
+      "x": 100,
+      "y": 770,
+      "width": 320,
+      "height": 130,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "owner": "finance + partnerships",
+        "access": "SFTP → S3 transfer",
+        "volume": "500 GB/day",
+        "freshness": "daily batch",
+        "schemaDrift": "versioned file contracts",
+        "sensitivity": "financial"
+      }
+    },
+    {
+      "id": "dlh_contract",
+      "label": "Ingestion Contract",
+      "type": "contract",
+      "notes": "keys, watermarks, freshness, schema change policy",
+      "x": 130,
+      "y": 930,
+      "width": 280,
+      "height": 125,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "schema-contract",
+        "owner": "data-platform",
+        "schemaPolicy": "required keys + event timestamps",
+        "changePolicy": "breaking changes require platform review",
+        "producer": "source owners",
+        "consumer": "lakehouse platform",
+        "sensitivity": "PII classified",
+        "sla": "publish by source cadence"
+      }
+    },
+    {
+      "id": "dlh_dms",
+      "label": "AWS DMS CDC",
+      "type": "ingest",
+      "notes": "continuous CDC from PostgreSQL to S3/Kinesis",
+      "x": 630,
+      "y": 210,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "connector",
+        "schedule": "continuous",
+        "retryPolicy": "DMS task restart + checkpoint",
+        "replay": "full-load + CDC from LSN",
+        "idempotencyKey": "source_pk + op_ts",
+        "failureMode": "stale replication alert"
+      }
+    },
+    {
+      "id": "dlh_connectors",
+      "label": "Fivetran SaaS Sync",
+      "type": "ingest",
+      "notes": "managed extraction for Salesforce, Stripe, HubSpot",
+      "x": 630,
+      "y": 400,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "fivetran",
+        "objectKind": "connector",
+        "schedule": "hourly/daily by source",
+        "retryPolicy": "managed retry + resync",
+        "replay": "connector resync or scoped historical",
+        "idempotencyKey": "source key + updated_at",
+        "failureMode": "connector failure alert"
+      }
+    },
+    {
+      "id": "dlh_stream",
+      "label": "Kinesis / Firehose",
+      "type": "ingest",
+      "notes": "durable stream buffer and S3 delivery for events",
+      "x": 630,
+      "y": 590,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "stream",
+        "schedule": "continuous",
+        "retryPolicy": "Kinesis retry + DLQ",
+        "replay": "retention window replay",
+        "idempotencyKey": "event_id",
+        "failureMode": "lag + DLQ monitor"
+      }
+    },
+    {
+      "id": "dlh_s3_landing",
+      "label": "S3 Landing Zone",
+      "type": "store",
+      "notes": "immutable raw files partitioned by ingest_date/source",
+      "x": 980,
+      "y": 280,
+      "width": 300,
+      "height": 170,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "layer": "raw landing",
+        "loadPattern": "append-only",
+        "partitioning": "source/ingest_date",
+        "retention": "7y with lifecycle tiers",
+        "freshness": "per source SLA",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "dlh_orchestrator",
+      "label": "MWAA + Databricks Workflows",
+      "type": "orchestrate",
+      "notes": "coordinates batch ETL, streaming jobs, quality gates, publish SLA",
+      "x": 980,
+      "y": 520,
+      "width": 320,
+      "height": 170,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "dag",
+        "dagId": "lakehouse_daily_publish",
+        "schedule": "hourly streams + daily marts",
+        "catchup": "false default; backfill DAG for history",
+        "maxActiveRuns": "1 per pipeline group",
+        "defaultRetries": "2",
+        "owner": "data-platform",
+        "sla": "07:00 publish gate"
+      }
+    },
+    {
+      "id": "dlh_bronze",
+      "label": "Bronze Delta Tables",
+      "type": "store",
+      "notes": "raw source-shaped Delta tables via Auto Loader",
+      "x": 1240,
+      "y": 220,
+      "width": 300,
+      "height": 175,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "table",
+        "layer": "bronze",
+        "loadPattern": "append/merge by source",
+        "partitioning": "ingest_date, source",
+        "retention": "full history + time travel",
+        "freshness": "per source SLA",
+        "catalog": "main",
+        "schema": "bronze",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "dlh_silver",
+      "label": "Silver Conformed Tables",
+      "type": "store",
+      "notes": "cleansed, deduped, typed business entities",
+      "x": 1240,
+      "y": 430,
+      "width": 300,
+      "height": 175,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "table",
+        "layer": "silver",
+        "loadPattern": "merge/SCD",
+        "partitioning": "business date",
+        "retention": "3y active + archive",
+        "freshness": "hourly/daily",
+        "catalog": "main",
+        "schema": "silver",
+        "owner": "data-engineering"
+      }
+    },
+    {
+      "id": "dlh_gold",
+      "label": "Gold Business Marts",
+      "type": "store",
+      "notes": "facts, dimensions, aggregates for analytics + ML",
+      "x": 1540,
+      "y": 320,
+      "width": 300,
+      "height": 175,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "table",
+        "layer": "gold",
+        "loadPattern": "incremental/table",
+        "partitioning": "date_key",
+        "retention": "5y",
+        "freshness": "daily by 07:00",
+        "catalog": "main",
+        "schema": "gold",
+        "owner": "analytics"
+      }
+    },
+    {
+      "id": "dlh_unity",
+      "label": "Unity Catalog",
+      "type": "catalog",
+      "notes": "governance, lineage, ACLs, column masks",
+      "x": 1540,
+      "y": 560,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "unity-catalog",
+        "objectKind": "catalog",
+        "owner": "data-governance",
+        "system": "Unity Catalog",
+        "coverage": "bronze, silver, gold, features, models",
+        "lineage": "source → bronze → silver → gold → BI/ML",
+        "classification": "public/internal/restricted/PII",
+        "accessPolicy": "RBAC + row/column filters"
+      }
+    },
+    {
+      "id": "dlh_spark_bronze",
+      "label": "Bronze Ingestion Jobs",
+      "type": "transform",
+      "notes": "Auto Loader + structured streaming to bronze Delta",
+      "x": 2010,
+      "y": 200,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "job",
+        "framework": "Spark Structured Streaming",
+        "buildMode": "micro-batch + streaming",
+        "dependencies": "S3 landing, DMS, connectors",
+        "freshness": "near-real-time to hourly",
+        "owner": "data-engineering"
+      }
+    },
+    {
+      "id": "dlh_spark_silver",
+      "label": "Silver Cleansing Jobs",
+      "type": "transform",
+      "notes": "validate, dedupe, conform schemas, apply PII tokenization",
+      "x": 2010,
+      "y": 390,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "job",
+        "framework": "Spark batch + streaming",
+        "buildMode": "incremental merge",
+        "dependencies": "bronze tables",
+        "freshness": "hourly/daily",
+        "owner": "data-engineering"
+      }
+    },
+    {
+      "id": "dlh_spark_gold",
+      "label": "Gold Mart Jobs",
+      "type": "transform",
+      "notes": "build facts, dims, feature-ready aggregates",
+      "x": 2010,
+      "y": 580,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "job",
+        "framework": "Spark batch",
+        "buildMode": "incremental",
+        "dependencies": "silver tables",
+        "freshness": "daily",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "dlh_dbt",
+      "label": "dbt on Databricks",
+      "type": "transform",
+      "notes": "semantic gold models, snapshots, metrics, tests",
+      "x": 2320,
+      "y": 300,
+      "width": 260,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "project",
+        "framework": "dbt-databricks",
+        "buildMode": "incremental models",
+        "dependencies": "silver + gold Spark outputs",
+        "freshness": "daily",
+        "owner": "analytics engineering",
+        "projectName": "lakehouse_analytics"
+      }
+    },
+    {
+      "id": "dlh_quality",
+      "label": "Quality Gates",
+      "type": "quality",
+      "notes": "Expectations, dbt tests, anomaly detection",
+      "x": 2320,
+      "y": 520,
+      "width": 260,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "test",
+        "checks": "freshness, uniqueness, completeness, distribution",
+        "gate": "block gold publish on critical failures",
+        "severity": "warn/fail by criticality",
+        "targetScope": "bronze→gold pipeline",
+        "owner": "data-platform",
+        "action": "halt publish + page owner"
+      }
+    },
+    {
+      "id": "dlh_sql_wh",
+      "label": "Databricks SQL Warehouse",
+      "type": "serve",
+      "notes": "serverless SQL for analysts and BI tools",
+      "x": 2620,
+      "y": 210,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "warehouse",
+        "audience": "analysts + BI",
+        "access": "SQL + JDBC/ODBC",
+        "refreshSla": "daily by 07:00",
+        "criticality": "high",
+        "owner": "analytics"
+      }
+    },
+    {
+      "id": "dlh_bi",
+      "label": "Tableau / Looker Dashboards",
+      "type": "serve",
+      "notes": "executive and operational analytics",
+      "x": 2620,
+      "y": 400,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "tableau",
+        "objectKind": "dashboard",
+        "audience": "executives + GTM + ops",
+        "access": "role-based BI",
+        "refreshSla": "daily by 07:30",
+        "criticality": "high",
+        "owner": "analytics"
+      }
+    },
+    {
+      "id": "dlh_feature_store",
+      "label": "Databricks Feature Store",
+      "type": "serve",
+      "notes": "offline + online features for ML training/serving",
+      "x": 2620,
+      "y": 590,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "feature-store",
+        "audience": "ML engineers + data scientists",
+        "access": "Unity Catalog governed",
+        "refreshSla": "daily + streaming features hourly",
+        "criticality": "high",
+        "owner": "ML platform"
+      }
+    },
+    {
+      "id": "dlh_mlflow",
+      "label": "MLflow Registry",
+      "type": "serve",
+      "notes": "experiment tracking, model registry, promotion gates",
+      "x": 2920,
+      "y": 300,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "model-registry",
+        "audience": "data science",
+        "access": "workspace RBAC",
+        "refreshSla": "on training completion",
+        "criticality": "medium",
+        "owner": "ML platform"
+      }
+    },
+    {
+      "id": "dlh_model_serve",
+      "label": "Model Serving Endpoints",
+      "type": "serve",
+      "notes": "real-time inference for churn, LTV, recommendations",
+      "x": 2920,
+      "y": 490,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "serving-endpoint",
+        "audience": "product + growth teams",
+        "access": "REST API",
+        "refreshSla": "model refresh weekly",
+        "criticality": "high",
+        "owner": "ML platform"
+      }
+    },
+    {
+      "id": "dlh_reverse_etl",
+      "label": "Reverse ETL (Hightouch)",
+      "type": "serve",
+      "notes": "sync gold segments back to CRM, ads, support tools",
+      "x": 2920,
+      "y": 680,
+      "width": 280,
+      "height": 130,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "hightouch",
+        "objectKind": "reverse-etl",
+        "audience": "GTM + support",
+        "access": "managed sync",
+        "refreshSla": "hourly segments",
+        "criticality": "medium",
+        "owner": "growth ops"
+      }
+    },
+    {
+      "id": "dlh_lake_formation",
+      "label": "AWS Lake Formation",
+      "type": "catalog",
+      "notes": "S3 permissions, LF-tags, cross-account access",
+      "x": 3230,
+      "y": 200,
+      "width": 260,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "policy",
+        "owner": "cloud security",
+        "system": "Lake Formation",
+        "coverage": "S3 landing + raw buckets",
+        "classification": "tag-based access",
+        "accessPolicy": "LF-tag + IAM"
+      }
+    },
+    {
+      "id": "dlh_policy",
+      "label": "Data Access Policy",
+      "type": "catalog",
+      "notes": "PII masking, row filters, retention, legal holds",
+      "x": 3230,
+      "y": 390,
+      "width": 260,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "unity-catalog",
+        "objectKind": "policy",
+        "owner": "security + governance",
+        "system": "Unity Catalog policies",
+        "coverage": "silver, gold, features, dashboards",
+        "classification": "restricted PII masked",
+        "accessPolicy": "least privilege + owner approval"
+      }
+    },
+    {
+      "id": "dlh_monitor",
+      "label": "Observability Monitors",
+      "type": "monitor",
+      "notes": "freshness, volume, schema drift, job failures, SLA",
+      "x": 3230,
+      "y": 580,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "monte-carlo",
+        "objectKind": "monitor",
+        "condition": "stale, volume anomaly, schema drift, test failure, job SLA breach",
+        "severity": "warn/fail",
+        "owner": "data-platform",
+        "action": "page owner + label downstream assets",
+        "channel": "Slack + PagerDuty + incident tracker"
+      }
+    },
+    {
+      "id": "dlh_lineage",
+      "label": "Lineage & Discovery",
+      "type": "catalog",
+      "notes": "end-to-end lineage from source to BI/ML",
+      "x": 3520,
+      "y": 300,
+      "width": 260,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "unity-catalog",
+        "objectKind": "catalog",
+        "owner": "data-governance",
+        "system": "Unity Catalog + OpenLineage",
+        "coverage": "tables, jobs, models, dashboards",
+        "lineage": "source → landing → bronze → silver → gold → consumers",
+        "classification": "glossary + tags",
+        "accessPolicy": "self-service discovery"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "dlh_e_pg_dms",
+      "from": "dlh_pg",
+      "to": "dlh_dms",
+      "label": "cdc",
+      "kind": "cdc",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_saas_conn",
+      "from": "dlh_saas",
+      "to": "dlh_connectors",
+      "label": "api sync",
+      "kind": "api",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_events_stream",
+      "from": "dlh_events",
+      "to": "dlh_stream",
+      "label": "publish",
+      "kind": "stream",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_files_landing",
+      "from": "dlh_files",
+      "to": "dlh_s3_landing",
+      "label": "file drop",
+      "kind": "file",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_contract_dms",
+      "from": "dlh_contract",
+      "to": "dlh_dms",
+      "label": "governs",
+      "kind": "contracts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_contract_conn",
+      "from": "dlh_contract",
+      "to": "dlh_connectors",
+      "label": "governs",
+      "kind": "contracts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_orch_dms",
+      "from": "dlh_orchestrator",
+      "to": "dlh_dms",
+      "label": "schedules",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "dlh_e_orch_conn",
+      "from": "dlh_orchestrator",
+      "to": "dlh_connectors",
+      "label": "schedules",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "dlh_e_orch_stream",
+      "from": "dlh_orchestrator",
+      "to": "dlh_stream",
+      "label": "schedules",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "dlh_e_dms_landing",
+      "from": "dlh_dms",
+      "to": "dlh_s3_landing",
+      "label": "lands",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_conn_landing",
+      "from": "dlh_connectors",
+      "to": "dlh_s3_landing",
+      "label": "lands",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_stream_landing",
+      "from": "dlh_stream",
+      "to": "dlh_s3_landing",
+      "label": "lands",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_landing_bronze",
+      "from": "dlh_s3_landing",
+      "to": "dlh_bronze",
+      "label": "Auto Loader",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_bronze_spark",
+      "from": "dlh_bronze",
+      "to": "dlh_spark_bronze",
+      "label": "ingested by",
+      "kind": "runs",
+      "direction": "none",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "dlh_e_sparkbronze_silver",
+      "from": "dlh_spark_bronze",
+      "to": "dlh_silver",
+      "label": "cleanses",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_silver_sparksilver",
+      "from": "dlh_silver",
+      "to": "dlh_spark_silver",
+      "label": "curated by",
+      "kind": "runs",
+      "direction": "none",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "dlh_e_sparksilver_gold",
+      "from": "dlh_spark_silver",
+      "to": "dlh_gold",
+      "label": "aggregates",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_gold_sparkgold",
+      "from": "dlh_gold",
+      "to": "dlh_spark_gold",
+      "label": "built by",
+      "kind": "runs",
+      "direction": "none",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "dlh_e_gold_dbt",
+      "from": "dlh_gold",
+      "to": "dlh_dbt",
+      "label": "semantic layer",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_quality_gold",
+      "from": "dlh_quality",
+      "to": "dlh_gold",
+      "label": "gates",
+      "kind": "tests",
+      "direction": "none",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "dlh_e_unity_bronze",
+      "from": "dlh_unity",
+      "to": "dlh_bronze",
+      "label": "governs",
+      "kind": "governs",
+      "direction": "none",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "dlh_e_unity_silver",
+      "from": "dlh_unity",
+      "to": "dlh_silver",
+      "label": "governs",
+      "kind": "governs",
+      "direction": "none",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "dlh_e_unity_gold",
+      "from": "dlh_unity",
+      "to": "dlh_gold",
+      "label": "governs",
+      "kind": "governs",
+      "direction": "none",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "dlh_e_gold_sql",
+      "from": "dlh_gold",
+      "to": "dlh_sql_wh",
+      "label": "queries",
+      "kind": "queries",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_sql_bi",
+      "from": "dlh_sql_wh",
+      "to": "dlh_bi",
+      "label": "serves",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_gold_features",
+      "from": "dlh_gold",
+      "to": "dlh_feature_store",
+      "label": "features",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_features_mlflow",
+      "from": "dlh_feature_store",
+      "to": "dlh_mlflow",
+      "label": "trains",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_mlflow_serve",
+      "from": "dlh_mlflow",
+      "to": "dlh_model_serve",
+      "label": "deploys",
+      "kind": "publishes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_gold_reverse",
+      "from": "dlh_gold",
+      "to": "dlh_reverse_etl",
+      "label": "segments",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dlh_e_lf_landing",
+      "from": "dlh_lake_formation",
+      "to": "dlh_s3_landing",
+      "label": "secures",
+      "kind": "secures",
+      "direction": "none",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "dlh_e_policy_gold",
+      "from": "dlh_policy",
+      "to": "dlh_gold",
+      "label": "secures",
+      "kind": "secures",
+      "direction": "none",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "dlh_e_monitor_bronze",
+      "from": "dlh_monitor",
+      "to": "dlh_bronze",
+      "label": "monitors",
+      "kind": "monitors",
+      "direction": "none",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "dlh_e_monitor_quality",
+      "from": "dlh_monitor",
+      "to": "dlh_quality",
+      "label": "alerts",
+      "kind": "alerts",
+      "direction": "none",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "dlh_e_lineage_gold",
+      "from": "dlh_lineage",
+      "to": "dlh_gold",
+      "label": "catalogs",
+      "kind": "catalogs",
+      "direction": "none",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "dlh_e_lineage_bi",
+      "from": "dlh_lineage",
+      "to": "dlh_bi",
+      "label": "documents",
+      "kind": "documents",
+      "direction": "none",
+      "fromSide": "left",
+      "toSide": "right"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "dlh_rel_transform_owns",
+      "kind": "owns",
+      "from": "dlh_transform",
+      "targets": [
+        {
+          "nodeId": "dlh_spark_bronze"
+        },
+        {
+          "nodeId": "dlh_spark_silver"
+        },
+        {
+          "nodeId": "dlh_spark_gold"
+        },
+        {
+          "nodeId": "dlh_dbt"
+        },
+        {
+          "nodeId": "dlh_quality"
+        }
+      ],
+      "label": "ETL owns curation surface",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "ETL owns curation surface"
+      }
+    },
+    {
+      "id": "dlh_rel_gov_covers",
+      "kind": "governs",
+      "from": "dlh_governance",
+      "targets": [
+        {
+          "nodeId": "dlh_unity"
+        },
+        {
+          "nodeId": "dlh_lake_formation"
+        },
+        {
+          "nodeId": "dlh_policy"
+        },
+        {
+          "nodeId": "dlh_monitor"
+        },
+        {
+          "nodeId": "dlh_lineage"
+        }
+      ],
+      "label": "governance covers published assets",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "governance covers published assets"
+      }
+    },
+    {
+      "id": "dlh_rel_contract_sources",
+      "kind": "contracts",
+      "from": "dlh_contract",
+      "targets": [
+        {
+          "nodeId": "dlh_pg"
+        },
+        {
+          "nodeId": "dlh_saas"
+        },
+        {
+          "nodeId": "dlh_events"
+        },
+        {
+          "nodeId": "dlh_files"
+        }
+      ],
+      "label": "contract covers producers",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "contract covers producers"
+      }
+    },
+    {
+      "id": "dlh_rel_ml_pipeline",
+      "kind": "builds",
+      "from": "dlh_feature_store",
+      "targets": [
+        {
+          "nodeId": "dlh_mlflow"
+        },
+        {
+          "nodeId": "dlh_model_serve"
+        }
+      ],
+      "label": "feature store feeds ML lifecycle",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "feature store feeds ML lifecycle"
+      }
+    }
+  ],
+  "boards": {
+    "dlh_sources": {
+      "title": "Source Systems Detail",
+      "nodes": [
+        {
+          "id": "src_contracts_area",
+          "label": "Contracts & SLAs",
+          "type": "area",
+          "notes": "Producer agreements and freshness expectations.",
+          "x": 80,
+          "y": 80,
+          "width": 480,
+          "height": 560,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "source",
+            "scope": "domain",
+            "owner": "source owners"
+          }
+        },
+        {
+          "id": "src_entities_area",
+          "label": "Source Entities",
+          "type": "area",
+          "notes": "Tables, topics, and file feeds available for extraction.",
+          "x": 620,
+          "y": 80,
+          "width": 760,
+          "height": 560,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "source",
+            "scope": "domain",
+            "owner": "source owners"
+          }
+        },
+        {
+          "id": "src_contract",
+          "label": "Source Contract",
+          "type": "contract",
+          "notes": "keys, watermarks, freshness, schema change rules",
+          "x": 120,
+          "y": 180,
+          "width": 360,
+          "height": 200,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "schema-contract",
+            "owner": "data-platform",
+            "schemaPolicy": "required keys, watermarks, event timestamps",
+            "changePolicy": "breaking changes require data platform review",
+            "producer": "source owner",
+            "consumer": "lakehouse platform",
+            "sensitivity": "PII classified",
+            "sla": "publish by agreed cadence"
+          }
+        },
+        {
+          "id": "src_freshness",
+          "label": "Freshness SLA",
+          "type": "contract",
+          "notes": "cadence and late-data policy per source",
+          "x": 120,
+          "y": 440,
+          "width": 360,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "freshness-sla",
+            "owner": "data-platform",
+            "schemaPolicy": "watermark required",
+            "changePolicy": "late data documented by source",
+            "producer": "source owner",
+            "consumer": "lakehouse users",
+            "sla": "CDC <5m, SaaS hourly, files daily"
+          }
+        },
+        {
+          "id": "src_orders",
+          "label": "orders",
+          "type": "table",
+          "notes": "operational order state",
+          "x": 680,
+          "y": 170,
+          "width": 300,
+          "height": 220,
+          "columns": "order_id string\ncustomer_id string\norder_status string\norder_total number\ncreated_at timestamp\nupdated_at timestamp",
+          "grain": "one row per order",
+          "primaryKey": "order_id",
+          "foreignKeys": "",
+          "timestamps": "created_at, updated_at",
+          "tests": "not_null: order_id; not_null: updated_at",
+          "parentId": "",
+          "details": {
+            "platform": "postgres",
+            "objectKind": "table",
+            "layer": "source",
+            "owner": "commerce engineering",
+            "sensitivity": "PII"
+          }
+        },
+        {
+          "id": "src_customers",
+          "label": "customers",
+          "type": "table",
+          "notes": "customer master with PII",
+          "x": 1020,
+          "y": 170,
+          "width": 280,
+          "height": 210,
+          "columns": "customer_id string\nemail string\nsegment string\ncreated_at timestamp\nupdated_at timestamp",
+          "grain": "one row per customer",
+          "primaryKey": "customer_id",
+          "foreignKeys": "",
+          "timestamps": "created_at, updated_at",
+          "tests": "not_null: customer_id; unique: email",
+          "parentId": "",
+          "details": {
+            "platform": "postgres",
+            "objectKind": "table",
+            "layer": "source",
+            "owner": "commerce engineering",
+            "sensitivity": "PII"
+          }
+        },
+        {
+          "id": "src_crm",
+          "label": "salesforce_opportunities",
+          "type": "table",
+          "notes": "CRM pipeline and account data",
+          "x": 680,
+          "y": 430,
+          "width": 300,
+          "height": 200,
+          "columns": "opportunity_id string\naccount_id string\nstage string\namount number\nclose_date date\nlast_modified timestamp",
+          "grain": "one row per opportunity version",
+          "primaryKey": "opportunity_id",
+          "foreignKeys": "",
+          "timestamps": "last_modified",
+          "tests": "not_null: opportunity_id",
+          "parentId": "",
+          "details": {
+            "platform": "salesforce",
+            "objectKind": "api",
+            "layer": "source",
+            "owner": "sales ops"
+          }
+        },
+        {
+          "id": "src_payments",
+          "label": "stripe_charges",
+          "type": "table",
+          "notes": "billing and payment events",
+          "x": 1020,
+          "y": 430,
+          "width": 280,
+          "height": 200,
+          "columns": "charge_id string\ncustomer_id string\namount number\nstatus string\nevent_ts timestamp",
+          "grain": "one row per charge event",
+          "primaryKey": "charge_id",
+          "foreignKeys": "",
+          "timestamps": "event_ts",
+          "tests": "not_null: charge_id; accepted_values: status",
+          "parentId": "",
+          "details": {
+            "platform": "stripe",
+            "objectKind": "api",
+            "layer": "source",
+            "owner": "revops",
+            "sensitivity": "financial"
+          }
+        },
+        {
+          "id": "src_clickstream",
+          "label": "product_events",
+          "type": "table",
+          "notes": "clickstream and product telemetry",
+          "x": 850,
+          "y": 660,
+          "width": 320,
+          "height": 180,
+          "columns": "event_id string\nuser_id string\nevent_name string\nproperties json\nevent_ts timestamp",
+          "grain": "one row per event",
+          "primaryKey": "event_id",
+          "foreignKeys": "",
+          "timestamps": "event_ts",
+          "tests": "not_null: event_id; not_null: event_ts",
+          "parentId": "",
+          "details": {
+            "platform": "kafka",
+            "objectKind": "topic",
+            "layer": "source",
+            "owner": "platform engineering"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "src_e_orders_contract",
+          "from": "src_orders",
+          "to": "src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "src_e_cust_contract",
+          "from": "src_customers",
+          "to": "src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "src_e_crm_contract",
+          "from": "src_crm",
+          "to": "src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "src_e_pay_contract",
+          "from": "src_payments",
+          "to": "src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "src_e_click_contract",
+          "from": "src_clickstream",
+          "to": "src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "src_e_contract_sla",
+          "from": "src_contract",
+          "to": "src_freshness",
+          "label": "sets SLA",
+          "kind": "documents",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "src_rel_contract_entities",
+          "kind": "contracts",
+          "from": "src_contract",
+          "targets": [
+            {
+              "nodeId": "src_orders"
+            },
+            {
+              "nodeId": "src_customers"
+            },
+            {
+              "nodeId": "src_crm"
+            },
+            {
+              "nodeId": "src_payments"
+            },
+            {
+              "nodeId": "src_clickstream"
+            }
+          ],
+          "label": "contract covers sources",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "contract covers sources"
+          }
+        }
+      ]
+    },
+    "dlh_ingest": {
+      "title": "Extract, Stream & Landing Detail",
+      "nodes": [
+        {
+          "id": "ing_extract_group",
+          "label": "Extract Task Group",
+          "type": "area",
+          "notes": "CDC, connectors, and stream intake.",
+          "x": 280,
+          "y": 90,
+          "width": 560,
+          "height": 500,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "orchestration",
+            "platform": "airflow",
+            "scope": "task-group",
+            "taskGroupId": "extract"
+          }
+        },
+        {
+          "id": "ing_load_group",
+          "label": "Landing Task Group",
+          "type": "area",
+          "notes": "S3 landing, audit, and handoff to Auto Loader.",
+          "x": 900,
+          "y": 90,
+          "width": 720,
+          "height": 500,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "orchestration",
+            "platform": "airflow",
+            "scope": "task-group",
+            "taskGroupId": "landing"
+          }
+        },
+        {
+          "id": "ing_dag",
+          "label": "lakehouse_daily_publish",
+          "type": "orchestrate",
+          "notes": "DAG owner for ingest, ETL, quality, publish SLA",
+          "x": 60,
+          "y": 260,
+          "width": 240,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "dag",
+            "dagId": "lakehouse_daily_publish",
+            "schedule": "hourly streams + daily marts",
+            "catchup": "false default; backfill DAG for history",
+            "maxActiveRuns": "1",
+            "defaultRetries": "2",
+            "owner": "data-platform",
+            "sla": "07:00 publish gate"
+          }
+        },
+        {
+          "id": "ing_sensor",
+          "label": "wait_for_sources",
+          "type": "orchestrate",
+          "notes": "source readiness and freshness sensor",
+          "x": 330,
+          "y": 210,
+          "width": 220,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "sensor",
+            "taskId": "wait_for_sources",
+            "sensorType": "ExternalTaskSensor / API sensor",
+            "pokeInterval": "5m",
+            "timeout": "2h",
+            "mode": "reschedule",
+            "triggerRule": "all_success"
+          }
+        },
+        {
+          "id": "ing_dms_task",
+          "label": "dms_postgres_cdc",
+          "type": "orchestrate",
+          "notes": "DMS replication task to S3/Kinesis",
+          "x": 330,
+          "y": 400,
+          "width": 220,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "aws",
+            "objectKind": "task",
+            "taskId": "dms_postgres_cdc",
+            "operator": "DMS replication task",
+            "taskGroup": "extract",
+            "retries": "3",
+            "pool": "cdc_tasks",
+            "dependsOnPast": "false"
+          }
+        },
+        {
+          "id": "ing_fivetran",
+          "label": "run_fivetran_syncs",
+          "type": "orchestrate",
+          "notes": "trigger connector syncs with scoped resync",
+          "x": 580,
+          "y": 210,
+          "width": 220,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task",
+            "taskId": "run_fivetran_syncs",
+            "operator": "FivetranOperator",
+            "taskGroup": "extract",
+            "retries": "2",
+            "pool": "source_extracts",
+            "dependsOnPast": "false"
+          }
+        },
+        {
+          "id": "ing_firehose",
+          "label": "kinesis_to_s3",
+          "type": "ingest",
+          "notes": "Firehose delivery stream to S3 landing",
+          "x": 580,
+          "y": 400,
+          "width": 220,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "aws",
+            "objectKind": "stream",
+            "schedule": "continuous",
+            "retryPolicy": "Firehose retry + S3 DLQ",
+            "replay": "S3 replay by prefix",
+            "idempotencyKey": "event_id",
+            "failureMode": "lag monitor"
+          }
+        },
+        {
+          "id": "ing_s3_raw",
+          "label": "s3://data-lake/raw/",
+          "type": "store",
+          "notes": "immutable raw landing bucket",
+          "x": 960,
+          "y": 210,
+          "width": 260,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "aws",
+            "objectKind": "s3-bucket",
+            "layer": "raw landing",
+            "loadPattern": "append-only",
+            "partitioning": "source/ingest_date/hour",
+            "retention": "7y lifecycle",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "ing_audit",
+          "label": "ingest_run_audit",
+          "type": "table",
+          "notes": "run-level audit and replay ledger",
+          "x": 960,
+          "y": 420,
+          "width": 300,
+          "height": 200,
+          "columns": "run_id string\nsource_name string\nstatus string\nrow_count number\nstarted_at timestamp\nfinished_at timestamp",
+          "grain": "one row per ingest run",
+          "primaryKey": "run_id",
+          "foreignKeys": "",
+          "timestamps": "started_at, finished_at",
+          "tests": "not_null: run_id; accepted_values: status",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "table",
+            "layer": "metadata",
+            "loadPattern": "append",
+            "owner": "data-platform"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ing_e_dag_sensor",
+          "from": "ing_dag",
+          "to": "ing_sensor",
+          "label": "runs",
+          "kind": "runs",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_sensor_dms",
+          "from": "ing_sensor",
+          "to": "ing_dms_task",
+          "label": "ready",
+          "kind": "runs",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_sensor_fivetran",
+          "from": "ing_sensor",
+          "to": "ing_fivetran",
+          "label": "ready",
+          "kind": "runs",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_dms_s3",
+          "from": "ing_dms_task",
+          "to": "ing_s3_raw",
+          "label": "writes",
+          "kind": "write",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_fivetran_s3",
+          "from": "ing_fivetran",
+          "to": "ing_s3_raw",
+          "label": "writes",
+          "kind": "write",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_firehose_s3",
+          "from": "ing_firehose",
+          "to": "ing_s3_raw",
+          "label": "writes",
+          "kind": "write",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_s3_audit",
+          "from": "ing_s3_raw",
+          "to": "ing_audit",
+          "label": "audits",
+          "kind": "documents",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "ing_rel_dag_groups",
+          "kind": "owns",
+          "from": "ing_dag",
+          "targets": [
+            {
+              "nodeId": "ing_extract_group"
+            },
+            {
+              "nodeId": "ing_load_group"
+            }
+          ],
+          "label": "DAG owns task groups",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "DAG owns task groups"
+          }
+        }
+      ]
+    },
+    "dlh_lakehouse": {
+      "title": "Databricks Lakehouse Detail",
+      "nodes": [
+        {
+          "id": "lh_medallion",
+          "label": "Medallion Layers",
+          "type": "area",
+          "notes": "Bronze, silver, gold Delta tables on S3.",
+          "x": 80,
+          "y": 80,
+          "width": 1100,
+          "height": 580,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "warehouse",
+            "platform": "databricks",
+            "scope": "layer",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "lh_governance_area",
+          "label": "Catalog & Governance",
+          "type": "area",
+          "notes": "Unity Catalog schemas, tags, lineage.",
+          "x": 1240,
+          "y": 80,
+          "width": 480,
+          "height": 580,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "governance",
+            "platform": "unity-catalog",
+            "scope": "catalog"
+          }
+        },
+        {
+          "id": "lh_bronze_orders",
+          "label": "bronze.orders",
+          "type": "table",
+          "notes": "raw order CDC records from PostgreSQL",
+          "x": 120,
+          "y": 170,
+          "width": 320,
+          "height": 240,
+          "columns": "order_id string\ncustomer_id string\npayload json\nop string\n_cdc_ts timestamp\n_ingest_ts timestamp",
+          "grain": "one row per CDC change",
+          "primaryKey": "order_id, _cdc_ts",
+          "foreignKeys": "",
+          "timestamps": "_cdc_ts, _ingest_ts",
+          "tests": "not_null: order_id",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "table",
+            "layer": "bronze",
+            "catalog": "main",
+            "schema": "bronze",
+            "tableName": "orders",
+            "loadPattern": "append/merge",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "lh_bronze_events",
+          "label": "bronze.product_events",
+          "type": "table",
+          "notes": "raw clickstream events from Kinesis",
+          "x": 480,
+          "y": 170,
+          "width": 320,
+          "height": 230,
+          "columns": "event_id string\nuser_id string\nevent_name string\nproperties string\nevent_ts timestamp\n_ingest_ts timestamp",
+          "grain": "one row per event",
+          "primaryKey": "event_id",
+          "foreignKeys": "",
+          "timestamps": "event_ts, _ingest_ts",
+          "tests": "not_null: event_id",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "table",
+            "layer": "bronze",
+            "catalog": "main",
+            "schema": "bronze",
+            "tableName": "product_events",
+            "loadPattern": "append",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "lh_silver_orders",
+          "label": "silver.orders",
+          "type": "table",
+          "notes": "deduped, typed, conformed orders",
+          "x": 120,
+          "y": 450,
+          "width": 320,
+          "height": 230,
+          "columns": "order_id string\ncustomer_id string\norder_status string\norder_total decimal\ncreated_at timestamp\nupdated_at timestamp",
+          "grain": "one row per order",
+          "primaryKey": "order_id",
+          "foreignKeys": "",
+          "timestamps": "created_at, updated_at",
+          "tests": "unique: order_id; not_null: order_id",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "table",
+            "layer": "silver",
+            "catalog": "main",
+            "schema": "silver",
+            "tableName": "orders",
+            "loadPattern": "merge",
+            "owner": "data-engineering"
+          }
+        },
+        {
+          "id": "lh_silver_customers",
+          "label": "silver.customers",
+          "type": "table",
+          "notes": "customer dimension with PII tokenization",
+          "x": 480,
+          "y": 450,
+          "width": 320,
+          "height": 230,
+          "columns": "customer_id string\nemail_hash string\nsegment string\ncreated_at timestamp\nupdated_at timestamp",
+          "grain": "one row per customer",
+          "primaryKey": "customer_id",
+          "foreignKeys": "",
+          "timestamps": "created_at, updated_at",
+          "tests": "unique: customer_id",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "table",
+            "layer": "silver",
+            "catalog": "main",
+            "schema": "silver",
+            "tableName": "customers",
+            "loadPattern": "merge/SCD2",
+            "owner": "data-engineering"
+          }
+        },
+        {
+          "id": "lh_gold_fct_orders",
+          "label": "gold.fct_orders",
+          "type": "table",
+          "notes": "order fact for analytics and ML features",
+          "x": 820,
+          "y": 300,
+          "width": 320,
+          "height": 250,
+          "columns": "order_key string\ncustomer_key string\ndate_key int\norder_total decimal\norder_status string",
+          "grain": "one row per order",
+          "primaryKey": "order_key",
+          "foreignKeys": "customer_key, date_key",
+          "timestamps": "",
+          "tests": "not_null: order_key; relationships: customer_key",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "table",
+            "layer": "gold",
+            "catalog": "main",
+            "schema": "gold",
+            "tableName": "fct_orders",
+            "loadPattern": "incremental",
+            "owner": "analytics"
+          }
+        },
+        {
+          "id": "lh_gold_dim_customer",
+          "label": "gold.dim_customer",
+          "type": "table",
+          "notes": "customer dimension for BI and ML",
+          "x": 820,
+          "y": 580,
+          "width": 300,
+          "height": 200,
+          "columns": "customer_key string\ncustomer_id string\nsegment string\nltv_band string",
+          "grain": "one row per customer",
+          "primaryKey": "customer_key",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "unique: customer_key",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "table",
+            "layer": "gold",
+            "catalog": "main",
+            "schema": "gold",
+            "tableName": "dim_customer",
+            "loadPattern": "table",
+            "owner": "analytics"
+          }
+        },
+        {
+          "id": "lh_catalog_main",
+          "label": "main catalog",
+          "type": "catalog",
+          "notes": "Unity Catalog: schemas, ACLs, masks, lineage",
+          "x": 1300,
+          "y": 200,
+          "width": 300,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "unity-catalog",
+            "objectKind": "catalog",
+            "owner": "data-governance",
+            "system": "Unity Catalog",
+            "coverage": "bronze, silver, gold",
+            "lineage": "OpenLineage from jobs",
+            "classification": "tag-based",
+            "accessPolicy": "RBAC + column masks"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "lh_e_bronze_orders_silver",
+          "from": "lh_bronze_orders",
+          "to": "lh_silver_orders",
+          "label": "cleanses",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "lh_e_bronze_events_silver",
+          "from": "lh_bronze_events",
+          "to": "lh_silver_orders",
+          "label": "enriches",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "lh_e_silver_orders_gold",
+          "from": "lh_silver_orders",
+          "to": "lh_gold_fct_orders",
+          "label": "aggregates",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "lh_e_silver_cust_gold",
+          "from": "lh_silver_customers",
+          "to": "lh_gold_dim_customer",
+          "label": "conforms",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "lh_e_catalog_bronze",
+          "from": "lh_catalog_main",
+          "to": "lh_bronze_orders",
+          "label": "governs",
+          "kind": "governs",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "lh_e_catalog_gold",
+          "from": "lh_catalog_main",
+          "to": "lh_gold_fct_orders",
+          "label": "governs",
+          "kind": "governs",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "lh_rel_medallion_flow",
+          "kind": "builds",
+          "from": "lh_bronze_orders",
+          "targets": [
+            {
+              "nodeId": "lh_silver_orders"
+            },
+            {
+              "nodeId": "lh_gold_fct_orders"
+            }
+          ],
+          "label": "medallion promotion path",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "medallion promotion path"
+          }
+        }
+      ]
+    },
+    "dlh_transform": {
+      "title": "ETL Curation & Quality Detail",
+      "nodes": [
+        {
+          "id": "xf_bronze_jobs",
+          "label": "Bronze Jobs",
+          "type": "area",
+          "notes": "Auto Loader and streaming ingest.",
+          "x": 80,
+          "y": 90,
+          "width": 400,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "transformation",
+            "platform": "databricks",
+            "scope": "task-group"
+          }
+        },
+        {
+          "id": "xf_silver_jobs",
+          "label": "Silver Jobs",
+          "type": "area",
+          "notes": "Cleansing, dedup, conform.",
+          "x": 530,
+          "y": 90,
+          "width": 400,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "transformation",
+            "platform": "databricks",
+            "scope": "task-group"
+          }
+        },
+        {
+          "id": "xf_gold_jobs",
+          "label": "Gold + dbt",
+          "type": "area",
+          "notes": "Marts, metrics, tests.",
+          "x": 980,
+          "y": 90,
+          "width": 620,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "semantic",
+            "platform": "dbt",
+            "scope": "project"
+          }
+        },
+        {
+          "id": "xf_autoloader",
+          "label": "job_bronze_autoloader",
+          "type": "transform",
+          "notes": "Auto Loader from S3 to bronze Delta",
+          "x": 120,
+          "y": 200,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "job",
+            "framework": "Spark Structured Streaming",
+            "buildMode": "triggered streaming",
+            "dependencies": "S3 landing",
+            "owner": "data-engineering"
+          }
+        },
+        {
+          "id": "xf_bronze_dq",
+          "label": "bronze_expectations",
+          "type": "quality",
+          "notes": "schema + completeness checks on bronze",
+          "x": 120,
+          "y": 420,
+          "width": 300,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "test",
+            "checks": "schema match, not_null keys, row count bounds",
+            "gate": "warn on bronze, block silver on critical",
+            "severity": "warn/fail",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "xf_silver_merge",
+          "label": "job_silver_conform",
+          "type": "transform",
+          "notes": "merge into silver with dedup + typing",
+          "x": 570,
+          "y": 200,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "job",
+            "framework": "Spark",
+            "buildMode": "incremental merge",
+            "dependencies": "bronze.orders, bronze.product_events",
+            "owner": "data-engineering"
+          }
+        },
+        {
+          "id": "xf_pii",
+          "label": "pii_tokenization",
+          "type": "transform",
+          "notes": "hash/tokenize PII before silver publish",
+          "x": 570,
+          "y": 420,
+          "width": 300,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "job",
+            "framework": "Spark",
+            "buildMode": "batch",
+            "dependencies": "silver.customers",
+            "owner": "data-engineering"
+          }
+        },
+        {
+          "id": "xf_gold_build",
+          "label": "job_gold_marts",
+          "type": "transform",
+          "notes": "build fct_orders, dim_customer, aggregates",
+          "x": 1020,
+          "y": 200,
+          "width": 280,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "job",
+            "framework": "Spark",
+            "buildMode": "incremental",
+            "dependencies": "silver layer",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "xf_dbt_marts",
+          "label": "dbt_gold_models",
+          "type": "table",
+          "notes": "semantic gold models and metrics",
+          "x": 1020,
+          "y": 420,
+          "width": 280,
+          "height": 180,
+          "columns": "model outputs for fct_orders, dim_customer, agg_daily_revenue",
+          "grain": "declared per model",
+          "primaryKey": "model grain keys",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "dbt tests: unique, not_null, relationships",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "mart",
+            "materialization": "incremental",
+            "modelLayer": "mart",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "xf_publish_gate",
+          "label": "publish_quality_gate",
+          "type": "quality",
+          "notes": "block gold publish on failed critical tests",
+          "x": 1360,
+          "y": 300,
+          "width": 280,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "test",
+            "checks": "freshness, uniqueness, volume, anomaly",
+            "gate": "block publish",
+            "severity": "fail critical",
+            "targetScope": "gold marts",
+            "owner": "data-platform",
+            "action": "halt DAG + notify"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "xf_e_auto_dq",
+          "from": "xf_autoloader",
+          "to": "xf_bronze_dq",
+          "label": "validated by",
+          "kind": "tests",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_auto_silver",
+          "from": "xf_autoloader",
+          "to": "xf_silver_merge",
+          "label": "feeds",
+          "kind": "loads",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_silver_pii",
+          "from": "xf_silver_merge",
+          "to": "xf_pii",
+          "label": "tokenizes",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_silver_gold",
+          "from": "xf_silver_merge",
+          "to": "xf_gold_build",
+          "label": "feeds",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_gold_dbt",
+          "from": "xf_gold_build",
+          "to": "xf_dbt_marts",
+          "label": "semantic layer",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_gate_gold",
+          "from": "xf_publish_gate",
+          "to": "xf_dbt_marts",
+          "label": "gates",
+          "kind": "tests",
+          "direction": "none",
+          "fromSide": "top",
+          "toSide": "bottom"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "xf_rel_jobs_layers",
+          "kind": "owns",
+          "from": "xf_autoloader",
+          "targets": [
+            {
+              "nodeId": "xf_silver_merge"
+            },
+            {
+              "nodeId": "xf_gold_build"
+            }
+          ],
+          "label": "bronze job owns downstream curation",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "bronze job owns downstream curation"
+          }
+        }
+      ]
+    },
+    "dlh_consumers": {
+      "title": "Analytics, BI & ML Consumers Detail",
+      "nodes": [
+        {
+          "id": "con_analytics",
+          "label": "Analytics & BI",
+          "type": "area",
+          "notes": "SQL and dashboard consumers.",
+          "x": 80,
+          "y": 90,
+          "width": 520,
+          "height": 540,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "semantic",
+            "platform": "tableau",
+            "scope": "workspace"
+          }
+        },
+        {
+          "id": "con_ml",
+          "label": "ML Platform",
+          "type": "area",
+          "notes": "Features, training, registry, serving.",
+          "x": 660,
+          "y": 90,
+          "width": 620,
+          "height": 540,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "semantic",
+            "platform": "databricks",
+            "scope": "workspace"
+          }
+        },
+        {
+          "id": "con_sql",
+          "label": "prod_sql_warehouse",
+          "type": "serve",
+          "notes": "serverless SQL warehouse for analysts",
+          "x": 120,
+          "y": 200,
+          "width": 280,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "warehouse",
+            "audience": "analysts",
+            "access": "SQL",
+            "refreshSla": "daily 07:00",
+            "criticality": "high",
+            "owner": "analytics"
+          }
+        },
+        {
+          "id": "con_exec_dash",
+          "label": "Executive Revenue Dashboard",
+          "type": "serve",
+          "notes": "revenue, orders, conversion KPIs",
+          "x": 120,
+          "y": 400,
+          "width": 300,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "tableau",
+            "objectKind": "dashboard",
+            "audience": "executives",
+            "access": "role-based BI",
+            "refreshSla": "daily 07:30",
+            "criticality": "high",
+            "owner": "analytics"
+          }
+        },
+        {
+          "id": "con_ops_dash",
+          "label": "Operations Health Dashboard",
+          "type": "serve",
+          "notes": "pipeline SLA, data quality, freshness",
+          "x": 400,
+          "y": 400,
+          "width": 280,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "looker",
+            "objectKind": "dashboard",
+            "audience": "data platform + ops",
+            "access": "role-based BI",
+            "refreshSla": "hourly",
+            "criticality": "medium",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "con_metrics",
+          "label": "Semantic Metrics",
+          "type": "metric",
+          "notes": "revenue, orders, conversion, LTV",
+          "x": 120,
+          "y": 600,
+          "width": 300,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "metric",
+            "definition": "approved business metrics",
+            "metricName": "revenue, orders, conversion, LTV",
+            "measure": "gold facts",
+            "calculationMethod": "sum/count/rate",
+            "timeGrain": "day/week/month",
+            "dimensions": "date, channel, segment, product",
+            "owner": "analytics"
+          }
+        },
+        {
+          "id": "con_features_offline",
+          "label": "offline_feature_table",
+          "type": "table",
+          "notes": "training features from gold marts",
+          "x": 700,
+          "y": 180,
+          "width": 300,
+          "height": 220,
+          "columns": "customer_key string\nfeature_* columns\nsnapshot_date date",
+          "grain": "one row per customer per snapshot_date",
+          "primaryKey": "customer_key, snapshot_date",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "not_null: customer_key; freshness <= 24h",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "feature-table",
+            "layer": "features",
+            "owner": "ML platform"
+          }
+        },
+        {
+          "id": "con_features_online",
+          "label": "online_feature_store",
+          "type": "serve",
+          "notes": "low-latency features for inference",
+          "x": 1040,
+          "y": 180,
+          "width": 280,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "feature-store",
+            "audience": "real-time inference",
+            "access": "Feature Store API",
+            "refreshSla": "hourly",
+            "criticality": "high",
+            "owner": "ML platform"
+          }
+        },
+        {
+          "id": "con_mlflow_reg",
+          "label": "model_registry",
+          "type": "serve",
+          "notes": "churn, LTV, recommendation models",
+          "x": 700,
+          "y": 450,
+          "width": 280,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "model-registry",
+            "audience": "data science",
+            "access": "MLflow UI + API",
+            "refreshSla": "on promotion",
+            "criticality": "high",
+            "owner": "ML platform"
+          }
+        },
+        {
+          "id": "con_endpoint",
+          "label": "churn_prediction_endpoint",
+          "type": "serve",
+          "notes": "REST endpoint for product integration",
+          "x": 1040,
+          "y": 450,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "serving-endpoint",
+            "audience": "product engineering",
+            "access": "REST API",
+            "refreshSla": "weekly retrain",
+            "criticality": "high",
+            "owner": "ML platform"
+          }
+        },
+        {
+          "id": "con_notebooks",
+          "label": "Data Science Notebooks",
+          "type": "serve",
+          "notes": "exploratory analysis on gold + features",
+          "x": 700,
+          "y": 660,
+          "width": 280,
+          "height": 140,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "notebook",
+            "audience": "data scientists",
+            "access": "workspace",
+            "refreshSla": "on demand",
+            "criticality": "low",
+            "owner": "data science"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "con_e_sql_exec",
+          "from": "con_sql",
+          "to": "con_exec_dash",
+          "label": "powers",
+          "kind": "serves",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "con_e_sql_ops",
+          "from": "con_sql",
+          "to": "con_ops_dash",
+          "label": "powers",
+          "kind": "serves",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "con_e_metrics_exec",
+          "from": "con_metrics",
+          "to": "con_exec_dash",
+          "label": "defines KPIs",
+          "kind": "materializes",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "con_e_offline_online",
+          "from": "con_features_offline",
+          "to": "con_features_online",
+          "label": "materializes",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "con_e_offline_mlflow",
+          "from": "con_features_offline",
+          "to": "con_mlflow_reg",
+          "label": "trains",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "con_e_mlflow_endpoint",
+          "from": "con_mlflow_reg",
+          "to": "con_endpoint",
+          "label": "deploys",
+          "kind": "publishes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "con_e_notebooks_features",
+          "from": "con_notebooks",
+          "to": "con_features_offline",
+          "label": "explores",
+          "kind": "queries",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "con_rel_ml_lifecycle",
+          "kind": "builds",
+          "from": "con_features_offline",
+          "targets": [
+            {
+              "nodeId": "con_mlflow_reg"
+            },
+            {
+              "nodeId": "con_endpoint"
+            }
+          ],
+          "label": "features feed ML lifecycle",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "features feed ML lifecycle"
+          }
+        }
+      ]
+    },
+    "dlh_governance": {
+      "title": "Governance & Operations Detail",
+      "nodes": [
+        {
+          "id": "gov_catalog_area",
+          "label": "Catalog & Lineage",
+          "type": "area",
+          "notes": "Discovery, glossary, lineage.",
+          "x": 80,
+          "y": 90,
+          "width": 500,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "governance",
+            "platform": "unity-catalog",
+            "scope": "catalog"
+          }
+        },
+        {
+          "id": "gov_security_area",
+          "label": "Security & Policy",
+          "type": "area",
+          "notes": "Access, masking, retention.",
+          "x": 630,
+          "y": 90,
+          "width": 480,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "governance",
+            "platform": "unity-catalog",
+            "scope": "policy"
+          }
+        },
+        {
+          "id": "gov_ops_area",
+          "label": "Monitoring & Incidents",
+          "type": "area",
+          "notes": "SLA monitors and alerting.",
+          "x": 1160,
+          "y": 90,
+          "width": 500,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "governance",
+            "platform": "monte-carlo",
+            "scope": "deployment"
+          }
+        },
+        {
+          "id": "gov_unity",
+          "label": "Unity Catalog",
+          "type": "catalog",
+          "notes": "schemas, tables, lineage, tags",
+          "x": 120,
+          "y": 200,
+          "width": 280,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "unity-catalog",
+            "objectKind": "catalog",
+            "owner": "data-governance",
+            "system": "Unity Catalog",
+            "coverage": "all medallion layers + features",
+            "lineage": "OpenLineage from Airflow + Databricks",
+            "classification": "glossary + tags",
+            "accessPolicy": "RBAC"
+          }
+        },
+        {
+          "id": "gov_glossary",
+          "label": "Business Glossary",
+          "type": "catalog",
+          "notes": "metric and entity definitions",
+          "x": 120,
+          "y": 430,
+          "width": 280,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "unity-catalog",
+            "objectKind": "glossary",
+            "owner": "data-governance",
+            "system": "Unity Catalog",
+            "coverage": "gold metrics + dimensions"
+          }
+        },
+        {
+          "id": "gov_lf",
+          "label": "Lake Formation Tags",
+          "type": "catalog",
+          "notes": "S3 LF-tags for landing zone access",
+          "x": 400,
+          "y": 200,
+          "width": 280,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "aws",
+            "objectKind": "policy",
+            "owner": "cloud security",
+            "system": "Lake Formation",
+            "coverage": "S3 raw landing",
+            "accessPolicy": "LF-tag based"
+          }
+        },
+        {
+          "id": "gov_masking",
+          "label": "Column Masks & Row Filters",
+          "type": "catalog",
+          "notes": "PII masking on silver/gold",
+          "x": 680,
+          "y": 200,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "unity-catalog",
+            "objectKind": "policy",
+            "owner": "security",
+            "system": "Unity Catalog",
+            "coverage": "PII columns in silver/gold",
+            "classification": "restricted",
+            "accessPolicy": "dynamic views + masks"
+          }
+        },
+        {
+          "id": "gov_retention",
+          "label": "Retention Policy",
+          "type": "catalog",
+          "notes": "lifecycle, legal hold, deletion",
+          "x": 680,
+          "y": 420,
+          "width": 300,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "unity-catalog",
+            "objectKind": "policy",
+            "owner": "legal + governance",
+            "system": "Unity Catalog",
+            "coverage": "all layers",
+            "retention": "bronze 7y, silver 3y, gold 5y"
+          }
+        },
+        {
+          "id": "gov_mc",
+          "label": "Monte Carlo Monitors",
+          "type": "monitor",
+          "notes": "freshness, volume, schema, custom SQL",
+          "x": 1200,
+          "y": 200,
+          "width": 300,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "monte-carlo",
+            "objectKind": "monitor",
+            "condition": "stale, volume anomaly, schema drift",
+            "severity": "warn/fail",
+            "owner": "data-platform",
+            "action": "Slack + PagerDuty",
+            "channel": "#data-alerts"
+          }
+        },
+        {
+          "id": "gov_job_monitor",
+          "label": "Databricks Job Alerts",
+          "type": "monitor",
+          "notes": "job failures, SLA breaches, cluster issues",
+          "x": 1200,
+          "y": 430,
+          "width": 300,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "monitor",
+            "condition": "job failure, run duration SLA",
+            "severity": "fail",
+            "owner": "data-platform",
+            "action": "page on-call",
+            "channel": "PagerDuty"
+          }
+        },
+        {
+          "id": "gov_incident",
+          "label": "Incident Runbook",
+          "type": "contract",
+          "notes": "escalation, backfill, comms templates",
+          "x": 1500,
+          "y": 300,
+          "width": 280,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "runbook",
+            "owner": "data-platform",
+            "schemaPolicy": "severity matrix",
+            "changePolicy": "reviewed quarterly",
+            "producer": "data-platform",
+            "consumer": "all data consumers",
+            "sla": "P1 ack 15m"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "gov_e_unity_glossary",
+          "from": "gov_unity",
+          "to": "gov_glossary",
+          "label": "documents",
+          "kind": "documents",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "gov_e_unity_mask",
+          "from": "gov_unity",
+          "to": "gov_masking",
+          "label": "enforces",
+          "kind": "secures",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "gov_e_lf_unity",
+          "from": "gov_lf",
+          "to": "gov_unity",
+          "label": "complements",
+          "kind": "governs",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "gov_e_mc_unity",
+          "from": "gov_mc",
+          "to": "gov_unity",
+          "label": "monitors",
+          "kind": "monitors",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "gov_e_job_mc",
+          "from": "gov_job_monitor",
+          "to": "gov_mc",
+          "label": "correlates",
+          "kind": "alerts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "gov_e_incident_mc",
+          "from": "gov_incident",
+          "to": "gov_mc",
+          "label": "escalates",
+          "kind": "documents",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "gov_rel_catalog_policy",
+          "kind": "governs",
+          "from": "gov_unity",
+          "targets": [
+            {
+              "nodeId": "gov_masking"
+            },
+            {
+              "nodeId": "gov_retention"
+            },
+            {
+              "nodeId": "gov_glossary"
+            }
+          ],
+          "label": "catalog governs policies",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "catalog governs policies"
+          }
+        }
+      ]
+    }
+  }
+}

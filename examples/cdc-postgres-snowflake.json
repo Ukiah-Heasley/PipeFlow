@@ -1,0 +1,1279 @@
+{
+  "schemaVersion": 2,
+  "title": "CDC Pipeline - PostgreSQL to Snowflake",
+  "nodes": [
+    {
+      "id": "cdc_sources",
+      "label": "Source Systems",
+      "type": "area",
+      "notes": "OLTP Postgres with inserts, updates, deletes; schema contract and ownership.",
+      "x": 60,
+      "y": 90,
+      "width": 420,
+      "height": 680,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "source",
+        "scope": "domain",
+        "owner": "backend engineering",
+        "freshness": "near-real-time CDC"
+      }
+    },
+    {
+      "id": "cdc_ingest",
+      "label": "CDC Ingestion",
+      "type": "area",
+      "notes": "Initial snapshot + log offset; Debezium/DMS to Snowpipe or Snowflake connector.",
+      "x": 530,
+      "y": 90,
+      "width": 500,
+      "height": 680,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "ingestion",
+        "platform": "aws",
+        "scope": "deployment",
+        "owner": "data-platform",
+        "sla": "CDC lag < 5 minutes"
+      }
+    },
+    {
+      "id": "cdc_raw",
+      "label": "Raw Changelog Layer",
+      "type": "area",
+      "notes": "Append-only raw changelog with op column, LSN, and load metadata for replay.",
+      "x": 1080,
+      "y": 90,
+      "width": 480,
+      "height": 680,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "warehouse",
+        "platform": "snowflake",
+        "scope": "database",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "cdc_transform",
+      "label": "Dedupe, Merge & Model",
+      "type": "area",
+      "notes": "Latest-state dedupe, idempotent merge, dbt staging/intermediate/marts.",
+      "x": 1600,
+      "y": 90,
+      "width": 560,
+      "height": 680,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "transformation",
+        "platform": "dbt",
+        "scope": "project",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "cdc_serve",
+      "label": "Serving & Reconciliation",
+      "type": "area",
+      "notes": "Finance-facing marts, operational dashboards, reconciliation checks.",
+      "x": 2200,
+      "y": 90,
+      "width": 480,
+      "height": 680,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "semantic",
+        "platform": "snowflake",
+        "scope": "schema",
+        "owner": "analytics + finance"
+      }
+    },
+    {
+      "id": "cdc_ops",
+      "label": "Quality & Operations",
+      "type": "area",
+      "notes": "Freshness, schema drift, tombstones, backfill runbooks, lineage.",
+      "x": 2720,
+      "y": 90,
+      "width": 500,
+      "height": 680,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "governance",
+        "platform": "monte-carlo",
+        "scope": "catalog",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "cdc_pg",
+      "label": "PostgreSQL OLTP",
+      "type": "source",
+      "notes": "orders, customers, subscriptions with updates and deletes",
+      "x": 100,
+      "y": 200,
+      "width": 300,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "postgres",
+        "objectKind": "database",
+        "owner": "backend engineering",
+        "access": "logical replication / Debezium",
+        "volume": "30M changes/day",
+        "freshness": "sub-minute CDC",
+        "schemaDrift": "migration-reviewed",
+        "sensitivity": "customer PII"
+      }
+    },
+    {
+      "id": "cdc_contract",
+      "label": "CDC Contract",
+      "type": "contract",
+      "notes": "PK, LSN, op semantics, tombstone policy",
+      "x": 100,
+      "y": 400,
+      "width": 300,
+      "height": 130,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "schema-contract",
+        "owner": "data-platform",
+        "schemaPolicy": "PK + commit_ts + op required",
+        "changePolicy": "additive preferred; breaking needs review",
+        "producer": "backend",
+        "consumer": "warehouse",
+        "sensitivity": "PII",
+        "sla": "CDC within 5m"
+      }
+    },
+    {
+      "id": "cdc_debezium",
+      "label": "Debezium / DMS CDC",
+      "type": "ingest",
+      "notes": "snapshot + continuous log capture to staging",
+      "x": 580,
+      "y": 210,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "connector",
+        "schedule": "continuous",
+        "retryPolicy": "connector restart from LSN",
+        "replay": "full snapshot + changelog replay",
+        "idempotencyKey": "pk + lsn",
+        "failureMode": "replication lag alert"
+      }
+    },
+    {
+      "id": "cdc_snowpipe",
+      "label": "Snowpipe / Streaming Load",
+      "type": "ingest",
+      "notes": "micro-batch load of CDC files into raw changelog",
+      "x": 580,
+      "y": 410,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "pipe",
+        "schedule": "near-real-time",
+        "retryPolicy": "Snowpipe auto-retry",
+        "replay": "reload from S3 stage by prefix",
+        "idempotencyKey": "pk + lsn + op",
+        "failureMode": "pipe error notification"
+      }
+    },
+    {
+      "id": "cdc_airflow",
+      "label": "Airflow CDC DAG",
+      "type": "orchestrate",
+      "notes": "monitors lag, triggers backfill, runs dbt publish gate",
+      "x": 580,
+      "y": 600,
+      "width": 300,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "dag",
+        "dagId": "cdc_publish_pipeline",
+        "schedule": "every 15m + daily reconcile",
+        "catchup": "backfill DAG for LSN ranges",
+        "maxActiveRuns": "1",
+        "defaultRetries": "2",
+        "owner": "data-platform",
+        "sla": "08:00 finance publish"
+      }
+    },
+    {
+      "id": "cdc_raw_changelog",
+      "label": "RAW_CDC Changelog",
+      "type": "store",
+      "notes": "append-only changelog: insert/update/delete ops",
+      "x": 1120,
+      "y": 220,
+      "width": 300,
+      "height": 170,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "table",
+        "layer": "raw",
+        "database": "RAW_DB",
+        "schema": "CDC",
+        "loadPattern": "append-only",
+        "partitioning": "ingest_date",
+        "retention": "full changelog for replay",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "cdc_raw_stage",
+      "label": "S3 CDC Stage",
+      "type": "store",
+      "notes": "immutable CDC files for replay and audit",
+      "x": 1120,
+      "y": 440,
+      "width": 280,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "layer": "raw landing",
+        "loadPattern": "append-only",
+        "partitioning": "table/date",
+        "retention": "90d hot + archive",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "cdc_dedupe",
+      "label": "Latest-State Dedupe",
+      "type": "transform",
+      "notes": "window by PK + LSN; resolve insert/update/delete",
+      "x": 1640,
+      "y": 210,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "task",
+        "framework": "SQL/dbt",
+        "buildMode": "incremental merge",
+        "dependencies": "raw changelog",
+        "owner": "data-engineering"
+      }
+    },
+    {
+      "id": "cdc_stg",
+      "label": "dbt Staging Models",
+      "type": "table",
+      "notes": "cast, rename, tombstone filter, type conform",
+      "x": 1640,
+      "y": 410,
+      "width": 260,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "staging",
+        "materialization": "incremental",
+        "modelLayer": "staging",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "cdc_marts",
+      "label": "dbt Marts",
+      "type": "table",
+      "notes": "current-state facts/dims + daily snapshots",
+      "x": 1920,
+      "y": 310,
+      "width": 260,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "mart",
+        "materialization": "incremental/table",
+        "modelLayer": "mart",
+        "owner": "analytics"
+      }
+    },
+    {
+      "id": "cdc_snapshots",
+      "label": "dbt Snapshots (SCD2)",
+      "type": "table",
+      "notes": "historical customer/subscription attributes",
+      "x": 1920,
+      "y": 510,
+      "width": 260,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "snapshot",
+        "layer": "snapshot",
+        "strategy": "timestamp",
+        "uniqueKey": "entity_id",
+        "updatedAt": "updated_at",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "cdc_quality",
+      "label": "CDC Quality Gates",
+      "type": "quality",
+      "notes": "LSN gaps, tombstone coverage, PK uniqueness, row count reconcile",
+      "x": 1640,
+      "y": 600,
+      "width": 280,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "test",
+        "checks": "freshness, unique PK, op distribution, delete propagation",
+        "gate": "block marts on critical failures",
+        "severity": "fail finance-facing",
+        "targetScope": "cdc pipeline",
+        "owner": "data-platform",
+        "action": "halt publish + investigate LSN gap"
+      }
+    },
+    {
+      "id": "cdc_finance",
+      "label": "Finance Revenue Mart",
+      "type": "table",
+      "notes": "invoice-aligned revenue for finance dashboards",
+      "x": 2240,
+      "y": 220,
+      "width": 300,
+      "height": 170,
+      "columns": "date_key int\nrevenue number\norder_count number\nrecognized_revenue number",
+      "grain": "one row per day",
+      "primaryKey": "date_key",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "not_null: date_key; reconcile to Postgres daily snapshot",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "table",
+        "layer": "mart",
+        "owner": "finance analytics",
+        "sensitivity": "financial"
+      }
+    },
+    {
+      "id": "cdc_reconcile",
+      "label": "Source Reconciliation",
+      "type": "quality",
+      "notes": "compare warehouse counts/sums to Postgres snapshots",
+      "x": 2240,
+      "y": 440,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "test",
+        "checks": "row count + revenue sum reconcile",
+        "gate": "warn/fail by threshold",
+        "severity": "fail >0.1% variance",
+        "targetScope": "finance marts",
+        "owner": "finance analytics",
+        "action": "open incident + restatement review"
+      }
+    },
+    {
+      "id": "cdc_bi",
+      "label": "Operational BI",
+      "type": "serve",
+      "notes": "ops dashboards on current-state tables",
+      "x": 2240,
+      "y": 630,
+      "width": 280,
+      "height": 120,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "looker",
+        "objectKind": "dashboard",
+        "audience": "ops + product",
+        "access": "role-based BI",
+        "refreshSla": "hourly",
+        "criticality": "medium",
+        "owner": "analytics"
+      }
+    },
+    {
+      "id": "cdc_monitor",
+      "label": "Lag & Schema Monitors",
+      "type": "monitor",
+      "notes": "CDC lag, schema drift, pipe errors, test failures",
+      "x": 2760,
+      "y": 220,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "monte-carlo",
+        "objectKind": "monitor",
+        "condition": "replication lag, schema drift, volume anomaly",
+        "severity": "warn/fail",
+        "owner": "data-platform",
+        "action": "page on-call",
+        "channel": "Slack + PagerDuty"
+      }
+    },
+    {
+      "id": "cdc_backfill",
+      "label": "Backfill Runbook",
+      "type": "contract",
+      "notes": "partition/LSN-range replay without double-counting",
+      "x": 2760,
+      "y": 420,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "runbook",
+        "owner": "data-platform",
+        "schemaPolicy": "idempotent merge by PK+LSN",
+        "changePolicy": "versioned business logic",
+        "producer": "data-platform",
+        "consumer": "all downstream",
+        "sla": "P1 ack 15m"
+      }
+    },
+    {
+      "id": "cdc_lineage",
+      "label": "Lineage Catalog",
+      "type": "catalog",
+      "notes": "source → changelog → marts → dashboards",
+      "x": 2760,
+      "y": 610,
+      "width": 280,
+      "height": 130,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "datahub",
+        "objectKind": "catalog",
+        "owner": "data-governance",
+        "system": "DataHub",
+        "coverage": "CDC tables, dbt models, dashboards",
+        "lineage": "end-to-end CDC lineage"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "cdc_e_pg_deb",
+      "from": "cdc_pg",
+      "to": "cdc_debezium",
+      "label": "logical repl",
+      "kind": "cdc",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_contract_pg",
+      "from": "cdc_contract",
+      "to": "cdc_pg",
+      "label": "governs",
+      "kind": "contracts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_deb_stage",
+      "from": "cdc_debezium",
+      "to": "cdc_raw_stage",
+      "label": "writes",
+      "kind": "write",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_stage_pipe",
+      "from": "cdc_raw_stage",
+      "to": "cdc_snowpipe",
+      "label": "files",
+      "kind": "file",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_pipe_changelog",
+      "from": "cdc_snowpipe",
+      "to": "cdc_raw_changelog",
+      "label": "loads",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_airflow_deb",
+      "from": "cdc_airflow",
+      "to": "cdc_debezium",
+      "label": "monitors",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "cdc_e_changelog_dedupe",
+      "from": "cdc_raw_changelog",
+      "to": "cdc_dedupe",
+      "label": "dedupe",
+      "kind": "read",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_dedupe_stg",
+      "from": "cdc_dedupe",
+      "to": "cdc_stg",
+      "label": "cleanses",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_stg_marts",
+      "from": "cdc_stg",
+      "to": "cdc_marts",
+      "label": "materializes",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_stg_snap",
+      "from": "cdc_stg",
+      "to": "cdc_snapshots",
+      "label": "history",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_quality_marts",
+      "from": "cdc_quality",
+      "to": "cdc_marts",
+      "label": "gates",
+      "kind": "tests",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_marts_finance",
+      "from": "cdc_marts",
+      "to": "cdc_finance",
+      "label": "feeds",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_reconcile_finance",
+      "from": "cdc_reconcile",
+      "to": "cdc_finance",
+      "label": "validates",
+      "kind": "tests",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_finance_bi",
+      "from": "cdc_finance",
+      "to": "cdc_bi",
+      "label": "serves",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_monitor_changelog",
+      "from": "cdc_monitor",
+      "to": "cdc_raw_changelog",
+      "label": "monitors",
+      "kind": "monitors",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_backfill_changelog",
+      "from": "cdc_backfill",
+      "to": "cdc_raw_changelog",
+      "label": "replay",
+      "kind": "documents",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cdc_e_lineage_marts",
+      "from": "cdc_lineage",
+      "to": "cdc_marts",
+      "label": "catalogs",
+      "kind": "catalogs",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "cdc_rel_contract",
+      "kind": "contracts",
+      "from": "cdc_contract",
+      "targets": [
+        {
+          "nodeId": "cdc_pg"
+        }
+      ],
+      "label": "contract covers OLTP",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "contract covers OLTP"
+      }
+    },
+    {
+      "id": "cdc_rel_dbt",
+      "kind": "owns",
+      "from": "cdc_transform",
+      "targets": [
+        {
+          "nodeId": "cdc_stg"
+        },
+        {
+          "nodeId": "cdc_marts"
+        },
+        {
+          "nodeId": "cdc_snapshots"
+        },
+        {
+          "nodeId": "cdc_quality"
+        }
+      ],
+      "label": "dbt owns modeling",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "dbt owns modeling"
+      }
+    },
+    {
+      "id": "cdc_rel_ops",
+      "kind": "monitors",
+      "from": "cdc_ops",
+      "targets": [
+        {
+          "nodeId": "cdc_monitor"
+        },
+        {
+          "nodeId": "cdc_backfill"
+        },
+        {
+          "nodeId": "cdc_lineage"
+        }
+      ],
+      "label": "ops covers pipeline",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "ops covers pipeline"
+      }
+    }
+  ],
+  "boards": {
+    "cdc_sources": {
+      "title": "OLTP Source Detail",
+      "nodes": [
+        {
+          "id": "cdc_src_tables",
+          "label": "Source Tables",
+          "type": "area",
+          "notes": "Mutable entities with delete semantics.",
+          "x": 80,
+          "y": 80,
+          "width": 700,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "source",
+            "scope": "domain"
+          }
+        },
+        {
+          "id": "cdc_src_contract",
+          "label": "CDC Schema Contract",
+          "type": "contract",
+          "notes": "PK, updated_at, soft-delete flag, migration policy",
+          "x": 820,
+          "y": 120,
+          "width": 340,
+          "height": 200,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "schema-contract",
+            "owner": "data-platform",
+            "schemaPolicy": "PK required; prefer updated_at watermark",
+            "changePolicy": "additive columns OK",
+            "producer": "backend",
+            "consumer": "CDC pipeline",
+            "sla": "schema changes announced 1 week ahead"
+          }
+        },
+        {
+          "id": "cdc_src_orders",
+          "label": "orders",
+          "type": "table",
+          "notes": "mutable order state with cancellations",
+          "x": 120,
+          "y": 170,
+          "width": 300,
+          "height": 230,
+          "columns": "order_id uuid\ncustomer_id uuid\nstatus text\namount numeric\nupdated_at timestamptz\ndeleted_at timestamptz",
+          "grain": "one row per order",
+          "primaryKey": "order_id",
+          "foreignKeys": "",
+          "timestamps": "created_at, updated_at, deleted_at",
+          "tests": "not_null: order_id; not_null: updated_at",
+          "parentId": "",
+          "details": {
+            "platform": "postgres",
+            "objectKind": "table",
+            "layer": "source",
+            "owner": "commerce",
+            "sensitivity": "PII"
+          }
+        },
+        {
+          "id": "cdc_src_customers",
+          "label": "customers",
+          "type": "table",
+          "notes": "customer master with updates",
+          "x": 460,
+          "y": 170,
+          "width": 280,
+          "height": 220,
+          "columns": "customer_id uuid\nemail text\nplan text\nupdated_at timestamptz",
+          "grain": "one row per customer",
+          "primaryKey": "customer_id",
+          "foreignKeys": "",
+          "timestamps": "updated_at",
+          "tests": "unique: customer_id",
+          "parentId": "",
+          "details": {
+            "platform": "postgres",
+            "objectKind": "table",
+            "layer": "source",
+            "owner": "commerce",
+            "sensitivity": "PII"
+          }
+        },
+        {
+          "id": "cdc_src_subs",
+          "label": "subscriptions",
+          "type": "table",
+          "notes": "subscription lifecycle incl. churn deletes",
+          "x": 120,
+          "y": 440,
+          "width": 300,
+          "height": 200,
+          "columns": "subscription_id uuid\ncustomer_id uuid\nstatus text\nmrr numeric\nupdated_at timestamptz",
+          "grain": "one row per subscription",
+          "primaryKey": "subscription_id",
+          "foreignKeys": "customer_id",
+          "timestamps": "updated_at",
+          "tests": "not_null: subscription_id",
+          "parentId": "",
+          "details": {
+            "platform": "postgres",
+            "objectKind": "table",
+            "layer": "source",
+            "owner": "billing"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "cdc_src_e_orders",
+          "from": "cdc_src_orders",
+          "to": "cdc_src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "cdc_src_e_cust",
+          "from": "cdc_src_customers",
+          "to": "cdc_src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "cdc_src_e_subs",
+          "from": "cdc_src_subs",
+          "to": "cdc_src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "cdc_src_rel",
+          "kind": "contracts",
+          "from": "cdc_src_contract",
+          "targets": [
+            {
+              "nodeId": "cdc_src_orders"
+            },
+            {
+              "nodeId": "cdc_src_customers"
+            },
+            {
+              "nodeId": "cdc_src_subs"
+            }
+          ],
+          "label": "contract covers tables",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "contract covers tables"
+          }
+        }
+      ]
+    },
+    "cdc_raw": {
+      "title": "Raw Changelog Detail",
+      "nodes": [
+        {
+          "id": "cdc_raw_orders_log",
+          "label": "raw.cdc_orders",
+          "type": "table",
+          "notes": "append-only changelog with op + LSN metadata",
+          "x": 120,
+          "y": 150,
+          "width": 360,
+          "height": 280,
+          "columns": "order_id string\npayload variant\nop string\nlsn number\nsource_ts timestamp\n_ingested_at timestamp",
+          "grain": "one row per CDC change",
+          "primaryKey": "order_id, lsn",
+          "foreignKeys": "",
+          "timestamps": "source_ts, _ingested_at",
+          "tests": "not_null: order_id; not_null: lsn; accepted_values: op in (c,u,d)",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "raw",
+            "database": "RAW_DB",
+            "schema": "CDC",
+            "tableName": "ORDERS_LOG",
+            "loadPattern": "append-only",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "cdc_raw_customers_log",
+          "label": "raw.cdc_customers",
+          "type": "table",
+          "notes": "customer changelog incl. tombstones",
+          "x": 520,
+          "y": 150,
+          "width": 340,
+          "height": 260,
+          "columns": "customer_id string\npayload variant\nop string\nlsn number\n_ingested_at timestamp",
+          "grain": "one row per CDC change",
+          "primaryKey": "customer_id, lsn",
+          "foreignKeys": "",
+          "timestamps": "_ingested_at",
+          "tests": "not_null: customer_id; not_null: lsn",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "raw",
+            "database": "RAW_DB",
+            "schema": "CDC",
+            "tableName": "CUSTOMERS_LOG",
+            "loadPattern": "append-only",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "cdc_raw_meta",
+          "label": "Load Metadata Columns",
+          "type": "contract",
+          "notes": "_ingested_at, _batch_id, _file, schema_version",
+          "x": 120,
+          "y": 480,
+          "width": 400,
+          "height": 140,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "schema-contract",
+            "owner": "data-platform",
+            "schemaPolicy": "audit columns required on all raw tables",
+            "changePolicy": "immutable raw except compliance delete",
+            "producer": "ingest",
+            "consumer": "replay jobs"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "cdc_raw_e_meta_orders",
+          "from": "cdc_raw_meta",
+          "to": "cdc_raw_orders_log",
+          "label": "documents",
+          "kind": "documents",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "cdc_raw_e_meta_cust",
+          "from": "cdc_raw_meta",
+          "to": "cdc_raw_customers_log",
+          "label": "documents",
+          "kind": "documents",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    },
+    "cdc_transform": {
+      "title": "Dedupe & dbt Detail",
+      "nodes": [
+        {
+          "id": "cdc_xf_dedupe_sql",
+          "label": "dedupe_latest_state",
+          "type": "transform",
+          "notes": "ROW_NUMBER by PK ORDER BY lsn DESC; filter latest op != delete",
+          "x": 100,
+          "y": 180,
+          "width": 320,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "framework": "SQL",
+            "buildMode": "incremental merge",
+            "dependencies": "raw.cdc_*",
+            "owner": "data-engineering"
+          }
+        },
+        {
+          "id": "cdc_xf_stg_orders",
+          "label": "stg_orders",
+          "type": "table",
+          "notes": "typed current-state orders excluding tombstones",
+          "x": 100,
+          "y": 420,
+          "width": 300,
+          "height": 220,
+          "columns": "order_id string\ncustomer_id string\nstatus string\namount number\nupdated_at timestamp",
+          "grain": "one row per order",
+          "primaryKey": "order_id",
+          "foreignKeys": "",
+          "timestamps": "updated_at",
+          "tests": "unique: order_id; not_null: order_id",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "staging",
+            "materialization": "incremental",
+            "modelLayer": "staging",
+            "uniqueKey": "order_id",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "cdc_xf_fct_revenue",
+          "label": "fct_daily_revenue",
+          "type": "table",
+          "notes": "finance grain: one row per order per day",
+          "x": 460,
+          "y": 300,
+          "width": 320,
+          "height": 240,
+          "columns": "order_id string\ndate_key int\nrevenue number\nis_cancelled boolean",
+          "grain": "one row per order per day",
+          "primaryKey": "order_id, date_key",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "not_null: order_id; relationships: customer_id",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "mart",
+            "materialization": "incremental",
+            "modelLayer": "mart",
+            "owner": "finance analytics"
+          }
+        },
+        {
+          "id": "cdc_xf_delete_policy",
+          "label": "Delete Propagation Policy",
+          "type": "contract",
+          "notes": "tombstones remove from current-state; retained in changelog",
+          "x": 460,
+          "y": 580,
+          "width": 340,
+          "height": 140,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "schema-contract",
+            "owner": "analytics engineering",
+            "schemaPolicy": "op=d removes from marts; changelog preserved",
+            "changePolicy": "metric restatement if delete arrives late",
+            "producer": "CDC pipeline",
+            "consumer": "finance marts"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "cdc_xf_e_dedupe_stg",
+          "from": "cdc_xf_dedupe_sql",
+          "to": "cdc_xf_stg_orders",
+          "label": "produces",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "cdc_xf_e_stg_fct",
+          "from": "cdc_xf_stg_orders",
+          "to": "cdc_xf_fct_revenue",
+          "label": "aggregates",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "cdc_xf_e_policy_fct",
+          "from": "cdc_xf_delete_policy",
+          "to": "cdc_xf_fct_revenue",
+          "label": "governs",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    }
+  }
+}

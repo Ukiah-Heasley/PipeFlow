@@ -1,0 +1,1178 @@
+{
+  "schemaVersion": 2,
+  "title": "Clickstream Event Pipeline - Product Analytics",
+  "nodes": [
+    {
+      "id": "evt_sources",
+      "label": "Event Producers",
+      "type": "area",
+      "notes": "Web/mobile apps emit JSON events; schema registry contract.",
+      "x": 60,
+      "y": 90,
+      "width": 400,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "source",
+        "scope": "domain",
+        "owner": "product engineering",
+        "freshness": "real-time"
+      }
+    },
+    {
+      "id": "evt_ingest",
+      "label": "Collection & Buffer",
+      "type": "area",
+      "notes": "SDK → collector → Kafka/MSK with schema validation.",
+      "x": 500,
+      "y": 90,
+      "width": 480,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "ingestion",
+        "platform": "kafka",
+        "scope": "deployment",
+        "owner": "data-platform",
+        "sla": "p99 ingest < 30s"
+      }
+    },
+    {
+      "id": "evt_raw",
+      "label": "Durable Raw Log",
+      "type": "area",
+      "notes": "Append-only event log on Kafka + S3 for replay.",
+      "x": 1020,
+      "y": 90,
+      "width": 460,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "warehouse",
+        "platform": "aws",
+        "scope": "layer",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "evt_transform",
+      "label": "Validation & Modeling",
+      "type": "area",
+      "notes": "Dedupe, late data policy, sessions, funnels, retention models.",
+      "x": 1520,
+      "y": 90,
+      "width": 540,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "transformation",
+        "platform": "dbt",
+        "scope": "project",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "evt_serve",
+      "label": "Product Analytics",
+      "type": "area",
+      "notes": "Activation, funnel, retention dashboards and semantic metrics.",
+      "x": 2100,
+      "y": 90,
+      "width": 460,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "semantic",
+        "platform": "looker",
+        "scope": "workspace",
+        "owner": "product analytics"
+      }
+    },
+    {
+      "id": "evt_ops",
+      "label": "Quality & Late Data",
+      "type": "area",
+      "notes": "Event contract enforcement, quarantine, allowed lateness, monitors.",
+      "x": 2600,
+      "y": 90,
+      "width": 480,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "governance",
+        "platform": "monte-carlo",
+        "scope": "catalog",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "evt_web",
+      "label": "Web / Mobile Apps",
+      "type": "source",
+      "notes": "page views, clicks, signups, feature usage",
+      "x": 100,
+      "y": 210,
+      "width": 280,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "kafka",
+        "objectKind": "topic",
+        "owner": "product engineering",
+        "access": "analytics SDK",
+        "volume": "80M events/day",
+        "freshness": "real-time",
+        "schemaDrift": "schema registry",
+        "sensitivity": "behavioral"
+      }
+    },
+    {
+      "id": "evt_registry",
+      "label": "Schema Registry",
+      "type": "contract",
+      "notes": "Avro/JSON schema versions for event types",
+      "x": 100,
+      "y": 400,
+      "width": 280,
+      "height": 130,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "schema-contract",
+        "owner": "data-platform",
+        "schemaPolicy": "event_id, event_name, event_ts, user_id required",
+        "changePolicy": "backward-compatible evolution",
+        "producer": "product",
+        "consumer": "stream processors",
+        "sla": "breaking changes versioned"
+      }
+    },
+    {
+      "id": "evt_collector",
+      "label": "Event Collector API",
+      "type": "ingest",
+      "notes": "validate, enrich, forward to Kafka",
+      "x": 540,
+      "y": 210,
+      "width": 280,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "kafka",
+        "objectKind": "connector",
+        "schedule": "continuous",
+        "retryPolicy": "client retry + server 429",
+        "replay": "client resend with event_id",
+        "idempotencyKey": "event_id",
+        "failureMode": "429 rate limit"
+      }
+    },
+    {
+      "id": "evt_msk",
+      "label": "Amazon MSK",
+      "type": "store",
+      "notes": "durable ordered event log with retention",
+      "x": 540,
+      "y": 400,
+      "width": 280,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "kafka",
+        "objectKind": "topic",
+        "layer": "raw landing",
+        "loadPattern": "append-only",
+        "partitioning": "user_id hash",
+        "retention": "14d hot + S3 archive",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "evt_firehose",
+      "label": "Firehose → S3 Archive",
+      "type": "ingest",
+      "notes": "long-term immutable raw event archive",
+      "x": 540,
+      "y": 590,
+      "width": 280,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "stream",
+        "schedule": "continuous",
+        "retryPolicy": "Firehose retry",
+        "replay": "reprocess S3 prefix",
+        "idempotencyKey": "event_id",
+        "failureMode": "DLQ to quarantine bucket"
+      }
+    },
+    {
+      "id": "evt_s3_raw",
+      "label": "S3 Raw Events",
+      "type": "store",
+      "notes": "partitioned by event_date for replay",
+      "x": 1060,
+      "y": 230,
+      "width": 280,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "layer": "raw landing",
+        "partitioning": "event_date/event_name",
+        "retention": "2y",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "evt_quarantine",
+      "label": "Quarantine Bucket",
+      "type": "store",
+      "notes": "invalid schema, missing keys, bad timestamps",
+      "x": 1060,
+      "y": 440,
+      "width": 280,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "layer": "quarantine",
+        "loadPattern": "append",
+        "retention": "30d",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "evt_stream_proc",
+      "label": "Flink / Spark Streaming",
+      "type": "transform",
+      "notes": "parse, validate, dedupe by event_id",
+      "x": 1060,
+      "y": 630,
+      "width": 300,
+      "height": 130,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "job",
+        "framework": "Flink/Spark Streaming",
+        "buildMode": "micro-batch",
+        "dependencies": "MSK, schema registry",
+        "owner": "data-engineering"
+      }
+    },
+    {
+      "id": "evt_stg",
+      "label": "stg_events",
+      "type": "table",
+      "notes": "cleaned events: event_time vs ingest_time",
+      "x": 1560,
+      "y": 210,
+      "width": 260,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "staging",
+        "materialization": "incremental",
+        "modelLayer": "staging",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "evt_sessions",
+      "label": "int_sessions",
+      "type": "table",
+      "notes": "30-min inactivity sessionization",
+      "x": 1560,
+      "y": 400,
+      "width": 260,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "intermediate",
+        "materialization": "incremental",
+        "modelLayer": "intermediate",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "evt_funnel",
+      "label": "mart_activation_funnel",
+      "type": "table",
+      "notes": "signup → activate → habit funnel steps",
+      "x": 1820,
+      "y": 280,
+      "width": 280,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "mart",
+        "materialization": "table",
+        "modelLayer": "mart",
+        "owner": "product analytics"
+      }
+    },
+    {
+      "id": "evt_retention",
+      "label": "mart_weekly_retention",
+      "type": "table",
+      "notes": "cohort retention by signup week",
+      "x": 1820,
+      "y": 480,
+      "width": 280,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "mart",
+        "materialization": "table",
+        "modelLayer": "mart",
+        "owner": "product analytics"
+      }
+    },
+    {
+      "id": "evt_identity",
+      "label": "Identity Stitching",
+      "type": "transform",
+      "notes": "anonymous_id → user_id mapping with PIT rules",
+      "x": 1560,
+      "y": 600,
+      "width": 280,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "framework": "SQL",
+        "buildMode": "incremental",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "evt_metrics",
+      "label": "Product Metrics",
+      "type": "metric",
+      "notes": "activation rate, DAU, funnel conversion, W1 retention",
+      "x": 2140,
+      "y": 230,
+      "width": 300,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "metric",
+        "definition": "approved product metrics",
+        "metricName": "activation, DAU, funnel_conv, w1_retention",
+        "measure": "event facts",
+        "calculationMethod": "count/distinct/rate",
+        "timeGrain": "day/week",
+        "dimensions": "platform, channel, cohort",
+        "owner": "product analytics"
+      }
+    },
+    {
+      "id": "evt_dashboard",
+      "label": "Product Analytics Dashboard",
+      "type": "serve",
+      "notes": "activation, funnel, retention for PMs",
+      "x": 2140,
+      "y": 440,
+      "width": 300,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "looker",
+        "objectKind": "dashboard",
+        "audience": "PMs + growth",
+        "access": "role-based BI",
+        "refreshSla": "hourly by 08:00",
+        "criticality": "high",
+        "owner": "product analytics"
+      }
+    },
+    {
+      "id": "evt_late_policy",
+      "label": "Late Arrival Policy",
+      "type": "contract",
+      "notes": "3-day allowed lateness; event_time vs received_time",
+      "x": 2640,
+      "y": 220,
+      "width": 300,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "freshness-sla",
+        "owner": "data-platform",
+        "schemaPolicy": "event_ts required; late window 72h",
+        "changePolicy": "re-open partitions for late events",
+        "producer": "apps",
+        "consumer": "marts",
+        "sla": "95% events within 1h"
+      }
+    },
+    {
+      "id": "evt_dq",
+      "label": "Event Quality Monitors",
+      "type": "quality",
+      "notes": "volume, null rate, schema drift, duplicate event_id",
+      "x": 2640,
+      "y": 430,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "monte-carlo",
+        "objectKind": "monitor",
+        "checks": "volume anomaly, duplicate event_id, schema drift",
+        "gate": "quarantine invalid events",
+        "severity": "warn/fail",
+        "targetScope": "stg_events",
+        "owner": "data-platform",
+        "action": "route to quarantine + alert"
+      }
+    },
+    {
+      "id": "evt_replay",
+      "label": "Replay Job",
+      "type": "orchestrate",
+      "notes": "reprocess S3 prefix after logic/schema fix",
+      "x": 2640,
+      "y": 630,
+      "width": 280,
+      "height": 130,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "dag",
+        "dagId": "event_replay_by_date",
+        "schedule": "on-demand",
+        "catchup": "true for date range",
+        "owner": "data-platform",
+        "sla": "backfill within 24h of request"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "evt_e_web_collector",
+      "from": "evt_web",
+      "to": "evt_collector",
+      "label": "emit",
+      "kind": "event",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_registry_collector",
+      "from": "evt_registry",
+      "to": "evt_collector",
+      "label": "validates",
+      "kind": "contracts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_collector_msk",
+      "from": "evt_collector",
+      "to": "evt_msk",
+      "label": "publish",
+      "kind": "stream",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_msk_firehose",
+      "from": "evt_msk",
+      "to": "evt_firehose",
+      "label": "archive",
+      "kind": "stream",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_firehose_s3",
+      "from": "evt_firehose",
+      "to": "evt_s3_raw",
+      "label": "lands",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_msk_proc",
+      "from": "evt_msk",
+      "to": "evt_stream_proc",
+      "label": "consumes",
+      "kind": "stream",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_proc_quarantine",
+      "from": "evt_stream_proc",
+      "to": "evt_quarantine",
+      "label": "invalid",
+      "kind": "write",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_proc_stg",
+      "from": "evt_stream_proc",
+      "to": "evt_stg",
+      "label": "cleanses",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_stg_sessions",
+      "from": "evt_stg",
+      "to": "evt_sessions",
+      "label": "sessionize",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_stg_identity",
+      "from": "evt_stg",
+      "to": "evt_identity",
+      "label": "stitch",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_sessions_funnel",
+      "from": "evt_sessions",
+      "to": "evt_funnel",
+      "label": "funnel",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_sessions_retention",
+      "from": "evt_sessions",
+      "to": "evt_retention",
+      "label": "cohorts",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_funnel_metrics",
+      "from": "evt_funnel",
+      "to": "evt_metrics",
+      "label": "defines",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_metrics_dash",
+      "from": "evt_metrics",
+      "to": "evt_dashboard",
+      "label": "serves",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_late_stg",
+      "from": "evt_late_policy",
+      "to": "evt_stg",
+      "label": "governs",
+      "kind": "contracts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_dq_stg",
+      "from": "evt_dq",
+      "to": "evt_stg",
+      "label": "monitors",
+      "kind": "monitors",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "evt_e_replay_s3",
+      "from": "evt_replay",
+      "to": "evt_s3_raw",
+      "label": "replays",
+      "kind": "batch",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "evt_rel_registry",
+      "kind": "contracts",
+      "from": "evt_registry",
+      "targets": [
+        {
+          "nodeId": "evt_web"
+        }
+      ],
+      "label": "registry governs events",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "registry governs events"
+      }
+    },
+    {
+      "id": "evt_rel_model",
+      "kind": "owns",
+      "from": "evt_transform",
+      "targets": [
+        {
+          "nodeId": "evt_stg"
+        },
+        {
+          "nodeId": "evt_sessions"
+        },
+        {
+          "nodeId": "evt_funnel"
+        },
+        {
+          "nodeId": "evt_retention"
+        },
+        {
+          "nodeId": "evt_identity"
+        }
+      ],
+      "label": "dbt owns event models",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "dbt owns event models"
+      }
+    },
+    {
+      "id": "evt_rel_late",
+      "kind": "governs",
+      "from": "evt_late_policy",
+      "targets": [
+        {
+          "nodeId": "evt_funnel"
+        },
+        {
+          "nodeId": "evt_retention"
+        }
+      ],
+      "label": "late policy governs marts",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "late policy governs marts"
+      }
+    }
+  ],
+  "boards": {
+    "evt_sources": {
+      "title": "Event Producer Detail",
+      "nodes": [
+        {
+          "id": "evt_src_page_view",
+          "label": "page_view",
+          "type": "table",
+          "notes": "standard page impression event",
+          "x": 120,
+          "y": 160,
+          "width": 300,
+          "height": 220,
+          "columns": "event_id string\nanonymous_id string\nuser_id string\nevent_name string\npage_url string\nevent_ts timestamp",
+          "grain": "one row per page view",
+          "primaryKey": "event_id",
+          "foreignKeys": "",
+          "timestamps": "event_ts",
+          "tests": "not_null: event_id; not_null: event_ts",
+          "parentId": "",
+          "details": {
+            "platform": "kafka",
+            "objectKind": "topic",
+            "layer": "source",
+            "owner": "web team"
+          }
+        },
+        {
+          "id": "evt_src_feature",
+          "label": "feature_used",
+          "type": "table",
+          "notes": "in-app feature usage",
+          "x": 460,
+          "y": 160,
+          "width": 300,
+          "height": 210,
+          "columns": "event_id string\nuser_id string\nfeature_name string\nproperties json\nevent_ts timestamp",
+          "grain": "one row per feature event",
+          "primaryKey": "event_id",
+          "foreignKeys": "",
+          "timestamps": "event_ts",
+          "tests": "not_null: event_id",
+          "parentId": "",
+          "details": {
+            "platform": "kafka",
+            "objectKind": "topic",
+            "layer": "source",
+            "owner": "product"
+          }
+        },
+        {
+          "id": "evt_src_time_semantics",
+          "label": "Event Time Semantics",
+          "type": "contract",
+          "notes": "event_ts = client time; received_ts = collector time",
+          "x": 120,
+          "y": 430,
+          "width": 400,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "schema-contract",
+            "owner": "data-platform",
+            "schemaPolicy": "both timestamps required",
+            "changePolicy": "late events use received_ts for audit only",
+            "producer": "apps",
+            "consumer": "sessionization"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "evt_src_e_pv_time",
+          "from": "evt_src_page_view",
+          "to": "evt_src_time_semantics",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "evt_src_e_feat_time",
+          "from": "evt_src_feature",
+          "to": "evt_src_time_semantics",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    },
+    "evt_transform": {
+      "title": "Session & Funnel Modeling Detail",
+      "nodes": [
+        {
+          "id": "evt_xf_stg",
+          "label": "stg_events",
+          "type": "table",
+          "notes": "deduped events with ingest metadata",
+          "x": 100,
+          "y": 160,
+          "width": 300,
+          "height": 230,
+          "columns": "event_id string\nuser_id string\nevent_name string\nevent_ts timestamp\nreceived_ts timestamp",
+          "grain": "one row per event",
+          "primaryKey": "event_id",
+          "foreignKeys": "",
+          "timestamps": "event_ts, received_ts",
+          "tests": "unique: event_id",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "staging",
+            "materialization": "incremental",
+            "uniqueKey": "event_id",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "evt_xf_session",
+          "label": "int_sessions",
+          "type": "table",
+          "notes": "session_id via 30-min gap; anonymous→known stitch",
+          "x": 460,
+          "y": 160,
+          "width": 300,
+          "height": 220,
+          "columns": "session_id string\nuser_id string\nsession_start timestamp\nsession_end timestamp",
+          "grain": "one row per session",
+          "primaryKey": "session_id",
+          "foreignKeys": "",
+          "timestamps": "session_start, session_end",
+          "tests": "not_null: session_id",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "intermediate",
+            "materialization": "incremental",
+            "modelLayer": "intermediate",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "evt_xf_funnel",
+          "label": "mart_activation_funnel",
+          "type": "table",
+          "notes": "user-level funnel: visit → signup → activate → week-1 return",
+          "x": 280,
+          "y": 440,
+          "width": 340,
+          "height": 240,
+          "columns": "user_id string\nvisited boolean\nsigned_up boolean\nactivated boolean\nweek1_return boolean",
+          "grain": "one row per user",
+          "primaryKey": "user_id",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "not_null: user_id",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "mart",
+            "materialization": "table",
+            "modelLayer": "mart",
+            "owner": "product analytics"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "evt_xf_e_stg_sess",
+          "from": "evt_xf_stg",
+          "to": "evt_xf_session",
+          "label": "sessionize",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "evt_xf_e_sess_funnel",
+          "from": "evt_xf_session",
+          "to": "evt_xf_funnel",
+          "label": "funnel steps",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    },
+    "evt_ops": {
+      "title": "Late Data & Quarantine Detail",
+      "nodes": [
+        {
+          "id": "evt_ops_late",
+          "label": "Allowed Lateness Window",
+          "type": "contract",
+          "notes": "72h late window; reprocess affected date partitions",
+          "x": 120,
+          "y": 180,
+          "width": 360,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "freshness-sla",
+            "owner": "data-platform",
+            "schemaPolicy": "partition by event_date",
+            "changePolicy": "metric restatement if late > 72h",
+            "producer": "stream processor",
+            "consumer": "retention marts",
+            "sla": "re-open 3-day partition window"
+          }
+        },
+        {
+          "id": "evt_ops_quarantine_rules",
+          "label": "Quarantine Rules",
+          "type": "quality",
+          "notes": "missing event_id, invalid schema, clock skew > 24h",
+          "x": 120,
+          "y": 400,
+          "width": 360,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "monte-carlo",
+            "objectKind": "test",
+            "checks": "schema, required fields, timestamp sanity",
+            "gate": "route invalid to quarantine",
+            "severity": "fail",
+            "targetScope": "raw ingest",
+            "owner": "data-platform",
+            "action": "S3 quarantine + daily report"
+          }
+        },
+        {
+          "id": "evt_ops_quarantine_tbl",
+          "label": "quarantine_events",
+          "type": "table",
+          "notes": "rejected events with error reason",
+          "x": 520,
+          "y": 250,
+          "width": 320,
+          "height": 230,
+          "columns": "raw_payload string\nerror_reason string\nreceived_ts timestamp",
+          "grain": "one row per rejected event",
+          "primaryKey": "received_ts, raw_payload hash",
+          "foreignKeys": "",
+          "timestamps": "received_ts",
+          "tests": "not_null: error_reason",
+          "parentId": "",
+          "details": {
+            "platform": "aws",
+            "objectKind": "table",
+            "layer": "quarantine",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "evt_ops_mart_impact",
+          "label": "Mart Restatement Impact",
+          "type": "contract",
+          "notes": "late events re-open funnel/retention partitions for 3 days",
+          "x": 520,
+          "y": 480,
+          "width": 340,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "freshness-sla",
+            "owner": "product analytics",
+            "schemaPolicy": "downstream dashboards may restate",
+            "changePolicy": "communicate to PMs if >1% shift",
+            "producer": "late policy",
+            "consumer": "dashboards"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "evt_ops_e_rules_q",
+          "from": "evt_ops_quarantine_rules",
+          "to": "evt_ops_quarantine_tbl",
+          "label": "routes",
+          "kind": "write",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "evt_ops_e_late_impact",
+          "from": "evt_ops_late",
+          "to": "evt_ops_mart_impact",
+          "label": "triggers",
+          "kind": "emits",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    }
+  }
+}

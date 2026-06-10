@@ -1,0 +1,3626 @@
+{
+  "schemaVersion": 2,
+  "title": "AI SaaS Daily Analytics Platform - NimbusAI",
+  "nodes": [
+    {
+      "id": "saas_sources",
+      "label": "Source Systems",
+      "type": "area",
+      "notes": "Product Postgres, Segment-like events, Stripe connector, CRM/CS API.",
+      "x": 60,
+      "y": 90,
+      "width": 480,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "source",
+        "scope": "domain",
+        "owner": "product + revops + CS",
+        "freshness": "hourly to daily"
+      }
+    },
+    {
+      "id": "saas_ingest",
+      "label": "Extract, Load & Readiness",
+      "type": "area",
+      "notes": "Airflow TaskGroups, S3 staging, COPY INTO, Stripe SqlSensors, fan-in gate.",
+      "x": 580,
+      "y": 90,
+      "width": 560,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "ingestion",
+        "platform": "airflow",
+        "scope": "deployment",
+        "owner": "data-platform",
+        "sla": "core sources ready by 06:00"
+      }
+    },
+    {
+      "id": "saas_raw",
+      "label": "Snowflake RAW Layer",
+      "type": "area",
+      "notes": "Append-only raw landing for replay, backfills, and audit.",
+      "x": 1180,
+      "y": 90,
+      "width": 500,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "warehouse",
+        "platform": "snowflake",
+        "scope": "database",
+        "owner": "data-platform",
+        "freshness": "daily batch"
+      }
+    },
+    {
+      "id": "saas_transform",
+      "label": "dbt Modeling",
+      "type": "area",
+      "notes": "Staging dedupe, identity bridge, SCD2 history, facts, marts, tests.",
+      "x": 1720,
+      "y": 90,
+      "width": 560,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "transformation",
+        "platform": "dbt",
+        "scope": "project",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "saas_consumers",
+      "label": "Dashboards & Metrics",
+      "type": "area",
+      "notes": "Exec, product, finance, CS dashboards and semantic metric layer.",
+      "x": 2320,
+      "y": 90,
+      "width": 540,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "semantic",
+        "platform": "snowflake",
+        "scope": "schema",
+        "owner": "analytics + GTM"
+      }
+    },
+    {
+      "id": "saas_governance",
+      "label": "Quality, Freshness & PII",
+      "type": "area",
+      "notes": "Blocker vs warning policy, late events, reconciliation, monitors.",
+      "x": 2900,
+      "y": 90,
+      "width": 520,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "governance",
+        "platform": "monte-carlo",
+        "scope": "catalog",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "saas_pg",
+      "label": "Product PostgreSQL",
+      "type": "source",
+      "notes": "accounts, users, workspaces, memberships",
+      "x": 100,
+      "y": 200,
+      "width": 300,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "postgres",
+        "objectKind": "replica",
+        "owner": "product engineering",
+        "access": "read replica",
+        "volume": "low millions rows",
+        "freshness": "updated_at incremental",
+        "schemaDrift": "migration-reviewed",
+        "sensitivity": "user email PII"
+      }
+    },
+    {
+      "id": "saas_events",
+      "label": "Product Event Files",
+      "type": "source",
+      "notes": "Segment-like JSON events in S3 hourly partitions",
+      "x": 100,
+      "y": 390,
+      "width": 300,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "owner": "product engineering",
+        "access": "S3 event prefix + manifest",
+        "volume": "100K-2M events/day",
+        "freshness": "hourly partitions; daily manifest ~02:00",
+        "schemaDrift": "flexible JSON + governed core events",
+        "sensitivity": "behavioral"
+      }
+    },
+    {
+      "id": "saas_stripe",
+      "label": "Stripe Billing",
+      "type": "source",
+      "notes": "customers, subscriptions, invoices, charges, refunds",
+      "x": 100,
+      "y": 580,
+      "width": 300,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "stripe",
+        "objectKind": "api",
+        "owner": "revops",
+        "access": "Fivetran managed connector",
+        "volume": "moderate billing volume",
+        "freshness": "sync every 30m",
+        "schemaDrift": "vendor-controlled",
+        "sensitivity": "financial"
+      }
+    },
+    {
+      "id": "saas_crm",
+      "label": "CRM / Customer Success API",
+      "type": "source",
+      "notes": "crm_accounts, opportunities, health snapshots, touchpoints",
+      "x": 100,
+      "y": 750,
+      "width": 300,
+      "height": 130,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "salesforce",
+        "objectKind": "api",
+        "owner": "customer success",
+        "access": "paginated REST API",
+        "volume": "daily snapshots + incremental objects",
+        "freshness": "can lag 1 day",
+        "schemaDrift": "API versioned",
+        "sensitivity": "CSM notes PII"
+      }
+    },
+    {
+      "id": "saas_contract",
+      "label": "Source Contracts",
+      "type": "contract",
+      "notes": "keys, watermarks, blocking vs warning sources",
+      "x": 130,
+      "y": 900,
+      "width": 280,
+      "height": 120,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "schema-contract",
+        "owner": "data-platform",
+        "schemaPolicy": "natural keys + timestamps required",
+        "changePolicy": "additive preferred; core events governed",
+        "producer": "source owners",
+        "consumer": "analytics platform",
+        "sensitivity": "PII classified",
+        "sla": "exec dashboard by 08:00"
+      }
+    },
+    {
+      "id": "saas_airflow",
+      "label": "ai_saas_daily_analytics",
+      "type": "orchestrate",
+      "notes": "one daily DAG: four source TaskGroups fan into dbt build",
+      "x": 630,
+      "y": 200,
+      "width": 320,
+      "height": 165,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "dag",
+        "dagId": "ai_saas_daily_analytics",
+        "schedule": "0 5 * * *",
+        "catchup": "false; scoped backfill DAG for history",
+        "maxActiveRuns": "1",
+        "defaultRetries": "2",
+        "owner": "data-platform",
+        "sla": "08:00 dashboard publish"
+      }
+    },
+    {
+      "id": "saas_pg_extract",
+      "label": "Postgres Incremental Extract",
+      "type": "ingest",
+      "notes": "updated_at watermark + lookback; CSV/JSON to S3",
+      "x": 630,
+      "y": 410,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "task",
+        "schedule": "daily",
+        "retryPolicy": "3 retries exponential backoff",
+        "replay": "re-extract interval by watermark",
+        "idempotencyKey": "pk + updated_at + _batch_id",
+        "failureMode": "block core build"
+      }
+    },
+    {
+      "id": "saas_event_manifest",
+      "label": "Event Manifest Sensor",
+      "type": "ingest",
+      "notes": "S3KeySensor waits for daily manifest before COPY",
+      "x": 630,
+      "y": 600,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "sensor",
+        "taskId": "wait_for_events_manifest",
+        "sensorType": "S3KeySensor",
+        "pokeInterval": "10m",
+        "timeout": "3h",
+        "mode": "reschedule",
+        "triggerRule": "all_success"
+      }
+    },
+    {
+      "id": "saas_stripe_sensor",
+      "label": "Stripe Freshness Sensors",
+      "type": "ingest",
+      "notes": "SqlSensor on _fivetran_synced in Snowflake",
+      "x": 960,
+      "y": 300,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "sensor",
+        "taskId": "wait_for_stripe_sync",
+        "sensorType": "SqlSensor",
+        "pokeInterval": "5m",
+        "timeout": "2h",
+        "mode": "reschedule",
+        "triggerRule": "all_success"
+      }
+    },
+    {
+      "id": "saas_crm_api",
+      "label": "CRM Paginated Extract",
+      "type": "ingest",
+      "notes": "cursor pagination + updated_at filter; health daily snapshot",
+      "x": 960,
+      "y": 500,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "task",
+        "schedule": "daily",
+        "retryPolicy": "page-level retry",
+        "replay": "watermark in metadata table",
+        "idempotencyKey": "object_id + updated_at + _batch_id",
+        "failureMode": "warn-only for CRM branch"
+      }
+    },
+    {
+      "id": "saas_s3_stage",
+      "label": "S3 Raw Staging",
+      "type": "store",
+      "notes": "immutable extracts before Snowflake COPY",
+      "x": 960,
+      "y": 700,
+      "width": 300,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "layer": "raw staging",
+        "loadPattern": "append-only",
+        "partitioning": "source/ingest_date",
+        "retention": "2y lifecycle",
+        "freshness": "per source SLA",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "saas_snow_raw",
+      "label": "Snowflake RAW",
+      "type": "store",
+      "notes": "append-only raw tables + connector landing",
+      "x": 1220,
+      "y": 280,
+      "width": 300,
+      "height": 175,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "database",
+        "layer": "raw",
+        "database": "RAW_DB",
+        "schema": "NIMBUSAI",
+        "loadPattern": "append-only + connector sync",
+        "partitioning": "ingest_date",
+        "retention": "full history for replay",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "saas_stripe_raw",
+      "label": "Stripe Connector Tables",
+      "type": "store",
+      "notes": "managed connector lands subscriptions, invoices, charges",
+      "x": 1220,
+      "y": 500,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "table",
+        "layer": "raw",
+        "database": "RAW_DB",
+        "schema": "STRIPE",
+        "loadPattern": "connector-managed",
+        "freshness": "every 30m",
+        "owner": "revops"
+      }
+    },
+    {
+      "id": "saas_dbt",
+      "label": "dbt nimbusai_analytics",
+      "type": "transform",
+      "notes": "staging, intermediate, marts, snapshots, source freshness",
+      "x": 1760,
+      "y": 240,
+      "width": 280,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "project",
+        "framework": "dbt-snowflake",
+        "buildMode": "tag:daily_ai_saas",
+        "dependencies": "raw sources ready",
+        "freshness": "daily by 07:30",
+        "owner": "analytics engineering",
+        "projectName": "nimbusai_analytics"
+      }
+    },
+    {
+      "id": "saas_identity",
+      "label": "Identity Bridge",
+      "type": "transform",
+      "notes": "product account ↔ Stripe customer ↔ CRM account",
+      "x": 1760,
+      "y": 440,
+      "width": 280,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "framework": "dbt",
+        "buildMode": "table",
+        "dependencies": "stg_accounts, stg_stripe_customers, stg_crm_accounts",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "saas_scd2",
+      "label": "Account & Subscription SCD2",
+      "type": "transform",
+      "notes": "historical attribution for segment, owner, plan",
+      "x": 1760,
+      "y": 630,
+      "width": 280,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "snapshot",
+        "framework": "dbt snapshot",
+        "buildMode": "timestamp/check",
+        "dependencies": "stg_accounts, stg_subscriptions",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "saas_facts",
+      "label": "Core Facts",
+      "type": "table",
+      "notes": "fct_product_event, fct_ai_run, fct_invoice_line_item, fct_subscription_mrr_daily",
+      "x": 2080,
+      "y": 300,
+      "width": 280,
+      "height": 175,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "mart",
+        "materialization": "incremental",
+        "modelLayer": "mart",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "saas_marts",
+      "label": "Business Marts",
+      "type": "table",
+      "notes": "mart_daily_product_kpis, mart_monthly_revenue_kpis, mart_account_360_current — promoted anchor",
+      "x": 2080,
+      "y": 520,
+      "width": 280,
+      "height": 175,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "mart",
+        "materialization": "table/incremental",
+        "modelLayer": "mart",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "saas_exec_dash",
+      "label": "Executive KPI Dashboard",
+      "type": "serve",
+      "notes": "DAU/WAU/MAU, MRR, churn, activation by 08:00",
+      "x": 2360,
+      "y": 200,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "looker",
+        "objectKind": "dashboard",
+        "audience": "executives",
+        "access": "role-based BI",
+        "refreshSla": "daily 08:00",
+        "criticality": "high",
+        "owner": "analytics"
+      }
+    },
+    {
+      "id": "saas_product_dash",
+      "label": "Product Analytics",
+      "type": "serve",
+      "notes": "activation, retention, AI usage by plan/segment",
+      "x": 2360,
+      "y": 390,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "looker",
+        "objectKind": "dashboard",
+        "audience": "product managers",
+        "access": "SQL + BI",
+        "refreshSla": "daily 08:00",
+        "criticality": "high",
+        "owner": "product analytics"
+      }
+    },
+    {
+      "id": "saas_finance_dash",
+      "label": "Finance & RevOps",
+      "type": "serve",
+      "notes": "MRR, NRR, invoices, cash, refunds, reconciliation",
+      "x": 2360,
+      "y": 580,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "looker",
+        "objectKind": "dashboard",
+        "audience": "finance + revops",
+        "access": "restricted BI",
+        "refreshSla": "daily 08:00",
+        "criticality": "high",
+        "owner": "finance analytics"
+      }
+    },
+    {
+      "id": "saas_cs_dash",
+      "label": "Customer Success 360",
+      "type": "serve",
+      "notes": "health scores, risk accounts, usage vs revenue",
+      "x": 2680,
+      "y": 390,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "looker",
+        "objectKind": "dashboard",
+        "audience": "CSMs",
+        "access": "role-based BI",
+        "refreshSla": "daily 08:30 (warn if CRM stale)",
+        "criticality": "medium",
+        "owner": "customer success"
+      }
+    },
+    {
+      "id": "saas_metrics",
+      "label": "Semantic Metrics",
+      "type": "metric",
+      "notes": "DAU, activation, MRR, NRR, AI runs, net cash revenue",
+      "x": 2680,
+      "y": 200,
+      "width": 280,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "metric",
+        "definition": "finance-reviewed metric contracts",
+        "metricName": "dau, activation_rate, mrr, nrr, ai_runs, net_cash_revenue",
+        "measure": "mart facts",
+        "calculationMethod": "count/distinct/rate/sum",
+        "timeGrain": "day/week/month",
+        "dimensions": "account, plan, segment, owner",
+        "owner": "analytics"
+      }
+    },
+    {
+      "id": "saas_quality",
+      "label": "Publish Quality Gate",
+      "type": "quality",
+      "notes": "dbt tests block exec dashboard on critical failures",
+      "x": 2940,
+      "y": 200,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "test",
+        "checks": "uniqueness, not_null, freshness, reconciliation",
+        "gate": "block product + finance marts",
+        "severity": "fail critical / warn CRM",
+        "targetScope": "tag:daily_ai_saas",
+        "owner": "data-platform",
+        "action": "halt DAG + notify",
+        "channel": "Slack #data-alerts"
+      }
+    },
+    {
+      "id": "saas_late_policy",
+      "label": "Late Event Policy",
+      "type": "contract",
+      "notes": "event_at vs received_at vs _ingested_at; affected-day recompute",
+      "x": 2940,
+      "y": 400,
+      "width": 280,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "freshness-sla",
+        "owner": "data-platform",
+        "schemaPolicy": "preserve all three timestamps",
+        "changePolicy": "aggregates filter on _ingested_at, group by event_at",
+        "producer": "event collector",
+        "consumer": "product marts",
+        "sla": "3h allowed lateness for daily publish"
+      }
+    },
+    {
+      "id": "saas_pii_policy",
+      "label": "PII & Access Policy",
+      "type": "catalog",
+      "notes": "hash emails in marts; restrict raw + CRM notes",
+      "x": 2940,
+      "y": 580,
+      "width": 280,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "policy",
+        "owner": "security + governance",
+        "system": "Snowflake RBAC + masking",
+        "coverage": "raw, staging, marts",
+        "classification": "email + CSM notes restricted",
+        "accessPolicy": "least privilege; marts minimized"
+      }
+    },
+    {
+      "id": "saas_monitor",
+      "label": "Freshness Monitors",
+      "type": "monitor",
+      "notes": "blockers: events, Postgres, Stripe; warnings: CRM",
+      "x": 3240,
+      "y": 300,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "monte-carlo",
+        "objectKind": "monitor",
+        "condition": "stale sources, zero-row loads, duplicate spike, reconcile drift",
+        "severity": "block product/Stripe; warn CRM",
+        "owner": "data-platform",
+        "action": "page data-platform",
+        "channel": "Slack + PagerDuty"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "saas_e_pg_extract",
+      "from": "saas_pg",
+      "to": "saas_pg_extract",
+      "label": "incremental",
+      "kind": "batch",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_events_manifest",
+      "from": "saas_events",
+      "to": "saas_event_manifest",
+      "label": "manifest",
+      "kind": "file",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_stripe_sensor",
+      "from": "saas_stripe",
+      "to": "saas_stripe_sensor",
+      "label": "freshness",
+      "kind": "api",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_stripe_raw",
+      "from": "saas_stripe",
+      "to": "saas_stripe_raw",
+      "label": "connector sync",
+      "kind": "api",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_crm_api",
+      "from": "saas_crm",
+      "to": "saas_crm_api",
+      "label": "paginated API",
+      "kind": "api",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_contract_pg",
+      "from": "saas_contract",
+      "to": "saas_pg",
+      "label": "governs",
+      "kind": "contracts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_contract_events",
+      "from": "saas_contract",
+      "to": "saas_events",
+      "label": "governs",
+      "kind": "contracts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_contract_stripe",
+      "from": "saas_contract",
+      "to": "saas_stripe",
+      "label": "governs",
+      "kind": "contracts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_airflow_pg",
+      "from": "saas_airflow",
+      "to": "saas_pg_extract",
+      "label": "schedules",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "saas_e_airflow_events",
+      "from": "saas_airflow",
+      "to": "saas_event_manifest",
+      "label": "schedules",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "saas_e_airflow_stripe",
+      "from": "saas_airflow",
+      "to": "saas_stripe_sensor",
+      "label": "schedules",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "saas_e_airflow_crm",
+      "from": "saas_airflow",
+      "to": "saas_crm_api",
+      "label": "schedules",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "saas_e_pg_s3",
+      "from": "saas_pg_extract",
+      "to": "saas_s3_stage",
+      "label": "writes",
+      "kind": "write",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_events_s3",
+      "from": "saas_event_manifest",
+      "to": "saas_s3_stage",
+      "label": "loads partitions",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_crm_s3",
+      "from": "saas_crm_api",
+      "to": "saas_s3_stage",
+      "label": "writes",
+      "kind": "write",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_s3_raw",
+      "from": "saas_s3_stage",
+      "to": "saas_snow_raw",
+      "label": "COPY INTO",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_stripe_raw_merge",
+      "from": "saas_stripe_raw",
+      "to": "saas_snow_raw",
+      "label": "lands in",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_raw_dbt",
+      "from": "saas_snow_raw",
+      "to": "saas_dbt",
+      "label": "sources",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_stripe_dbt",
+      "from": "saas_stripe_raw",
+      "to": "saas_dbt",
+      "label": "sources",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_dbt_identity",
+      "from": "saas_dbt",
+      "to": "saas_identity",
+      "label": "builds",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_dbt_scd2",
+      "from": "saas_dbt",
+      "to": "saas_scd2",
+      "label": "snapshots",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_dbt_facts",
+      "from": "saas_dbt",
+      "to": "saas_facts",
+      "label": "materializes",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_facts_marts",
+      "from": "saas_facts",
+      "to": "saas_marts",
+      "label": "aggregates",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_marts_exec",
+      "from": "saas_marts",
+      "to": "saas_exec_dash",
+      "label": "powers",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_marts_product",
+      "from": "saas_marts",
+      "to": "saas_product_dash",
+      "label": "powers",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_marts_finance",
+      "from": "saas_marts",
+      "to": "saas_finance_dash",
+      "label": "powers",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_marts_cs",
+      "from": "saas_marts",
+      "to": "saas_cs_dash",
+      "label": "powers",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_metrics_exec",
+      "from": "saas_metrics",
+      "to": "saas_exec_dash",
+      "label": "defines",
+      "kind": "materializes",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_quality_marts",
+      "from": "saas_quality",
+      "to": "saas_marts",
+      "label": "gates",
+      "kind": "tests",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_late_events",
+      "from": "saas_late_policy",
+      "to": "saas_facts",
+      "label": "governs",
+      "kind": "governs",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_pii_raw",
+      "from": "saas_pii_policy",
+      "to": "saas_snow_raw",
+      "label": "secures",
+      "kind": "secures",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_monitor_airflow",
+      "from": "saas_monitor",
+      "to": "saas_airflow",
+      "label": "monitors",
+      "kind": "monitors",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_monitor_quality",
+      "from": "saas_monitor",
+      "to": "saas_quality",
+      "label": "alerts",
+      "kind": "alerts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "saas_rel_transform_owns",
+      "kind": "owns",
+      "from": "saas_transform",
+      "targets": [
+        {
+          "nodeId": "saas_dbt"
+        },
+        {
+          "nodeId": "saas_identity"
+        },
+        {
+          "nodeId": "saas_scd2"
+        },
+        {
+          "nodeId": "saas_facts"
+        },
+        {
+          "nodeId": "saas_marts"
+        }
+      ],
+      "label": "dbt owns modeling surface",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "dbt owns modeling surface"
+      }
+    },
+    {
+      "id": "saas_rel_contract_sources",
+      "kind": "contracts",
+      "from": "saas_contract",
+      "targets": [
+        {
+          "nodeId": "saas_pg"
+        },
+        {
+          "nodeId": "saas_events"
+        },
+        {
+          "nodeId": "saas_stripe"
+        },
+        {
+          "nodeId": "saas_crm"
+        }
+      ],
+      "label": "contract covers all producers",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "contract covers all producers"
+      }
+    },
+    {
+      "id": "saas_rel_gov_policy",
+      "kind": "governs",
+      "from": "saas_governance",
+      "targets": [
+        {
+          "nodeId": "saas_quality"
+        },
+        {
+          "nodeId": "saas_late_policy"
+        },
+        {
+          "nodeId": "saas_pii_policy"
+        },
+        {
+          "nodeId": "saas_monitor"
+        }
+      ],
+      "label": "governance covers publish policy",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "governance covers publish policy"
+      }
+    },
+    {
+      "id": "saas_rel_metrics_consumers",
+      "kind": "builds",
+      "from": "saas_metrics",
+      "targets": [
+        {
+          "nodeId": "saas_exec_dash"
+        },
+        {
+          "nodeId": "saas_finance_dash"
+        }
+      ],
+      "label": "metrics define exec + finance KPIs",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "metrics define exec + finance KPIs"
+      }
+    }
+  ],
+  "boards": {
+    "saas_sources": {
+      "title": "Source Systems Detail",
+      "nodes": [
+        {
+          "id": "src_contracts",
+          "label": "Contracts & Readiness",
+          "type": "area",
+          "notes": "Per-source extraction contracts and blocking vs warning policy.",
+          "x": 80,
+          "y": 80,
+          "width": 500,
+          "height": 560,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "source",
+            "scope": "domain",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "src_entities",
+          "label": "Source Entities",
+          "type": "area",
+          "notes": "Schemas for product DB, events, Stripe, and CRM objects.",
+          "x": 640,
+          "y": 80,
+          "width": 820,
+          "height": 560,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "source",
+            "scope": "domain",
+            "owner": "source owners"
+          }
+        },
+        {
+          "id": "src_readiness",
+          "label": "Readiness Policy",
+          "type": "contract",
+          "notes": "product + Stripe block; CRM warns",
+          "x": 120,
+          "y": 180,
+          "width": 400,
+          "height": 200,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "freshness-sla",
+            "owner": "data-platform",
+            "schemaPolicy": "blocking sources must pass before dbt",
+            "changePolicy": "CRM branch may publish stale CS views",
+            "producer": "orchestration",
+            "consumer": "dashboards",
+            "sla": "08:00 exec dashboard"
+          }
+        },
+        {
+          "id": "src_event_contract",
+          "label": "Event Contract",
+          "type": "contract",
+          "notes": "core events + required properties",
+          "x": 120,
+          "y": 430,
+          "width": 400,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "schema-contract",
+            "owner": "data-platform",
+            "schemaPolicy": "event_id when present; event_name, event_at required",
+            "changePolicy": "warn on unknown events; block core AI events",
+            "producer": "product",
+            "consumer": "analytics",
+            "sla": "manifest by 06:00"
+          }
+        },
+        {
+          "id": "src_accounts",
+          "label": "accounts",
+          "type": "table",
+          "notes": "product account master",
+          "x": 700,
+          "y": 160,
+          "width": 300,
+          "height": 240,
+          "columns": "account_id string\naccount_name string\nprimary_domain string\nstripe_customer_id string\ncrm_account_id string\nlifecycle_stage string\ncreated_at timestamp\nupdated_at timestamp\ndeleted_at timestamp",
+          "grain": "one row per account",
+          "primaryKey": "account_id",
+          "foreignKeys": "",
+          "timestamps": "created_at, updated_at",
+          "tests": "not_null: account_id; not_null: updated_at",
+          "parentId": "",
+          "details": {
+            "platform": "postgres",
+            "objectKind": "table",
+            "layer": "source",
+            "owner": "product engineering",
+            "sensitivity": "business"
+          }
+        },
+        {
+          "id": "src_users",
+          "label": "users",
+          "type": "table",
+          "notes": "product users with email PII",
+          "x": 1040,
+          "y": 160,
+          "width": 280,
+          "height": 220,
+          "columns": "user_id string\nemail string\ncreated_at timestamp\nupdated_at timestamp\ndeleted_at timestamp",
+          "grain": "one row per user",
+          "primaryKey": "user_id",
+          "foreignKeys": "",
+          "timestamps": "created_at, updated_at",
+          "tests": "not_null: user_id; pii: email",
+          "parentId": "",
+          "details": {
+            "platform": "postgres",
+            "objectKind": "table",
+            "layer": "source",
+            "owner": "product engineering",
+            "sensitivity": "PII"
+          }
+        },
+        {
+          "id": "src_product_events",
+          "label": "product_events",
+          "type": "table",
+          "notes": "append-only JSON events from S3",
+          "x": 700,
+          "y": 440,
+          "width": 320,
+          "height": 220,
+          "columns": "event_id string\nanonymous_id string\nuser_id string\naccount_id string\nworkspace_id string\nevent_name string\nevent_at timestamp\nreceived_at timestamp\nproperties variant\ncontext variant\n_ingested_at timestamp\n_batch_id string",
+          "grain": "one row per event",
+          "primaryKey": "event_id when present",
+          "foreignKeys": "",
+          "timestamps": "event_at, received_at, _ingested_at",
+          "tests": "not_null: event_name; not_null: event_at; dedup in staging",
+          "parentId": "",
+          "details": {
+            "platform": "aws",
+            "objectKind": "s3-object",
+            "layer": "source",
+            "owner": "product engineering"
+          }
+        },
+        {
+          "id": "src_subscriptions",
+          "label": "stripe_subscriptions",
+          "type": "table",
+          "notes": "Stripe subscription current state",
+          "x": 1060,
+          "y": 440,
+          "width": 280,
+          "height": 200,
+          "columns": "subscription_id string\ncustomer_id string\nstatus string\ncurrent_period_start timestamp\ncurrent_period_end timestamp\ncancel_at timestamp\ncanceled_at timestamp\ncreated_at timestamp\nupdated_at timestamp\n_fivetran_synced timestamp",
+          "grain": "one row per subscription current state",
+          "primaryKey": "subscription_id",
+          "foreignKeys": "",
+          "timestamps": "updated_at, _fivetran_synced",
+          "tests": "not_null: subscription_id; freshness: _fivetran_synced",
+          "parentId": "",
+          "details": {
+            "platform": "stripe",
+            "objectKind": "api",
+            "layer": "source",
+            "owner": "revops",
+            "sensitivity": "financial"
+          }
+        },
+        {
+          "id": "src_invoice_lines",
+          "label": "stripe_invoice_line_items",
+          "type": "table",
+          "notes": "immutable billing line facts",
+          "x": 700,
+          "y": 700,
+          "width": 300,
+          "height": 180,
+          "columns": "invoice_line_item_id string\ninvoice_id string\nsubscription_id string\ncustomer_id string\nprice_id string\namount number\ncurrency string\nperiod_start timestamp\nperiod_end timestamp\ntype string",
+          "grain": "one row per invoice line item",
+          "primaryKey": "invoice_line_item_id",
+          "foreignKeys": "",
+          "timestamps": "period_start, period_end",
+          "tests": "unique: invoice_line_item_id; not_null: amount",
+          "parentId": "",
+          "details": {
+            "platform": "stripe",
+            "objectKind": "api",
+            "layer": "source",
+            "owner": "revops",
+            "sensitivity": "financial"
+          }
+        },
+        {
+          "id": "src_crm_accounts",
+          "label": "crm_accounts",
+          "type": "table",
+          "notes": "CRM account mapping and segment",
+          "x": 1040,
+          "y": 700,
+          "width": 300,
+          "height": 180,
+          "columns": "crm_account_id string\naccount_id string\ndomain string\nsegment string\naccount_owner_id string\nlifecycle_stage string\nupdated_at timestamp",
+          "grain": "one row per CRM account",
+          "primaryKey": "crm_account_id",
+          "foreignKeys": "account_id",
+          "timestamps": "updated_at",
+          "tests": "not_null: crm_account_id",
+          "parentId": "",
+          "details": {
+            "platform": "salesforce",
+            "objectKind": "api",
+            "layer": "source",
+            "owner": "customer success"
+          }
+        },
+        {
+          "id": "src_health",
+          "label": "account_health_snapshots",
+          "type": "table",
+          "notes": "daily CS health score snapshots",
+          "x": 1380,
+          "y": 440,
+          "width": 300,
+          "height": 200,
+          "columns": "account_id string\nsnapshot_date date\nhealth_score number\nrisk_status string\ncsm_owner_id string\nnotes string",
+          "grain": "one row per account per snapshot_date",
+          "primaryKey": "account_id, snapshot_date",
+          "foreignKeys": "",
+          "timestamps": "snapshot_date",
+          "tests": "not_null: account_id; not_null: snapshot_date; pii: notes restricted",
+          "parentId": "",
+          "details": {
+            "platform": "salesforce",
+            "objectKind": "api",
+            "layer": "source",
+            "owner": "customer success",
+            "sensitivity": "CSM notes restricted"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "src_e_accounts_readiness",
+          "from": "src_accounts",
+          "to": "src_readiness",
+          "label": "blocks on failure",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "src_e_events_contract",
+          "from": "src_product_events",
+          "to": "src_event_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "src_e_subs_readiness",
+          "from": "src_subscriptions",
+          "to": "src_readiness",
+          "label": "blocks finance",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "src_e_crm_warn",
+          "from": "src_crm_accounts",
+          "to": "src_readiness",
+          "label": "warn only",
+          "kind": "documents",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "src_rel_contract_entities",
+          "kind": "contracts",
+          "from": "src_event_contract",
+          "targets": [
+            {
+              "nodeId": "src_product_events"
+            }
+          ],
+          "label": "event contract covers telemetry",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "event contract covers telemetry"
+          }
+        },
+        {
+          "id": "src_rel_readiness_sources",
+          "kind": "governs",
+          "from": "src_readiness",
+          "targets": [
+            {
+              "nodeId": "src_accounts"
+            },
+            {
+              "nodeId": "src_subscriptions"
+            },
+            {
+              "nodeId": "src_crm_accounts"
+            }
+          ],
+          "label": "readiness policy per source",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "readiness policy per source"
+          }
+        }
+      ]
+    },
+    "saas_ingest": {
+      "title": "Airflow DAG Detail",
+      "nodes": [
+        {
+          "id": "ing_dag_area",
+          "label": "ai_saas_daily_analytics DAG",
+          "type": "area",
+          "notes": "Daily fan-in: four source TaskGroups → freshness → dbt build.",
+          "x": 60,
+          "y": 80,
+          "width": 520,
+          "height": 620,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "orchestration",
+            "platform": "airflow",
+            "scope": "dag",
+            "dagId": "ai_saas_daily_analytics"
+          }
+        },
+        {
+          "id": "ing_taskgroups",
+          "label": "Source Task Groups",
+          "type": "area",
+          "notes": "product_pg_el, product_events_el, stripe_ready, crm_cs_el.",
+          "x": 620,
+          "y": 80,
+          "width": 900,
+          "height": 620,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "orchestration",
+            "platform": "airflow",
+            "scope": "task-group"
+          }
+        },
+        {
+          "id": "ing_dag",
+          "label": "ai_saas_daily_analytics",
+          "type": "orchestrate",
+          "notes": "max_active_runs=1; no large XCom payloads",
+          "x": 100,
+          "y": 200,
+          "width": 280,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "dag",
+            "dagId": "ai_saas_daily_analytics",
+            "schedule": "0 5 * * *",
+            "catchup": "false",
+            "maxActiveRuns": "1",
+            "defaultRetries": "2",
+            "owner": "data-platform",
+            "sla": "08:00 publish"
+          }
+        },
+        {
+          "id": "ing_gate",
+          "label": "all_core_sources_ready",
+          "type": "orchestrate",
+          "notes": "fan-in gate before dbt",
+          "x": 100,
+          "y": 450,
+          "width": 280,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task",
+            "taskId": "all_core_sources_ready",
+            "operator": "EmptyOperator",
+            "triggerRule": "all_success",
+            "dependsOnPast": "false"
+          }
+        },
+        {
+          "id": "ing_dbt_fresh",
+          "label": "dbt_source_freshness",
+          "type": "orchestrate",
+          "notes": "warehouse-boundary freshness check",
+          "x": 100,
+          "y": 640,
+          "width": 280,
+          "height": 140,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task",
+            "taskId": "dbt_source_freshness",
+            "operator": "BashOperator dbt source freshness",
+            "retries": "1",
+            "pool": "dbt",
+            "dependsOnPast": "false"
+          }
+        },
+        {
+          "id": "ing_dbt_build",
+          "label": "dbt_build_daily_ai_saas",
+          "type": "orchestrate",
+          "notes": "dbt build --select tag:daily_ai_saas",
+          "x": 420,
+          "y": 640,
+          "width": 280,
+          "height": 140,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task",
+            "taskId": "dbt_build_daily_ai_saas",
+            "operator": "BashOperator dbt build",
+            "retries": "1",
+            "pool": "dbt",
+            "dependsOnPast": "false"
+          }
+        },
+        {
+          "id": "ing_pg_group",
+          "label": "product_pg_el",
+          "type": "orchestrate",
+          "notes": "extract + COPY accounts, users, workspaces, memberships",
+          "x": 660,
+          "y": 180,
+          "width": 260,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task_group",
+            "taskGroupId": "product_pg_el",
+            "purpose": "incremental SQL extract to S3 then COPY",
+            "triggerRule": "all_success",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "ing_events_group",
+          "label": "product_events_el",
+          "type": "orchestrate",
+          "notes": "manifest sensor + partition COPY + row count validate",
+          "x": 660,
+          "y": 380,
+          "width": 260,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task_group",
+            "taskGroupId": "product_events_el",
+            "purpose": "wait for manifest, load partitions",
+            "triggerRule": "all_success",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "ing_stripe_group",
+          "label": "stripe_ready",
+          "type": "orchestrate",
+          "notes": "SqlSensor on customers, subscriptions, invoices",
+          "x": 960,
+          "y": 180,
+          "width": 260,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task_group",
+            "taskGroupId": "stripe_ready",
+            "purpose": "connector readiness only; no Stripe API tasks",
+            "triggerRule": "all_success",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "ing_crm_group",
+          "label": "crm_cs_el",
+          "type": "orchestrate",
+          "notes": "paginated API extract; warn-only branch optional",
+          "x": 960,
+          "y": 380,
+          "width": 260,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task_group",
+            "taskGroupId": "crm_cs_el",
+            "purpose": "CRM objects + health snapshots",
+            "triggerRule": "all_done for warn path",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "ing_watermark",
+          "label": "extract_watermarks",
+          "type": "table",
+          "notes": "API/Postgres watermark ledger",
+          "x": 1220,
+          "y": 280,
+          "width": 300,
+          "height": 200,
+          "columns": "source_name string\nwatermark_column string\nwatermark_value timestamp\nrun_id string\nupdated_at timestamp",
+          "grain": "one row per source",
+          "primaryKey": "source_name",
+          "foreignKeys": "",
+          "timestamps": "updated_at",
+          "tests": "not_null: source_name; not_null: watermark_value",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "metadata",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "ing_audit",
+          "label": "ingest_run_audit",
+          "type": "table",
+          "notes": "run_id, row counts, status per extract branch",
+          "x": 1220,
+          "y": 520,
+          "width": 300,
+          "height": 200,
+          "columns": "run_id string\nsource_branch string\nstatus string\nrow_count number\nstarted_at timestamp\nfinished_at timestamp",
+          "grain": "one row per extract branch per run",
+          "primaryKey": "run_id, source_branch",
+          "foreignKeys": "",
+          "timestamps": "started_at, finished_at",
+          "tests": "not_null: run_id; accepted_values: status",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "metadata",
+            "owner": "data-platform"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ing_e_dag_pg",
+          "from": "ing_dag",
+          "to": "ing_pg_group",
+          "label": "runs",
+          "kind": "runs",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_dag_events",
+          "from": "ing_dag",
+          "to": "ing_events_group",
+          "label": "runs",
+          "kind": "runs",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_dag_stripe",
+          "from": "ing_dag",
+          "to": "ing_stripe_group",
+          "label": "runs",
+          "kind": "runs",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_dag_crm",
+          "from": "ing_dag",
+          "to": "ing_crm_group",
+          "label": "runs",
+          "kind": "runs",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_pg_gate",
+          "from": "ing_pg_group",
+          "to": "ing_gate",
+          "label": "success",
+          "kind": "depends",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_events_gate",
+          "from": "ing_events_group",
+          "to": "ing_gate",
+          "label": "success",
+          "kind": "depends",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_stripe_gate",
+          "from": "ing_stripe_group",
+          "to": "ing_gate",
+          "label": "success",
+          "kind": "depends",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_crm_gate",
+          "from": "ing_crm_group",
+          "to": "ing_gate",
+          "label": "success/warn",
+          "kind": "depends",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_gate_fresh",
+          "from": "ing_gate",
+          "to": "ing_dbt_fresh",
+          "label": "then",
+          "kind": "depends",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_fresh_build",
+          "from": "ing_dbt_fresh",
+          "to": "ing_dbt_build",
+          "label": "then",
+          "kind": "depends",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_pg_watermark",
+          "from": "ing_pg_group",
+          "to": "ing_watermark",
+          "label": "updates",
+          "kind": "write",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ing_e_audit_gate",
+          "from": "ing_gate",
+          "to": "ing_audit",
+          "label": "records",
+          "kind": "documents",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "ing_rel_dag_groups",
+          "kind": "owns",
+          "from": "ing_dag",
+          "targets": [
+            {
+              "nodeId": "ing_pg_group"
+            },
+            {
+              "nodeId": "ing_events_group"
+            },
+            {
+              "nodeId": "ing_stripe_group"
+            },
+            {
+              "nodeId": "ing_crm_group"
+            }
+          ],
+          "label": "DAG owns source TaskGroups",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "DAG owns source TaskGroups"
+          }
+        }
+      ]
+    },
+    "saas_raw": {
+      "title": "Snowflake RAW Detail",
+      "nodes": [
+        {
+          "id": "raw_product",
+          "label": "Product RAW",
+          "type": "area",
+          "notes": "Append-only Postgres and event extracts.",
+          "x": 80,
+          "y": 90,
+          "width": 480,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "warehouse",
+            "platform": "snowflake",
+            "scope": "schema",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "raw_billing",
+          "label": "Stripe RAW",
+          "type": "area",
+          "notes": "Connector-managed billing tables.",
+          "x": 600,
+          "y": 90,
+          "width": 420,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "warehouse",
+            "platform": "snowflake",
+            "scope": "schema",
+            "owner": "revops"
+          }
+        },
+        {
+          "id": "raw_crm",
+          "label": "CRM RAW",
+          "type": "area",
+          "notes": "JSON append + daily health snapshots preserved.",
+          "x": 1060,
+          "y": 90,
+          "width": 420,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "warehouse",
+            "platform": "snowflake",
+            "scope": "schema",
+            "owner": "customer success"
+          }
+        },
+        {
+          "id": "raw_accounts",
+          "label": "raw.accounts_append",
+          "type": "table",
+          "notes": "append-only account snapshots",
+          "x": 120,
+          "y": 180,
+          "width": 320,
+          "height": 230,
+          "columns": "account_id string\npayload variant\n_batch_id string\n_ingested_at timestamp",
+          "grain": "one row per extract snapshot",
+          "primaryKey": "account_id, _batch_id",
+          "foreignKeys": "",
+          "timestamps": "_ingested_at",
+          "tests": "not_null: account_id; not_null: _batch_id",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "raw",
+            "database": "RAW_DB",
+            "schema": "NIMBUSAI",
+            "loadPattern": "append-only",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "raw_events",
+          "label": "raw.product_events_json",
+          "type": "table",
+          "notes": "raw JSON events with load metadata",
+          "x": 120,
+          "y": 450,
+          "width": 320,
+          "height": 220,
+          "columns": "event payload json\n_batch_id string\n_ingested_at timestamp\ningest_date date",
+          "grain": "one row per loaded event",
+          "primaryKey": "event_id when present else fingerprint",
+          "foreignKeys": "",
+          "timestamps": "_ingested_at",
+          "tests": "not_null: _ingested_at; preserve event_at and received_at in payload",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "raw",
+            "database": "RAW_DB",
+            "schema": "NIMBUSAI",
+            "loadPattern": "append-only",
+            "partitioning": "ingest_date",
+            "owner": "data-platform"
+          }
+        },
+        {
+          "id": "raw_stripe_subs",
+          "label": "raw.stripe_subscriptions",
+          "type": "table",
+          "notes": "connector landing for subscriptions",
+          "x": 640,
+          "y": 200,
+          "width": 320,
+          "height": 210,
+          "columns": "subscription_id string\ncustomer_id string\nstatus string\n_fivetran_synced timestamp",
+          "grain": "connector current state rows",
+          "primaryKey": "subscription_id",
+          "foreignKeys": "",
+          "timestamps": "_fivetran_synced",
+          "tests": "freshness on _fivetran_synced",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "raw",
+            "database": "RAW_DB",
+            "schema": "STRIPE",
+            "loadPattern": "connector-managed",
+            "owner": "revops"
+          }
+        },
+        {
+          "id": "raw_stripe_invoices",
+          "label": "raw.stripe_invoice_line_items",
+          "type": "table",
+          "notes": "immutable invoice line landing",
+          "x": 640,
+          "y": 450,
+          "width": 320,
+          "height": 210,
+          "columns": "invoice_line_item_id string\ninvoice_id string\namount number\nperiod_start timestamp\nperiod_end timestamp",
+          "grain": "one row per invoice line",
+          "primaryKey": "invoice_line_item_id",
+          "foreignKeys": "",
+          "timestamps": "period_start, period_end",
+          "tests": "unique: invoice_line_item_id",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "raw",
+            "database": "RAW_DB",
+            "schema": "STRIPE",
+            "loadPattern": "connector-managed",
+            "owner": "revops"
+          }
+        },
+        {
+          "id": "raw_crm_accounts",
+          "label": "raw.crm_accounts_json",
+          "type": "table",
+          "notes": "append JSON CRM account extracts",
+          "x": 1100,
+          "y": 200,
+          "width": 320,
+          "height": 200,
+          "columns": "crm payload json\n_batch_id string\n_ingested_at timestamp",
+          "grain": "one row per API page batch",
+          "primaryKey": "crm_account_id, _batch_id",
+          "foreignKeys": "",
+          "timestamps": "_ingested_at",
+          "tests": "not_null: _ingested_at",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "raw",
+            "database": "RAW_DB",
+            "schema": "CRM",
+            "loadPattern": "append-only",
+            "owner": "customer success"
+          }
+        },
+        {
+          "id": "raw_health",
+          "label": "raw.account_health_snapshots_json",
+          "type": "table",
+          "notes": "preserve daily health history",
+          "x": 1100,
+          "y": 450,
+          "width": 320,
+          "height": 200,
+          "columns": "snapshot payload json\nsnapshot_date date\n_ingested_at timestamp",
+          "grain": "one row per account per snapshot_date",
+          "primaryKey": "account_id, snapshot_date",
+          "foreignKeys": "",
+          "timestamps": "_ingested_at",
+          "tests": "never truncate; append daily snapshots",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "raw",
+            "database": "RAW_DB",
+            "schema": "CRM",
+            "loadPattern": "append snapshot",
+            "owner": "customer success"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "raw_e_accounts_stg",
+          "from": "raw_accounts",
+          "to": "raw_events",
+          "label": "same DAG load",
+          "kind": "loads",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "raw_e_invoices_subs",
+          "from": "raw_stripe_invoices",
+          "to": "raw_stripe_subs",
+          "label": "related billing",
+          "kind": "belongs",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "raw_e_health_crm",
+          "from": "raw_health",
+          "to": "raw_crm_accounts",
+          "label": "joins on account_id",
+          "kind": "belongs",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "raw_rel_product_append",
+          "kind": "owns",
+          "from": "raw_product",
+          "targets": [
+            {
+              "nodeId": "raw_accounts"
+            },
+            {
+              "nodeId": "raw_events"
+            }
+          ],
+          "label": "product raw append-only",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "product raw append-only"
+          }
+        }
+      ]
+    },
+    "saas_transform": {
+      "title": "dbt Modeling Detail",
+      "nodes": [
+        {
+          "id": "xf_stg",
+          "label": "Staging",
+          "type": "area",
+          "notes": "Dedup latest, type conform, event dedup by event_id.",
+          "x": 80,
+          "y": 90,
+          "width": 400,
+          "height": 540,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "transformation",
+            "platform": "dbt",
+            "scope": "layer",
+            "modelLayer": "staging"
+          }
+        },
+        {
+          "id": "xf_int",
+          "label": "Intermediate",
+          "type": "area",
+          "notes": "Identity map, SCD2 builders, AI run lifecycle, MRR components.",
+          "x": 520,
+          "y": 90,
+          "width": 480,
+          "height": 540,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "transformation",
+            "platform": "dbt",
+            "scope": "layer",
+            "modelLayer": "intermediate"
+          }
+        },
+        {
+          "id": "xf_mart",
+          "label": "Marts & Metrics",
+          "type": "area",
+          "notes": "Facts, dims, KPI marts, account 360.",
+          "x": 1040,
+          "y": 90,
+          "width": 620,
+          "height": 540,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "semantic",
+            "platform": "dbt",
+            "scope": "layer",
+            "modelLayer": "mart"
+          }
+        },
+        {
+          "id": "xf_stg_events",
+          "label": "stg_product_events",
+          "type": "table",
+          "notes": "QUALIFY dedup by event_id",
+          "x": 120,
+          "y": 180,
+          "width": 320,
+          "height": 220,
+          "columns": "event_id string\nevent_name string\nevent_at timestamp\nreceived_at timestamp\naccount_id string\nproperties variant",
+          "grain": "one row per event after dedup",
+          "primaryKey": "event_id",
+          "foreignKeys": "",
+          "timestamps": "event_at, received_at",
+          "tests": "unique: event_id where present; not_null: event_name",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "staging",
+            "materialization": "view",
+            "modelLayer": "staging",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "xf_stg_accounts",
+          "label": "stg_accounts_latest",
+          "type": "table",
+          "notes": "latest row per account_id from append raw",
+          "x": 120,
+          "y": 440,
+          "width": 320,
+          "height": 200,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "staging",
+            "materialization": "view",
+            "modelLayer": "staging",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "xf_int_identity",
+          "label": "int_account_identity_map",
+          "type": "table",
+          "notes": "product ↔ Stripe ↔ CRM with match confidence",
+          "x": 560,
+          "y": 180,
+          "width": 360,
+          "height": 220,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "intermediate",
+            "materialization": "table",
+            "modelLayer": "intermediate",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "xf_int_scd2_acct",
+          "label": "int_account_scd2_versions",
+          "type": "table",
+          "notes": "segment, owner, lifecycle history",
+          "x": 560,
+          "y": 440,
+          "width": 360,
+          "height": 200,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "snapshot",
+            "snapshotName": "snap_accounts",
+            "strategy": "timestamp",
+            "uniqueKey": "account_id",
+            "updatedAt": "updated_at",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "xf_int_ai_runs",
+          "label": "int_ai_run_lifecycle",
+          "type": "table",
+          "notes": "run_id grain from request/complete/fail events",
+          "x": 560,
+          "y": 680,
+          "width": 360,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "intermediate",
+            "materialization": "table",
+            "modelLayer": "intermediate",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "xf_int_mrr",
+          "label": "int_monthly_mrr_components",
+          "type": "table",
+          "notes": "normalized MRR from invoice lines + subscription snapshots",
+          "x": 960,
+          "y": 300,
+          "width": 340,
+          "height": 200,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "intermediate",
+            "materialization": "table",
+            "modelLayer": "intermediate",
+            "owner": "finance analytics"
+          }
+        },
+        {
+          "id": "xf_fct_event",
+          "label": "fct_product_event",
+          "type": "table",
+          "notes": "append-only event fact; event_at axis",
+          "x": 1080,
+          "y": 180,
+          "width": 300,
+          "height": 210,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "mart",
+            "materialization": "incremental",
+            "modelLayer": "mart",
+            "uniqueKey": "event_id",
+            "incrementalStrategy": "merge",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "xf_fct_ai_run",
+          "label": "fct_ai_run",
+          "type": "table",
+          "notes": "one row per run_id",
+          "x": 1080,
+          "y": 430,
+          "width": 300,
+          "height": 200,
+          "columns": "run_id string\naccount_id string\nrequested_at timestamp\ncompleted_at timestamp\nwas_successful boolean\ntokens_in number\ntokens_out number\ncredits_consumed number",
+          "grain": "one row per run_id",
+          "primaryKey": "run_id",
+          "foreignKeys": "",
+          "timestamps": "requested_at, completed_at",
+          "tests": "unique: run_id; completed_at >= requested_at",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "mart",
+            "materialization": "table",
+            "modelLayer": "mart",
+            "uniqueKey": "run_id",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "xf_fct_mrr",
+          "label": "fct_subscription_mrr_daily",
+          "type": "table",
+          "notes": "subscription/account/date MRR snapshot",
+          "x": 1400,
+          "y": 300,
+          "width": 320,
+          "height": 220,
+          "columns": "subscription_id string\naccount_id string\nsnapshot_date date\nmrr_usd number\nplan_id string",
+          "grain": "one row per subscription per day",
+          "primaryKey": "subscription_id, snapshot_date",
+          "foreignKeys": "",
+          "timestamps": "snapshot_date",
+          "tests": "not_null: mrr_usd; reconcile to invoice lines monthly",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "mart",
+            "materialization": "incremental",
+            "modelLayer": "mart",
+            "uniqueKey": "subscription_id, snapshot_date",
+            "owner": "finance analytics"
+          }
+        },
+        {
+          "id": "xf_mart_product",
+          "label": "mart_daily_product_kpis",
+          "type": "table",
+          "notes": "DAU, activation, AI usage by day",
+          "x": 1400,
+          "y": 560,
+          "width": 320,
+          "height": 200,
+          "columns": "metric_date date\nactive_users number\nactive_accounts number\nactivation_rate number\nsuccessful_ai_runs number",
+          "grain": "one row per day",
+          "primaryKey": "metric_date",
+          "foreignKeys": "",
+          "timestamps": "metric_date",
+          "tests": "incremental on affected event_date partitions",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "mart",
+            "materialization": "incremental",
+            "modelLayer": "mart",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "xf_mart_revenue",
+          "label": "mart_monthly_revenue_kpis",
+          "type": "table",
+          "notes": "MRR, churn, expansion, NRR by month",
+          "x": 1080,
+          "y": 680,
+          "width": 300,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "mart",
+            "materialization": "table",
+            "modelLayer": "mart",
+            "owner": "finance analytics"
+          }
+        },
+        {
+          "id": "xf_mart_360",
+          "label": "mart_account_360_current",
+          "type": "table",
+          "notes": "current plan, MRR, usage, health, owner",
+          "x": 1400,
+          "y": 180,
+          "width": 320,
+          "height": 200,
+          "columns": "account_id string\ncurrent_mrr_usd number\nlast_7d_ai_runs number\nhealth_score number\nrisk_status string\naccount_owner string",
+          "grain": "one row per account current state",
+          "primaryKey": "account_id",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "not_null: account_id; pii minimized",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "mart",
+            "materialization": "table",
+            "modelLayer": "mart",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "xf_dbt_tests",
+          "label": "daily_ai_saas tests",
+          "type": "quality",
+          "notes": "uniqueness, relationships, reconciliation",
+          "x": 960,
+          "y": 680,
+          "width": 300,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "test",
+            "checks": "unique event_id, unique run_id, scd2 overlap, MRR reconcile",
+            "gate": "block publish",
+            "severity": "fail",
+            "targetScope": "tag:daily_ai_saas",
+            "owner": "data-platform"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "xf_e_stg_int",
+          "from": "xf_stg_events",
+          "to": "xf_int_ai_runs",
+          "label": "feeds",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_stg_identity",
+          "from": "xf_stg_accounts",
+          "to": "xf_int_identity",
+          "label": "feeds",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_identity_scd2",
+          "from": "xf_int_identity",
+          "to": "xf_int_scd2_acct",
+          "label": "enriches",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_ai_fact",
+          "from": "xf_int_ai_runs",
+          "to": "xf_fct_ai_run",
+          "label": "materializes",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_event_fact",
+          "from": "xf_stg_events",
+          "to": "xf_fct_event",
+          "label": "materializes",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_mrr_fact",
+          "from": "xf_int_mrr",
+          "to": "xf_fct_mrr",
+          "label": "materializes",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_facts_product",
+          "from": "xf_fct_event",
+          "to": "xf_mart_product",
+          "label": "aggregates",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_facts_revenue",
+          "from": "xf_fct_mrr",
+          "to": "xf_mart_revenue",
+          "label": "aggregates",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_360_dims",
+          "from": "xf_int_identity",
+          "to": "xf_mart_360",
+          "label": "enriches",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "xf_e_tests_marts",
+          "from": "xf_dbt_tests",
+          "to": "xf_mart_product",
+          "label": "gates",
+          "kind": "tests",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "xf_rel_stg_int",
+          "kind": "builds",
+          "from": "xf_stg_events",
+          "targets": [
+            {
+              "nodeId": "xf_int_ai_runs"
+            },
+            {
+              "nodeId": "xf_fct_event"
+            }
+          ],
+          "label": "staging feeds event facts",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "staging feeds event facts"
+          }
+        },
+        {
+          "id": "xf_rel_marts_metrics",
+          "kind": "builds",
+          "from": "xf_mart_product",
+          "targets": [
+            {
+              "nodeId": "xf_mart_revenue"
+            },
+            {
+              "nodeId": "xf_mart_360"
+            }
+          ],
+          "label": "product mart family",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "product mart family"
+          }
+        }
+      ]
+    },
+    "saas_consumers": {
+      "title": "Dashboards & Metrics Detail",
+      "nodes": [
+        {
+          "id": "con_dashboards",
+          "label": "Dashboards",
+          "type": "area",
+          "notes": "Role-specific views with SLA and grain documented.",
+          "x": 80,
+          "y": 90,
+          "width": 560,
+          "height": 540,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "semantic",
+            "platform": "looker",
+            "scope": "workspace"
+          }
+        },
+        {
+          "id": "con_metrics_area",
+          "label": "Metric Definitions",
+          "type": "area",
+          "notes": "Explicit date axes, grains, and finance-reviewed definitions.",
+          "x": 680,
+          "y": 90,
+          "width": 620,
+          "height": 540,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "semantic",
+            "platform": "dbt",
+            "scope": "metrics"
+          }
+        },
+        {
+          "id": "con_exec",
+          "label": "Executive KPI Dashboard",
+          "type": "serve",
+          "notes": "DAU/WAU/MAU, MRR, activation, churn",
+          "x": 120,
+          "y": 180,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "looker",
+            "objectKind": "dashboard",
+            "audience": "executives",
+            "access": "role-based",
+            "refreshSla": "08:00 daily",
+            "criticality": "high",
+            "owner": "analytics"
+          }
+        },
+        {
+          "id": "con_finance",
+          "label": "Finance & RevOps Dashboard",
+          "type": "serve",
+          "notes": "MRR, NRR, invoices, net cash, refunds",
+          "x": 120,
+          "y": 400,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "looker",
+            "objectKind": "dashboard",
+            "audience": "finance",
+            "access": "restricted",
+            "refreshSla": "08:00 daily",
+            "criticality": "high",
+            "owner": "finance analytics"
+          }
+        },
+        {
+          "id": "con_product",
+          "label": "Product Analytics Dashboard",
+          "type": "serve",
+          "notes": "activation cohorts, retention, AI usage",
+          "x": 360,
+          "y": 400,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "looker",
+            "objectKind": "dashboard",
+            "audience": "product",
+            "access": "SQL + BI",
+            "refreshSla": "08:00 daily",
+            "criticality": "high",
+            "owner": "product analytics"
+          }
+        },
+        {
+          "id": "con_cs",
+          "label": "Customer Success 360",
+          "type": "serve",
+          "notes": "health, risk, usage vs revenue",
+          "x": 360,
+          "y": 180,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "looker",
+            "objectKind": "dashboard",
+            "audience": "CSMs",
+            "access": "role-based",
+            "refreshSla": "08:30 warn if CRM stale",
+            "criticality": "medium",
+            "owner": "customer success"
+          }
+        },
+        {
+          "id": "con_metric_dau",
+          "label": "DAU / WAU / MAU",
+          "type": "metric",
+          "notes": "distinct active users/accounts from fct_product_event",
+          "x": 720,
+          "y": 180,
+          "width": 300,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "metric",
+            "metricName": "dau",
+            "measure": "fct_product_event",
+            "calculationMethod": "count distinct user_id/account_id",
+            "timeGrain": "day/week/month",
+            "dimensions": "plan, segment",
+            "definition": "curated engagement event set; date axis event_at",
+            "owner": "analytics"
+          }
+        },
+        {
+          "id": "con_metric_activation",
+          "label": "Activation Rate",
+          "type": "metric",
+          "notes": "7-day activation from signup cohort",
+          "x": 720,
+          "y": 400,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "metric",
+            "metricName": "activation_rate",
+            "measure": "fct_account_activation",
+            "calculationMethod": "rate",
+            "timeGrain": "cohort week",
+            "dimensions": "segment, plan",
+            "definition": "first successful AI run within 7 days",
+            "owner": "product analytics"
+          }
+        },
+        {
+          "id": "con_metric_mrr",
+          "label": "MRR / NRR",
+          "type": "metric",
+          "notes": "recurring revenue from subscription snapshots",
+          "x": 1060,
+          "y": 180,
+          "width": 300,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "metric",
+            "metricName": "mrr",
+            "measure": "fct_subscription_mrr_daily",
+            "calculationMethod": "sum normalized MRR",
+            "timeGrain": "day/month",
+            "dimensions": "plan, segment, owner",
+            "definition": "not cash; finance-reviewed normalization",
+            "owner": "finance analytics"
+          }
+        },
+        {
+          "id": "con_metric_cash",
+          "label": "Net Cash Revenue",
+          "type": "metric",
+          "notes": "payments minus refunds by cash date",
+          "x": 1060,
+          "y": 400,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "metric",
+            "metricName": "net_cash_revenue",
+            "measure": "fct_payment, fct_refund",
+            "calculationMethod": "sum payments - sum refunds",
+            "timeGrain": "day",
+            "dimensions": "customer",
+            "definition": "cash metric separate from MRR",
+            "owner": "finance analytics"
+          }
+        },
+        {
+          "id": "con_metric_ai",
+          "label": "AI Usage",
+          "type": "metric",
+          "notes": "successful/failed runs, tokens, credits",
+          "x": 1060,
+          "y": 600,
+          "width": 300,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "metric",
+            "metricName": "ai_runs",
+            "measure": "fct_ai_run",
+            "calculationMethod": "count/sum",
+            "timeGrain": "day",
+            "dimensions": "model, feature, plan",
+            "definition": "run_id grain; not double-count request+complete",
+            "owner": "product analytics"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "con_e_dau_exec",
+          "from": "con_metric_dau",
+          "to": "con_exec",
+          "label": "defines",
+          "kind": "materializes",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "con_e_mrr_finance",
+          "from": "con_metric_mrr",
+          "to": "con_finance",
+          "label": "defines",
+          "kind": "materializes",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "con_e_activation_product",
+          "from": "con_metric_activation",
+          "to": "con_product",
+          "label": "defines",
+          "kind": "materializes",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "con_e_ai_product",
+          "from": "con_metric_ai",
+          "to": "con_product",
+          "label": "defines",
+          "kind": "materializes",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "con_e_cash_finance",
+          "from": "con_metric_cash",
+          "to": "con_finance",
+          "label": "defines",
+          "kind": "materializes",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "con_rel_metrics_dashboards",
+          "kind": "builds",
+          "from": "con_metric_dau",
+          "targets": [
+            {
+              "nodeId": "con_exec"
+            },
+            {
+              "nodeId": "con_product"
+            }
+          ],
+          "label": "engagement metrics feed dashboards",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "engagement metrics feed dashboards"
+          }
+        }
+      ]
+    },
+    "saas_governance": {
+      "title": "Quality, Freshness & PII Detail",
+      "nodes": [
+        {
+          "id": "gov_blockers",
+          "label": "Blockers",
+          "type": "area",
+          "notes": "Sources and tests that halt exec/finance publish.",
+          "x": 80,
+          "y": 90,
+          "width": 480,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "governance",
+            "platform": "dbt",
+            "scope": "policy"
+          }
+        },
+        {
+          "id": "gov_warnings",
+          "label": "Warnings",
+          "type": "area",
+          "notes": "CRM staleness and non-critical schema drift.",
+          "x": 600,
+          "y": 90,
+          "width": 460,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "governance",
+            "platform": "monte-carlo",
+            "scope": "policy"
+          }
+        },
+        {
+          "id": "gov_security",
+          "label": "Security & Backfills",
+          "type": "area",
+          "notes": "PII minimization, replay, affected-day recompute.",
+          "x": 1100,
+          "y": 90,
+          "width": 500,
+          "height": 520,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "governance",
+            "platform": "snowflake",
+            "scope": "policy"
+          }
+        },
+        {
+          "id": "gov_block_events",
+          "label": "Event Load Blockers",
+          "type": "quality",
+          "notes": "missing manifest, zero rows, duplicate spike",
+          "x": 120,
+          "y": 180,
+          "width": 360,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "test",
+            "checks": "manifest present, row count floor, duplicate rate",
+            "gate": "block",
+            "severity": "fail",
+            "targetScope": "product_events",
+            "owner": "data-platform",
+            "action": "halt DAG"
+          }
+        },
+        {
+          "id": "gov_block_stripe",
+          "label": "Stripe Freshness Blockers",
+          "type": "quality",
+          "notes": "stale _fivetran_synced, reconcile tolerance",
+          "x": 120,
+          "y": 400,
+          "width": 360,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "test",
+            "checks": "source freshness, invoice reconcile",
+            "gate": "block",
+            "severity": "fail",
+            "targetScope": "stripe sources",
+            "owner": "finance analytics",
+            "action": "halt finance marts"
+          }
+        },
+        {
+          "id": "gov_warn_crm",
+          "label": "CRM Warn Policy",
+          "type": "quality",
+          "notes": "late CRM does not block product/revenue",
+          "x": 640,
+          "y": 180,
+          "width": 360,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "test",
+            "checks": "CRM freshness warn threshold",
+            "gate": "warn",
+            "severity": "warn",
+            "targetScope": "crm sources",
+            "owner": "customer success",
+            "action": "publish stale CS dashboard badge"
+          }
+        },
+        {
+          "id": "gov_late_events",
+          "label": "Late Event Recompute",
+          "type": "contract",
+          "notes": "filter _ingested_at; group by event_at; affected days",
+          "x": 640,
+          "y": 400,
+          "width": 360,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "runbook",
+            "owner": "data-platform",
+            "schemaPolicy": "preserve event_at, received_at, _ingested_at",
+            "changePolicy": "incremental marts re-open affected event_date partitions",
+            "producer": "event pipeline",
+            "consumer": "product marts",
+            "sla": "3h lateness window"
+          }
+        },
+        {
+          "id": "gov_pii",
+          "label": "PII Minimization",
+          "type": "catalog",
+          "notes": "hash emails; restrict CRM notes from broad marts",
+          "x": 1140,
+          "y": 180,
+          "width": 360,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "policy",
+            "owner": "security",
+            "system": "Snowflake RBAC",
+            "coverage": "staging + marts",
+            "classification": "restricted",
+            "accessPolicy": "raw restricted; marts hashed"
+          }
+        },
+        {
+          "id": "gov_backfill",
+          "label": "Backfill Runbook",
+          "type": "contract",
+          "notes": "partition reruns, idempotent raw reload, logic versioning",
+          "x": 1140,
+          "y": 400,
+          "width": 360,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "runbook",
+            "owner": "data-platform",
+            "schemaPolicy": "append-only raw",
+            "changePolicy": "clear from dbt_build should not re-extract; scoped backfill DAG",
+            "producer": "data-platform",
+            "consumer": "all marts",
+            "sla": "document restatement policy"
+          }
+        },
+        {
+          "id": "gov_monitor",
+          "label": "Operational Monitors",
+          "type": "monitor",
+          "notes": "freshness, volume, schema drift, job failures",
+          "x": 1140,
+          "y": 620,
+          "width": 360,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "monte-carlo",
+            "objectKind": "monitor",
+            "condition": "blockers + warnings per policy",
+            "severity": "fail/warn",
+            "owner": "data-platform",
+            "action": "Slack + PagerDuty",
+            "channel": "#data-alerts"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "gov_e_block_dag",
+          "from": "gov_block_events",
+          "to": "gov_monitor",
+          "label": "escalates",
+          "kind": "alerts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "gov_e_warn_cs",
+          "from": "gov_warn_crm",
+          "to": "gov_monitor",
+          "label": "surfaces",
+          "kind": "alerts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "gov_e_late_product",
+          "from": "gov_late_events",
+          "to": "gov_block_events",
+          "label": "related",
+          "kind": "documents",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "gov_e_pii_marts",
+          "from": "gov_pii",
+          "to": "gov_backfill",
+          "label": "applies on replay",
+          "kind": "secures",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "gov_rel_blockers",
+          "kind": "tests",
+          "from": "gov_block_events",
+          "targets": [
+            {
+              "nodeId": "gov_block_stripe"
+            }
+          ],
+          "label": "core publish blockers",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "core publish blockers"
+          }
+        },
+        {
+          "id": "gov_rel_security",
+          "kind": "governs",
+          "from": "gov_pii",
+          "targets": [
+            {
+              "nodeId": "gov_backfill"
+            },
+            {
+              "nodeId": "gov_late_events"
+            }
+          ],
+          "label": "security governs replay policy",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "security governs replay policy"
+          }
+        }
+      ]
+    }
+  }
+}

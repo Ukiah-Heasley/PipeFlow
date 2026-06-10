@@ -1,0 +1,1650 @@
+{
+  "schemaVersion": 2,
+  "title": "B2B SaaS Daily ELT Platform",
+  "nodes": [
+    {
+      "id": "saas_sources",
+      "label": "Source Systems",
+      "type": "area",
+      "notes": "Product DB, daily event export, Stripe billing, HubSpot + Salesforce CRM.",
+      "x": 60,
+      "y": 90,
+      "width": 460,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "source",
+        "scope": "domain",
+        "owner": "source owners",
+        "freshness": "hourly to daily"
+      }
+    },
+    {
+      "id": "saas_ingest",
+      "label": "Extract & Load",
+      "type": "area",
+      "notes": "Fivetran connectors + Airflow publish gate; watermarks and resync.",
+      "x": 560,
+      "y": 90,
+      "width": 520,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "ingestion",
+        "platform": "fivetran",
+        "scope": "deployment",
+        "owner": "data-platform",
+        "sla": "loads complete 06:30"
+      }
+    },
+    {
+      "id": "saas_raw",
+      "label": "Snowflake RAW_DB",
+      "type": "area",
+      "notes": "Immutable source-shaped landing with audit columns.",
+      "x": 1120,
+      "y": 90,
+      "width": 460,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "warehouse",
+        "platform": "snowflake",
+        "scope": "database",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "saas_dbt",
+      "label": "dbt Transform & Model",
+      "type": "area",
+      "notes": "Staging, intermediate, marts, snapshots, tests, semantic metrics.",
+      "x": 1620,
+      "y": 90,
+      "width": 580,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "transformation",
+        "platform": "dbt",
+        "scope": "project",
+        "owner": "analytics engineering",
+        "projectName": "saas_analytics"
+      }
+    },
+    {
+      "id": "saas_serve",
+      "label": "Business Serving",
+      "type": "area",
+      "notes": "Approved marts, metrics, executive + GTM dashboards.",
+      "x": 2240,
+      "y": 90,
+      "width": 480,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "semantic",
+        "platform": "looker",
+        "scope": "workspace",
+        "owner": "analytics"
+      }
+    },
+    {
+      "id": "saas_gov",
+      "label": "Governance & Ops",
+      "type": "area",
+      "notes": "Catalog, freshness monitors, contracts, backfill runbooks.",
+      "x": 2760,
+      "y": 90,
+      "width": 500,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "governance",
+        "platform": "datahub",
+        "scope": "catalog",
+        "owner": "data-governance"
+      }
+    },
+    {
+      "id": "saas_pg",
+      "label": "Product PostgreSQL",
+      "type": "source",
+      "notes": "accounts, users, subscriptions, feature flags",
+      "x": 100,
+      "y": 200,
+      "width": 320,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "postgres",
+        "objectKind": "replica",
+        "owner": "product engineering",
+        "access": "read replica",
+        "volume": "15M rows/day",
+        "freshness": "hourly",
+        "schemaDrift": "contract-reviewed",
+        "sensitivity": "customer PII"
+      }
+    },
+    {
+      "id": "saas_events",
+      "label": "Product Events Export",
+      "type": "source",
+      "notes": "daily Parquet export of activation and usage events",
+      "x": 100,
+      "y": 390,
+      "width": 320,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "owner": "product",
+        "access": "daily S3 export",
+        "volume": "5M events/day",
+        "freshness": "daily 02:00",
+        "schemaDrift": "versioned export contract"
+      }
+    },
+    {
+      "id": "saas_stripe",
+      "label": "Stripe Billing",
+      "type": "source",
+      "notes": "charges, subscriptions, invoices, refunds",
+      "x": 100,
+      "y": 570,
+      "width": 320,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "stripe",
+        "objectKind": "api",
+        "owner": "revops",
+        "access": "Fivetran connector",
+        "volume": "200k events/day",
+        "freshness": "hourly",
+        "sensitivity": "financial"
+      }
+    },
+    {
+      "id": "saas_crm",
+      "label": "HubSpot + Salesforce",
+      "type": "source",
+      "notes": "leads, opportunities, campaigns, pipeline",
+      "x": 100,
+      "y": 750,
+      "width": 320,
+      "height": 130,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "salesforce",
+        "objectKind": "api",
+        "owner": "GTM ops",
+        "access": "Fivetran connector",
+        "volume": "500k records/day",
+        "freshness": "daily"
+      }
+    },
+    {
+      "id": "saas_contract",
+      "label": "Ingestion Contract",
+      "type": "contract",
+      "notes": "keys, watermarks, freshness, schema policy",
+      "x": 130,
+      "y": 920,
+      "width": 280,
+      "height": 120,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "schema-contract",
+        "owner": "data-platform",
+        "schemaPolicy": "required keys + updated_at",
+        "changePolicy": "breaking changes need review",
+        "producer": "source owners",
+        "consumer": "analytics platform",
+        "sla": "per-source cadence"
+      }
+    },
+    {
+      "id": "saas_fivetran",
+      "label": "Fivetran Connectors",
+      "type": "ingest",
+      "notes": "managed EL for Postgres, Stripe, CRM; schema drift handled",
+      "x": 600,
+      "y": 220,
+      "width": 300,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "fivetran",
+        "objectKind": "connector",
+        "schedule": "hourly/daily by source",
+        "retryPolicy": "managed retry + resync",
+        "replay": "scoped historical sync",
+        "idempotencyKey": "source_pk + updated_at",
+        "failureMode": "connector alert"
+      }
+    },
+    {
+      "id": "saas_event_load",
+      "label": "Event File Loader",
+      "type": "ingest",
+      "notes": "Airflow copies daily Parquet into Snowflake stage",
+      "x": 600,
+      "y": 420,
+      "width": 300,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "task",
+        "schedule": "daily 03:00",
+        "retryPolicy": "2 retries + backoff",
+        "replay": "reprocess date partition",
+        "idempotencyKey": "event_id",
+        "failureMode": "missing file sensor alert"
+      }
+    },
+    {
+      "id": "saas_airflow",
+      "label": "elt_daily_publish DAG",
+      "type": "orchestrate",
+      "notes": "source freshness → loads → dbt build → publish gate by 07:00",
+      "x": 600,
+      "y": 610,
+      "width": 320,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "dag",
+        "dagId": "elt_daily_publish",
+        "schedule": "hourly connectors + daily marts",
+        "catchup": "backfill DAG for history",
+        "maxActiveRuns": "1",
+        "defaultRetries": "2",
+        "owner": "data-platform",
+        "sla": "07:00 publish gate"
+      }
+    },
+    {
+      "id": "saas_raw_db",
+      "label": "RAW_DB",
+      "type": "store",
+      "notes": "source-shaped schemas: postgres, stripe, hubspot, events",
+      "x": 1160,
+      "y": 260,
+      "width": 300,
+      "height": 175,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "database",
+        "layer": "raw",
+        "database": "RAW_DB",
+        "loadPattern": "append/merge",
+        "retention": "90d + archive",
+        "freshness": "per source SLA",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "saas_audit",
+      "label": "load_run_audit",
+      "type": "table",
+      "notes": "run-level load ledger for replay",
+      "x": 1160,
+      "y": 500,
+      "width": 300,
+      "height": 160,
+      "columns": "run_id string\nsource_name string\nstatus string\nrow_count number\nstarted_at timestamp\nfinished_at timestamp",
+      "grain": "one row per load run",
+      "primaryKey": "run_id",
+      "foreignKeys": "",
+      "timestamps": "started_at, finished_at",
+      "tests": "not_null: run_id; accepted_values: status",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "table",
+        "layer": "metadata",
+        "database": "RAW_DB",
+        "schema": "AUDIT",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "saas_stg",
+      "label": "Staging Models",
+      "type": "table",
+      "notes": "rename, cast, dedupe, standardize grain",
+      "x": 1660,
+      "y": 200,
+      "width": 260,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "staging",
+        "materialization": "view/incremental",
+        "modelLayer": "staging",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "saas_int",
+      "label": "Intermediate Models",
+      "type": "table",
+      "notes": "joins, ARR logic, activation rules",
+      "x": 1660,
+      "y": 390,
+      "width": 260,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "intermediate",
+        "materialization": "table",
+        "modelLayer": "intermediate",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "saas_marts",
+      "label": "Business Marts",
+      "type": "table",
+      "notes": "dim_account, fct_subscriptions, fct_usage_daily",
+      "x": 1920,
+      "y": 290,
+      "width": 260,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "mart",
+        "materialization": "incremental/table",
+        "modelLayer": "mart",
+        "owner": "analytics"
+      }
+    },
+    {
+      "id": "saas_tests",
+      "label": "dbt Tests",
+      "type": "quality",
+      "notes": "freshness, uniqueness, relationships, accepted values",
+      "x": 1920,
+      "y": 500,
+      "width": 260,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "test",
+        "checks": "source freshness, unique, not_null, relationships",
+        "gate": "block critical marts",
+        "severity": "warn/fail by tier",
+        "targetScope": "dbt project",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "saas_metrics",
+      "label": "Semantic Metrics",
+      "type": "metric",
+      "notes": "ARR, NRR, activation rate, logo retention",
+      "x": 2180,
+      "y": 200,
+      "width": 300,
+      "height": 165,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "metric",
+        "definition": "GTM-approved metrics",
+        "metricName": "ARR, NRR, activation, logo_retention",
+        "measure": "mart facts",
+        "calculationMethod": "sum/rate",
+        "timeGrain": "day/month",
+        "dimensions": "segment, plan, channel",
+        "owner": "analytics"
+      }
+    },
+    {
+      "id": "saas_exec_dash",
+      "label": "Executive Dashboard",
+      "type": "serve",
+      "notes": "revenue, growth, retention for leadership",
+      "x": 2280,
+      "y": 420,
+      "width": 300,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "looker",
+        "objectKind": "dashboard",
+        "audience": "executives + board",
+        "access": "role-based BI",
+        "refreshSla": "daily by 07:30",
+        "criticality": "high",
+        "owner": "analytics"
+      }
+    },
+    {
+      "id": "saas_gtm_dash",
+      "label": "GTM Pipeline Dashboard",
+      "type": "serve",
+      "notes": "pipeline, conversion, campaign attribution",
+      "x": 2280,
+      "y": 620,
+      "width": 300,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "looker",
+        "objectKind": "dashboard",
+        "audience": "sales + marketing",
+        "access": "role-based BI",
+        "refreshSla": "daily by 08:00",
+        "criticality": "high",
+        "owner": "GTM analytics"
+      }
+    },
+    {
+      "id": "saas_catalog",
+      "label": "DataHub Catalog",
+      "type": "catalog",
+      "notes": "lineage, glossary, ownership, discovery",
+      "x": 2800,
+      "y": 200,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "datahub",
+        "objectKind": "catalog",
+        "owner": "data-governance",
+        "system": "DataHub",
+        "coverage": "raw, dbt, metrics, dashboards",
+        "lineage": "source → raw → dbt → BI"
+      }
+    },
+    {
+      "id": "saas_monitor",
+      "label": "Freshness Monitors",
+      "type": "monitor",
+      "notes": "source, load, model, dashboard SLA coverage",
+      "x": 2800,
+      "y": 400,
+      "width": 280,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "monte-carlo",
+        "objectKind": "monitor",
+        "condition": "stale, volume anomaly, test failure",
+        "severity": "warn/fail",
+        "owner": "data-platform",
+        "action": "page owner + label dashboard",
+        "channel": "Slack"
+      }
+    },
+    {
+      "id": "saas_backfill",
+      "label": "Backfill Runbook",
+      "type": "contract",
+      "notes": "date-partition replay from immutable raw",
+      "x": 2800,
+      "y": 600,
+      "width": 280,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "runbook",
+        "owner": "data-platform",
+        "schemaPolicy": "idempotent loads from raw",
+        "changePolicy": "metric restatement comms",
+        "producer": "data-platform",
+        "consumer": "dashboard owners",
+        "sla": "P2 ack 1h"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "saas_e_pg_ft",
+      "from": "saas_pg",
+      "to": "saas_fivetran",
+      "label": "hourly sync",
+      "kind": "batch",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_stripe_ft",
+      "from": "saas_stripe",
+      "to": "saas_fivetran",
+      "label": "api sync",
+      "kind": "api",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_crm_ft",
+      "from": "saas_crm",
+      "to": "saas_fivetran",
+      "label": "api sync",
+      "kind": "api",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_events_load",
+      "from": "saas_events",
+      "to": "saas_event_load",
+      "label": "daily files",
+      "kind": "file",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_contract_sources",
+      "from": "saas_contract",
+      "to": "saas_pg",
+      "label": "governs",
+      "kind": "contracts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_ft_raw",
+      "from": "saas_fivetran",
+      "to": "saas_raw_db",
+      "label": "loads",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_load_raw",
+      "from": "saas_event_load",
+      "to": "saas_raw_db",
+      "label": "loads",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_airflow_ft",
+      "from": "saas_airflow",
+      "to": "saas_fivetran",
+      "label": "schedules",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "saas_e_airflow_load",
+      "from": "saas_airflow",
+      "to": "saas_event_load",
+      "label": "schedules",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "saas_e_load_audit",
+      "from": "saas_fivetran",
+      "to": "saas_audit",
+      "label": "audits",
+      "kind": "write",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_raw_stg",
+      "from": "saas_raw_db",
+      "to": "saas_stg",
+      "label": "sources",
+      "kind": "read",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_stg_int",
+      "from": "saas_stg",
+      "to": "saas_int",
+      "label": "logic",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_int_marts",
+      "from": "saas_int",
+      "to": "saas_marts",
+      "label": "materializes",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_tests_marts",
+      "from": "saas_tests",
+      "to": "saas_marts",
+      "label": "gates",
+      "kind": "tests",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_marts_metrics",
+      "from": "saas_marts",
+      "to": "saas_metrics",
+      "label": "defines",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_metrics_exec",
+      "from": "saas_metrics",
+      "to": "saas_exec_dash",
+      "label": "serves",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_marts_gtm",
+      "from": "saas_marts",
+      "to": "saas_gtm_dash",
+      "label": "powers",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_catalog_marts",
+      "from": "saas_catalog",
+      "to": "saas_marts",
+      "label": "catalogs",
+      "kind": "catalogs",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_monitor_raw",
+      "from": "saas_monitor",
+      "to": "saas_raw_db",
+      "label": "monitors",
+      "kind": "monitors",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "saas_e_backfill_raw",
+      "from": "saas_backfill",
+      "to": "saas_raw_db",
+      "label": "replay",
+      "kind": "documents",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "saas_rel_dbt",
+      "kind": "owns",
+      "from": "saas_dbt",
+      "targets": [
+        {
+          "nodeId": "saas_stg"
+        },
+        {
+          "nodeId": "saas_int"
+        },
+        {
+          "nodeId": "saas_marts"
+        },
+        {
+          "nodeId": "saas_tests"
+        },
+        {
+          "nodeId": "saas_metrics"
+        }
+      ],
+      "label": "dbt owns modeling surface",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "dbt owns modeling surface"
+      }
+    },
+    {
+      "id": "saas_rel_contract",
+      "kind": "contracts",
+      "from": "saas_contract",
+      "targets": [
+        {
+          "nodeId": "saas_pg"
+        },
+        {
+          "nodeId": "saas_stripe"
+        },
+        {
+          "nodeId": "saas_crm"
+        },
+        {
+          "nodeId": "saas_events"
+        }
+      ],
+      "label": "contract covers producers",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "contract covers producers"
+      }
+    },
+    {
+      "id": "saas_rel_gov",
+      "kind": "governs",
+      "from": "saas_gov",
+      "targets": [
+        {
+          "nodeId": "saas_catalog"
+        },
+        {
+          "nodeId": "saas_monitor"
+        },
+        {
+          "nodeId": "saas_backfill"
+        }
+      ],
+      "label": "governance covers published assets",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "governance covers published assets"
+      }
+    }
+  ],
+  "boards": {
+    "saas_sources": {
+      "title": "B2B SaaS Source Detail",
+      "nodes": [
+        {
+          "id": "saas_src_entities",
+          "label": "Source Entities",
+          "type": "area",
+          "notes": "Core entities across product and GTM.",
+          "x": 80,
+          "y": 80,
+          "width": 720,
+          "height": 540,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "source",
+            "scope": "domain"
+          }
+        },
+        {
+          "id": "saas_src_contract",
+          "label": "Source Contract",
+          "type": "contract",
+          "notes": "keys, watermarks, PII classification",
+          "x": 860,
+          "y": 120,
+          "width": 360,
+          "height": 200,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "schema-contract",
+            "owner": "data-platform",
+            "schemaPolicy": "PK + updated_at required",
+            "changePolicy": "additive preferred",
+            "producer": "source owner",
+            "consumer": "warehouse",
+            "sensitivity": "PII tagged"
+          }
+        },
+        {
+          "id": "saas_src_accounts",
+          "label": "accounts",
+          "type": "table",
+          "notes": "B2B account master",
+          "x": 120,
+          "y": 170,
+          "width": 300,
+          "height": 220,
+          "columns": "account_id string\ncompany_name string\nplan string\ncreated_at timestamp\nupdated_at timestamp",
+          "grain": "one row per account",
+          "primaryKey": "account_id",
+          "foreignKeys": "",
+          "timestamps": "created_at, updated_at",
+          "tests": "not_null: account_id",
+          "parentId": "",
+          "details": {
+            "platform": "postgres",
+            "objectKind": "table",
+            "layer": "source",
+            "owner": "product",
+            "sensitivity": "PII"
+          }
+        },
+        {
+          "id": "saas_src_subs",
+          "label": "subscriptions",
+          "type": "table",
+          "notes": "subscription lifecycle",
+          "x": 460,
+          "y": 170,
+          "width": 300,
+          "height": 210,
+          "columns": "subscription_id string\naccount_id string\nmrr numeric\nstatus string\nupdated_at timestamp",
+          "grain": "one row per subscription",
+          "primaryKey": "subscription_id",
+          "foreignKeys": "account_id",
+          "timestamps": "updated_at",
+          "tests": "not_null: subscription_id",
+          "parentId": "",
+          "details": {
+            "platform": "postgres",
+            "objectKind": "table",
+            "layer": "source",
+            "owner": "product"
+          }
+        },
+        {
+          "id": "saas_src_invoices",
+          "label": "stripe_invoices",
+          "type": "table",
+          "notes": "billing invoices",
+          "x": 120,
+          "y": 430,
+          "width": 300,
+          "height": 200,
+          "columns": "invoice_id string\naccount_id string\namount numeric\nstatus string\ninvoice_date date",
+          "grain": "one row per invoice",
+          "primaryKey": "invoice_id",
+          "foreignKeys": "",
+          "timestamps": "invoice_date",
+          "tests": "not_null: invoice_id",
+          "parentId": "",
+          "details": {
+            "platform": "stripe",
+            "objectKind": "api",
+            "layer": "source",
+            "owner": "revops",
+            "sensitivity": "financial"
+          }
+        },
+        {
+          "id": "saas_src_opps",
+          "label": "salesforce_opportunities",
+          "type": "table",
+          "notes": "CRM pipeline",
+          "x": 460,
+          "y": 430,
+          "width": 300,
+          "height": 200,
+          "columns": "opportunity_id string\naccount_id string\nstage string\namount numeric\nclose_date date",
+          "grain": "one row per opportunity",
+          "primaryKey": "opportunity_id",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "not_null: opportunity_id",
+          "parentId": "",
+          "details": {
+            "platform": "salesforce",
+            "objectKind": "api",
+            "layer": "source",
+            "owner": "sales ops"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "saas_src_e_acct",
+          "from": "saas_src_accounts",
+          "to": "saas_src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "saas_src_e_sub",
+          "from": "saas_src_subs",
+          "to": "saas_src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "saas_src_e_inv",
+          "from": "saas_src_invoices",
+          "to": "saas_src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "saas_src_e_opp",
+          "from": "saas_src_opps",
+          "to": "saas_src_contract",
+          "label": "declares",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "saas_src_rel",
+          "kind": "contracts",
+          "from": "saas_src_contract",
+          "targets": [
+            {
+              "nodeId": "saas_src_accounts"
+            },
+            {
+              "nodeId": "saas_src_subs"
+            },
+            {
+              "nodeId": "saas_src_invoices"
+            },
+            {
+              "nodeId": "saas_src_opps"
+            }
+          ],
+          "label": "contract covers entities",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "contract covers entities"
+          }
+        }
+      ]
+    },
+    "saas_ingest": {
+      "title": "Extract & Load Detail",
+      "nodes": [
+        {
+          "id": "saas_ing_dag",
+          "label": "elt_daily_publish",
+          "type": "orchestrate",
+          "notes": "DAG: freshness sensors → connectors → dbt → publish",
+          "x": 80,
+          "y": 200,
+          "width": 260,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "dag",
+            "dagId": "elt_daily_publish",
+            "schedule": "hourly + daily gate",
+            "owner": "data-platform",
+            "sla": "07:00 publish"
+          }
+        },
+        {
+          "id": "saas_ing_sensor",
+          "label": "source_freshness_sensor",
+          "type": "orchestrate",
+          "notes": "blocks dbt if Postgres/Stripe stale",
+          "x": 400,
+          "y": 180,
+          "width": 240,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "sensor",
+            "taskId": "source_freshness_sensor",
+            "sensorType": "Fivetran + custom SQL",
+            "pokeInterval": "10m",
+            "timeout": "3h",
+            "mode": "reschedule"
+          }
+        },
+        {
+          "id": "saas_ing_connectors",
+          "label": "run_fivetran_syncs",
+          "type": "orchestrate",
+          "notes": "trigger connector syncs per source group",
+          "x": 400,
+          "y": 380,
+          "width": 240,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task",
+            "taskId": "run_fivetran_syncs",
+            "operator": "FivetranOperator",
+            "retries": "2",
+            "pool": "source_extracts"
+          }
+        },
+        {
+          "id": "saas_ing_events",
+          "label": "load_event_parquet",
+          "type": "orchestrate",
+          "notes": "COPY INTO raw.events from S3 stage",
+          "x": 680,
+          "y": 280,
+          "width": 260,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task",
+            "taskId": "load_event_parquet",
+            "operator": "SnowflakeOperator",
+            "retries": "2",
+            "pool": "warehouse_loads"
+          }
+        },
+        {
+          "id": "saas_ing_audit",
+          "label": "raw.load_audit",
+          "type": "table",
+          "notes": "load run ledger",
+          "x": 680,
+          "y": 500,
+          "width": 300,
+          "height": 200,
+          "columns": "run_id string\nsource_name string\nstatus string\nrow_count number\nstarted_at timestamp\nfinished_at timestamp",
+          "grain": "one row per run",
+          "primaryKey": "run_id",
+          "foreignKeys": "",
+          "timestamps": "started_at, finished_at",
+          "tests": "not_null: run_id",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "metadata",
+            "database": "RAW_DB",
+            "schema": "AUDIT"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "saas_ing_e_dag_sensor",
+          "from": "saas_ing_dag",
+          "to": "saas_ing_sensor",
+          "label": "runs",
+          "kind": "runs",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "saas_ing_e_sensor_conn",
+          "from": "saas_ing_sensor",
+          "to": "saas_ing_connectors",
+          "label": "ready",
+          "kind": "runs",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "saas_ing_e_conn_events",
+          "from": "saas_ing_connectors",
+          "to": "saas_ing_events",
+          "label": "then",
+          "kind": "depends",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "saas_ing_e_events_audit",
+          "from": "saas_ing_events",
+          "to": "saas_ing_audit",
+          "label": "writes",
+          "kind": "write",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    },
+    "saas_dbt": {
+      "title": "dbt Project Detail",
+      "nodes": [
+        {
+          "id": "saas_dbt_stg_accounts",
+          "label": "stg_accounts",
+          "type": "table",
+          "notes": "cleaned account dimension source",
+          "x": 100,
+          "y": 160,
+          "width": 280,
+          "height": 220,
+          "columns": "account_id string\nplan string\nsegment string\nupdated_at timestamp",
+          "grain": "one row per account",
+          "primaryKey": "account_id",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "unique: account_id",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "staging",
+            "materialization": "view",
+            "modelLayer": "staging",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "saas_dbt_int_arr",
+          "label": "int_arr_by_account",
+          "type": "table",
+          "notes": "ARR logic joining subs + invoices",
+          "x": 420,
+          "y": 160,
+          "width": 300,
+          "height": 220,
+          "columns": "account_id string\nmonth date\narr numeric",
+          "grain": "one row per account per month",
+          "primaryKey": "account_id, month",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "not_null: account_id",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "intermediate",
+            "materialization": "table",
+            "modelLayer": "intermediate",
+            "owner": "analytics engineering"
+          }
+        },
+        {
+          "id": "saas_dbt_fct_usage",
+          "label": "fct_usage_daily",
+          "type": "table",
+          "notes": "daily activation and feature usage facts",
+          "x": 100,
+          "y": 430,
+          "width": 300,
+          "height": 230,
+          "columns": "account_id string\ndate_key int\ndau int\nfeatures_used int",
+          "grain": "one row per account per day",
+          "primaryKey": "account_id, date_key",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "not_null: account_id",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "mart",
+            "materialization": "incremental",
+            "modelLayer": "mart",
+            "owner": "analytics"
+          }
+        },
+        {
+          "id": "saas_dbt_dim_account",
+          "label": "dim_account",
+          "type": "table",
+          "notes": "conformed account dimension for BI",
+          "x": 440,
+          "y": 430,
+          "width": 280,
+          "height": 220,
+          "columns": "account_key string\naccount_id string\nsegment string\nplan string",
+          "grain": "one row per account",
+          "primaryKey": "account_key",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "unique: account_key",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "mart",
+            "materialization": "table",
+            "modelLayer": "mart",
+            "owner": "analytics"
+          }
+        },
+        {
+          "id": "saas_dbt_freshness",
+          "label": "source freshness tests",
+          "type": "quality",
+          "notes": "warn if Postgres >2h, Stripe >4h stale",
+          "x": 760,
+          "y": 280,
+          "width": 280,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "test",
+            "checks": "source freshness",
+            "gate": "block marts",
+            "severity": "fail",
+            "owner": "analytics engineering"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "saas_dbt_e_stg_int",
+          "from": "saas_dbt_stg_accounts",
+          "to": "saas_dbt_int_arr",
+          "label": "ARR logic",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "saas_dbt_e_int_dim",
+          "from": "saas_dbt_int_arr",
+          "to": "saas_dbt_dim_account",
+          "label": "conforms",
+          "kind": "materializes",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "saas_dbt_e_stg_fct",
+          "from": "saas_dbt_stg_accounts",
+          "to": "saas_dbt_fct_usage",
+          "label": "usage facts",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "saas_dbt_e_fresh_fct",
+          "from": "saas_dbt_freshness",
+          "to": "saas_dbt_fct_usage",
+          "label": "gates",
+          "kind": "tests",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    },
+    "saas_serve": {
+      "title": "Serving & Metrics Detail",
+      "nodes": [
+        {
+          "id": "saas_srv_arr",
+          "label": "ARR / NRR Metrics",
+          "type": "metric",
+          "notes": "finance-facing recurring revenue metrics",
+          "x": 120,
+          "y": 180,
+          "width": 320,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "metric",
+            "metricName": "ARR, NRR",
+            "measure": "int_arr_by_account",
+            "calculationMethod": "sum/rate",
+            "timeGrain": "month",
+            "dimensions": "segment, plan",
+            "owner": "finance analytics"
+          }
+        },
+        {
+          "id": "saas_srv_activation",
+          "label": "Activation Rate",
+          "type": "metric",
+          "notes": "accounts reaching activation milestone within 14d",
+          "x": 120,
+          "y": 400,
+          "width": 320,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "metric",
+            "metricName": "activation_rate",
+            "measure": "fct_usage_daily",
+            "calculationMethod": "rate",
+            "timeGrain": "week",
+            "dimensions": "segment, channel",
+            "owner": "product analytics"
+          }
+        },
+        {
+          "id": "saas_srv_exec",
+          "label": "Executive Looker Dashboard",
+          "type": "serve",
+          "notes": "ARR, NRR, logo retention, pipeline",
+          "x": 500,
+          "y": 200,
+          "width": 320,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "looker",
+            "objectKind": "dashboard",
+            "audience": "executives",
+            "refreshSla": "07:30 daily",
+            "criticality": "high",
+            "owner": "analytics"
+          }
+        },
+        {
+          "id": "saas_srv_gtm",
+          "label": "GTM Looker Dashboard",
+          "type": "serve",
+          "notes": "pipeline coverage, win rate, campaign ROI",
+          "x": 500,
+          "y": 430,
+          "width": 320,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "looker",
+            "objectKind": "dashboard",
+            "audience": "GTM leaders",
+            "refreshSla": "08:00 daily",
+            "criticality": "high",
+            "owner": "GTM analytics"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "saas_srv_e_arr_exec",
+          "from": "saas_srv_arr",
+          "to": "saas_srv_exec",
+          "label": "headline KPIs",
+          "kind": "serves",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "saas_srv_e_act_gtm",
+          "from": "saas_srv_activation",
+          "to": "saas_srv_gtm",
+          "label": "product funnel",
+          "kind": "serves",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "saas_srv_e_arr_gtm",
+          "from": "saas_srv_arr",
+          "to": "saas_srv_gtm",
+          "label": "revenue context",
+          "kind": "materializes",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    }
+  }
+}

@@ -1,0 +1,1223 @@
+{
+  "schemaVersion": 2,
+  "title": "ML Feature Pipeline - Account Churn Risk",
+  "nodes": [
+    {
+      "id": "ml_sources",
+      "label": "Entity & Event Sources",
+      "type": "area",
+      "notes": "Accounts, subscriptions, product usage events, support tickets.",
+      "x": 60,
+      "y": 90,
+      "width": 420,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "source",
+        "scope": "domain",
+        "owner": "product + support",
+        "freshness": "daily + hourly events"
+      }
+    },
+    {
+      "id": "ml_ingest",
+      "label": "Hybrid Ingestion",
+      "type": "area",
+      "notes": "Batch entity sync + hourly usage events; raw preserved for replay.",
+      "x": 520,
+      "y": 90,
+      "width": 480,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "ingestion",
+        "platform": "fivetran",
+        "scope": "deployment",
+        "owner": "data-platform",
+        "sla": "features fresh by 06:00"
+      }
+    },
+    {
+      "id": "ml_warehouse",
+      "label": "Warehouse & Feature Tables",
+      "type": "area",
+      "notes": "Silver entities + point-in-time feature snapshots.",
+      "x": 1040,
+      "y": 90,
+      "width": 500,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "warehouse",
+        "platform": "snowflake",
+        "scope": "database",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "ml_features",
+      "label": "Feature Engineering",
+      "type": "area",
+      "notes": "PIT joins, leakage prevention, offline feature tables.",
+      "x": 1580,
+      "y": 90,
+      "width": 520,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "transformation",
+        "platform": "dbt",
+        "scope": "project",
+        "owner": "ML engineering"
+      }
+    },
+    {
+      "id": "ml_serve",
+      "label": "Training & Serving",
+      "type": "area",
+      "notes": "Training sets, Feature Store, MLflow, model endpoint, drift monitors.",
+      "x": 2140,
+      "y": 90,
+      "width": 500,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "semantic",
+        "platform": "databricks",
+        "scope": "workspace",
+        "owner": "ML platform"
+      }
+    },
+    {
+      "id": "ml_ops",
+      "label": "Quality & Leakage Controls",
+      "type": "area",
+      "notes": "PIT correctness, label leakage checks, distribution drift, backfills.",
+      "x": 2680,
+      "y": 90,
+      "width": 480,
+      "height": 700,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "governance",
+        "platform": "monte-carlo",
+        "scope": "catalog",
+        "owner": "ML platform + data-platform"
+      }
+    },
+    {
+      "id": "ml_pg",
+      "label": "PostgreSQL Accounts",
+      "type": "source",
+      "notes": "accounts, subscriptions, plan changes",
+      "x": 100,
+      "y": 210,
+      "width": 300,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "postgres",
+        "objectKind": "replica",
+        "owner": "backend",
+        "access": "read replica",
+        "volume": "500k accounts",
+        "freshness": "hourly",
+        "schemaDrift": "contract-reviewed",
+        "sensitivity": "PII"
+      }
+    },
+    {
+      "id": "ml_usage",
+      "label": "Product Usage Events",
+      "type": "source",
+      "notes": "logins, feature usage, session counts",
+      "x": 100,
+      "y": 400,
+      "width": 300,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "kafka",
+        "objectKind": "topic",
+        "owner": "product",
+        "access": "hourly batch export",
+        "volume": "10M events/day",
+        "freshness": "hourly",
+        "schemaDrift": "schema registry"
+      }
+    },
+    {
+      "id": "ml_support",
+      "label": "Zendesk Tickets",
+      "type": "source",
+      "notes": "support volume and sentiment proxy",
+      "x": 100,
+      "y": 580,
+      "width": 300,
+      "height": 130,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "zendesk",
+        "objectKind": "api",
+        "owner": "support ops",
+        "access": "Fivetran connector",
+        "volume": "50k tickets/month",
+        "freshness": "daily"
+      }
+    },
+    {
+      "id": "ml_sync",
+      "label": "Fivetran + Event Export",
+      "type": "ingest",
+      "notes": "entity batch sync + hourly event unload to S3",
+      "x": 560,
+      "y": 230,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "fivetran",
+        "objectKind": "connector",
+        "schedule": "hourly entities + hourly events",
+        "retryPolicy": "managed retry",
+        "replay": "connector resync",
+        "idempotencyKey": "account_id + updated_at",
+        "failureMode": "stale alert"
+      }
+    },
+    {
+      "id": "ml_airflow",
+      "label": "Feature Pipeline DAG",
+      "type": "orchestrate",
+      "notes": "orchestrates ingest, dbt features, training snapshot, drift checks",
+      "x": 560,
+      "y": 450,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "dag",
+        "dagId": "churn_feature_daily",
+        "schedule": "daily 04:00 UTC",
+        "catchup": "backfill DAG for historical training",
+        "maxActiveRuns": "1",
+        "defaultRetries": "2",
+        "owner": "ML platform",
+        "sla": "06:00 feature freshness"
+      }
+    },
+    {
+      "id": "ml_raw",
+      "label": "RAW_DB",
+      "type": "store",
+      "notes": "source-shaped landing for entities and events",
+      "x": 1080,
+      "y": 240,
+      "width": 280,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "database",
+        "layer": "raw",
+        "database": "RAW_DB",
+        "loadPattern": "append/merge",
+        "retention": "90d",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "ml_silver",
+      "label": "SILVER_DB Entities",
+      "type": "store",
+      "notes": "conformed accounts, subscriptions, usage rollups",
+      "x": 1080,
+      "y": 450,
+      "width": 280,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "database",
+        "layer": "silver",
+        "database": "SILVER_DB",
+        "loadPattern": "merge",
+        "owner": "data-engineering"
+      }
+    },
+    {
+      "id": "ml_labels",
+      "label": "Churn Labels",
+      "type": "table",
+      "notes": "account churned within 30d label per snapshot_date",
+      "x": 1380,
+      "y": 340,
+      "width": 280,
+      "height": 170,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "mart",
+        "materialization": "table",
+        "modelLayer": "mart",
+        "owner": "ML engineering"
+      }
+    },
+    {
+      "id": "ml_pit",
+      "label": "Point-in-Time Joins",
+      "type": "transform",
+      "notes": "features as-of snapshot_date; no future leakage",
+      "x": 1620,
+      "y": 230,
+      "width": 300,
+      "height": 170,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "framework": "SQL",
+        "buildMode": "incremental",
+        "dependencies": "silver entities + usage rollups",
+        "owner": "ML engineering"
+      }
+    },
+    {
+      "id": "ml_feature_table",
+      "label": "ft_account_churn_daily",
+      "type": "table",
+      "notes": "offline feature table: one row per account per snapshot_date",
+      "x": 1620,
+      "y": 450,
+      "width": 320,
+      "height": 180,
+      "columns": "account_id string\nsnapshot_date date\ndays_since_login int\nmrr numeric\nticket_count_30d int\nfeature_usage_7d int\nchurned_30d boolean",
+      "grain": "one row per account per snapshot_date",
+      "primaryKey": "account_id, snapshot_date",
+      "foreignKeys": "",
+      "timestamps": "snapshot_date",
+      "tests": "not_null: account_id; not_null: snapshot_date; PIT leakage test",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "features",
+        "materialization": "incremental",
+        "modelLayer": "mart",
+        "owner": "ML engineering"
+      }
+    },
+    {
+      "id": "ml_feature_store",
+      "label": "Databricks Feature Store",
+      "type": "serve",
+      "notes": "offline table registered; online store for inference",
+      "x": 2180,
+      "y": 230,
+      "width": 300,
+      "height": 170,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "feature-store",
+        "audience": "ML engineers",
+        "access": "Unity Catalog governed",
+        "refreshSla": "daily 06:00",
+        "criticality": "high",
+        "owner": "ML platform"
+      }
+    },
+    {
+      "id": "ml_training",
+      "label": "Training Snapshot Export",
+      "type": "serve",
+      "notes": "labeled training set with point-in-time features",
+      "x": 2180,
+      "y": 450,
+      "width": 300,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "notebook",
+        "audience": "data scientists",
+        "access": "workspace",
+        "refreshSla": "weekly retrain",
+        "criticality": "high",
+        "owner": "data science"
+      }
+    },
+    {
+      "id": "ml_mlflow",
+      "label": "MLflow Model Registry",
+      "type": "serve",
+      "notes": "churn model versions with promotion gates",
+      "x": 2480,
+      "y": 230,
+      "width": 280,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "model-registry",
+        "audience": "ML platform",
+        "access": "MLflow API",
+        "refreshSla": "on promotion",
+        "criticality": "high",
+        "owner": "ML platform"
+      }
+    },
+    {
+      "id": "ml_endpoint",
+      "label": "Churn Scoring Endpoint",
+      "type": "serve",
+      "notes": "batch + real-time churn risk scores for CS",
+      "x": 2480,
+      "y": 450,
+      "width": 300,
+      "height": 170,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "databricks",
+        "objectKind": "serving-endpoint",
+        "audience": "customer success",
+        "access": "REST API",
+        "refreshSla": "daily batch + on-demand",
+        "criticality": "high",
+        "owner": "ML platform"
+      }
+    },
+    {
+      "id": "ml_reverse",
+      "label": "Reverse ETL to CRM",
+      "type": "serve",
+      "notes": "push risk scores to Salesforce for outreach",
+      "x": 2480,
+      "y": 660,
+      "width": 280,
+      "height": 120,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "hightouch",
+        "objectKind": "reverse-etl",
+        "audience": "CS + sales",
+        "access": "managed sync",
+        "refreshSla": "daily",
+        "criticality": "medium",
+        "owner": "growth ops"
+      }
+    },
+    {
+      "id": "ml_leakage",
+      "label": "Leakage Prevention Tests",
+      "type": "quality",
+      "notes": "no future usage in features; label window respected",
+      "x": 2720,
+      "y": 220,
+      "width": 300,
+      "height": 170,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "test",
+        "checks": "PIT join audit, max feature_ts <= snapshot_date",
+        "gate": "block feature publish",
+        "severity": "fail",
+        "targetScope": "feature table",
+        "owner": "ML engineering",
+        "action": "halt pipeline + fix SQL"
+      }
+    },
+    {
+      "id": "ml_drift",
+      "label": "Distribution Drift Monitor",
+      "type": "monitor",
+      "notes": "PSI on key features; score distribution shift",
+      "x": 2720,
+      "y": 440,
+      "width": 300,
+      "height": 170,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "monte-carlo",
+        "objectKind": "monitor",
+        "condition": "feature PSI > 0.2, score drift",
+        "severity": "warn/fail",
+        "owner": "ML platform",
+        "action": "trigger retrain review",
+        "channel": "Slack #ml-alerts"
+      }
+    },
+    {
+      "id": "ml_backfill",
+      "label": "Historical Backfill",
+      "type": "orchestrate",
+      "notes": "rebuild 2y training features by snapshot_date partition",
+      "x": 2720,
+      "y": 660,
+      "width": 280,
+      "height": 120,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "dag",
+        "dagId": "churn_feature_backfill",
+        "schedule": "on-demand",
+        "catchup": "true",
+        "owner": "ML platform",
+        "sla": "partition-level idempotent rebuild"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "ml_e_pg_sync",
+      "from": "ml_pg",
+      "to": "ml_sync",
+      "label": "batch",
+      "kind": "batch",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_usage_sync",
+      "from": "ml_usage",
+      "to": "ml_sync",
+      "label": "export",
+      "kind": "batch",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_support_sync",
+      "from": "ml_support",
+      "to": "ml_sync",
+      "label": "api",
+      "kind": "api",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_airflow_sync",
+      "from": "ml_airflow",
+      "to": "ml_sync",
+      "label": "schedules",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "ml_e_sync_raw",
+      "from": "ml_sync",
+      "to": "ml_raw",
+      "label": "loads",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_raw_silver",
+      "from": "ml_raw",
+      "to": "ml_silver",
+      "label": "conforms",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_silver_labels",
+      "from": "ml_silver",
+      "to": "ml_labels",
+      "label": "labels",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_silver_pit",
+      "from": "ml_silver",
+      "to": "ml_pit",
+      "label": "PIT join",
+      "kind": "read",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_pit_features",
+      "from": "ml_pit",
+      "to": "ml_feature_table",
+      "label": "materializes",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_labels_features",
+      "from": "ml_labels",
+      "to": "ml_feature_table",
+      "label": "joins label",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_features_store",
+      "from": "ml_feature_table",
+      "to": "ml_feature_store",
+      "label": "registers",
+      "kind": "publishes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_store_training",
+      "from": "ml_feature_store",
+      "to": "ml_training",
+      "label": "exports",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_training_mlflow",
+      "from": "ml_training",
+      "to": "ml_mlflow",
+      "label": "trains",
+      "kind": "builds",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_mlflow_endpoint",
+      "from": "ml_mlflow",
+      "to": "ml_endpoint",
+      "label": "deploys",
+      "kind": "publishes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_endpoint_reverse",
+      "from": "ml_endpoint",
+      "to": "ml_reverse",
+      "label": "activates",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_leakage_features",
+      "from": "ml_leakage",
+      "to": "ml_feature_table",
+      "label": "gates",
+      "kind": "tests",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_drift_endpoint",
+      "from": "ml_drift",
+      "to": "ml_endpoint",
+      "label": "monitors",
+      "kind": "monitors",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ml_e_backfill_features",
+      "from": "ml_backfill",
+      "to": "ml_feature_table",
+      "label": "rebuilds",
+      "kind": "batch",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "ml_rel_features",
+      "kind": "owns",
+      "from": "ml_features",
+      "targets": [
+        {
+          "nodeId": "ml_pit"
+        },
+        {
+          "nodeId": "ml_feature_table"
+        },
+        {
+          "nodeId": "ml_labels"
+        }
+      ],
+      "label": "feature engineering owns tables",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "feature engineering owns tables"
+      }
+    },
+    {
+      "id": "ml_rel_ml_lifecycle",
+      "kind": "builds",
+      "from": "ml_feature_store",
+      "targets": [
+        {
+          "nodeId": "ml_mlflow"
+        },
+        {
+          "nodeId": "ml_endpoint"
+        }
+      ],
+      "label": "features feed ML lifecycle",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "features feed ML lifecycle"
+      }
+    },
+    {
+      "id": "ml_rel_ops",
+      "kind": "monitors",
+      "from": "ml_ops",
+      "targets": [
+        {
+          "nodeId": "ml_leakage"
+        },
+        {
+          "nodeId": "ml_drift"
+        },
+        {
+          "nodeId": "ml_backfill"
+        }
+      ],
+      "label": "ops covers ML pipeline",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "ops covers ML pipeline"
+      }
+    }
+  ],
+  "boards": {
+    "ml_features": {
+      "title": "Point-in-Time Feature Detail",
+      "nodes": [
+        {
+          "id": "ml_ft_pit_rule",
+          "label": "PIT Correctness Rule",
+          "type": "contract",
+          "notes": "all features must be known as-of snapshot_date 23:59:59",
+          "x": 100,
+          "y": 120,
+          "width": 400,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "schema-contract",
+            "owner": "ML engineering",
+            "schemaPolicy": "max(feature_event_ts) <= snapshot_date",
+            "changePolicy": "leakage test blocks publish",
+            "producer": "feature SQL",
+            "consumer": "training + inference",
+            "sla": "zero tolerance for future data"
+          }
+        },
+        {
+          "id": "ml_ft_usage_rollups",
+          "label": "int_account_usage_daily",
+          "type": "table",
+          "notes": "daily rollups: logins, features used, session minutes",
+          "x": 100,
+          "y": 360,
+          "width": 320,
+          "height": 230,
+          "columns": "account_id string\nusage_date date\nlogin_count int\nfeature_events int",
+          "grain": "one row per account per day",
+          "primaryKey": "account_id, usage_date",
+          "foreignKeys": "",
+          "timestamps": "usage_date",
+          "tests": "not_null: account_id",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "intermediate",
+            "materialization": "incremental",
+            "modelLayer": "intermediate",
+            "owner": "ML engineering"
+          }
+        },
+        {
+          "id": "ml_ft_snapshot",
+          "label": "ft_account_churn_daily",
+          "type": "table",
+          "notes": "PIT join of usage, billing, support → feature vector + label",
+          "x": 480,
+          "y": 280,
+          "width": 360,
+          "height": 280,
+          "columns": "account_id string\nsnapshot_date date\nlogin_count_7d int\nmrr numeric\ntickets_30d int\nchurned_30d boolean",
+          "grain": "one row per account per snapshot_date",
+          "primaryKey": "account_id, snapshot_date",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "PIT test; not_null keys",
+          "parentId": "",
+          "details": {
+            "platform": "dbt",
+            "objectKind": "model",
+            "layer": "features",
+            "materialization": "incremental",
+            "uniqueKey": "account_id, snapshot_date",
+            "owner": "ML engineering"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ml_ft_e_rule_snap",
+          "from": "ml_ft_pit_rule",
+          "to": "ml_ft_snapshot",
+          "label": "governs",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ml_ft_e_usage_snap",
+          "from": "ml_ft_usage_rollups",
+          "to": "ml_ft_snapshot",
+          "label": "PIT join",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": [
+        {
+          "id": "ml_ft_rel",
+          "kind": "tests",
+          "from": "ml_ft_pit_rule",
+          "targets": [
+            {
+              "nodeId": "ml_ft_snapshot"
+            }
+          ],
+          "label": "PIT rule covers feature table",
+          "notes": "",
+          "display": {
+            "mode": "rollup",
+            "label": "PIT rule covers feature table"
+          }
+        }
+      ]
+    },
+    "ml_serve": {
+      "title": "Training & Serving Detail",
+      "nodes": [
+        {
+          "id": "ml_sv_offline",
+          "label": "Offline Feature Table",
+          "type": "serve",
+          "notes": "historical features for training and batch scoring",
+          "x": 120,
+          "y": 180,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "feature-table",
+            "audience": "data science",
+            "access": "Feature Store offline",
+            "refreshSla": "daily",
+            "owner": "ML platform"
+          }
+        },
+        {
+          "id": "ml_sv_online",
+          "label": "Online Feature Lookup",
+          "type": "serve",
+          "notes": "low-latency features for real-time endpoint",
+          "x": 120,
+          "y": 400,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "feature-store",
+            "audience": "inference service",
+            "access": "Feature Store online",
+            "refreshSla": "hourly",
+            "owner": "ML platform"
+          }
+        },
+        {
+          "id": "ml_sv_model",
+          "label": "churn_risk_v3",
+          "type": "serve",
+          "notes": "gradient boosted model; SHAP for CS explainability",
+          "x": 480,
+          "y": 280,
+          "width": 300,
+          "height": 200,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "model-registry",
+            "audience": "CS team",
+            "access": "MLflow + endpoint",
+            "refreshSla": "weekly retrain",
+            "criticality": "high",
+            "owner": "data science"
+          }
+        },
+        {
+          "id": "ml_sv_consistency",
+          "label": "Offline/Online Consistency Check",
+          "type": "quality",
+          "notes": "compare offline vs online feature values for sample accounts",
+          "x": 480,
+          "y": 530,
+          "width": 340,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "databricks",
+            "objectKind": "test",
+            "checks": "feature value parity within tolerance",
+            "gate": "block endpoint promotion",
+            "severity": "fail",
+            "targetScope": "serving",
+            "owner": "ML platform",
+            "action": "halt deploy"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ml_sv_e_off_model",
+          "from": "ml_sv_offline",
+          "to": "ml_sv_model",
+          "label": "trains",
+          "kind": "builds",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ml_sv_e_on_model",
+          "from": "ml_sv_online",
+          "to": "ml_sv_model",
+          "label": "serves",
+          "kind": "queries",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ml_sv_e_consistency",
+          "from": "ml_sv_consistency",
+          "to": "ml_sv_model",
+          "label": "gates",
+          "kind": "tests",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    },
+    "ml_sources": {
+      "title": "Entity & Event Source Detail",
+      "nodes": [
+        {
+          "id": "ml_src_accounts",
+          "label": "accounts",
+          "type": "table",
+          "notes": "account master with plan and status",
+          "x": 120,
+          "y": 170,
+          "width": 300,
+          "height": 220,
+          "columns": "account_id string\nplan string\nstatus string\ncreated_at timestamp\nupdated_at timestamp",
+          "grain": "one row per account",
+          "primaryKey": "account_id",
+          "foreignKeys": "",
+          "timestamps": "created_at, updated_at",
+          "tests": "not_null: account_id",
+          "parentId": "",
+          "details": {
+            "platform": "postgres",
+            "objectKind": "table",
+            "layer": "source",
+            "owner": "backend"
+          }
+        },
+        {
+          "id": "ml_src_usage",
+          "label": "usage_events",
+          "type": "table",
+          "notes": "hourly usage event export",
+          "x": 460,
+          "y": 170,
+          "width": 300,
+          "height": 210,
+          "columns": "event_id string\naccount_id string\nevent_name string\nevent_ts timestamp",
+          "grain": "one row per event",
+          "primaryKey": "event_id",
+          "foreignKeys": "",
+          "timestamps": "event_ts",
+          "tests": "not_null: event_id",
+          "parentId": "",
+          "details": {
+            "platform": "kafka",
+            "objectKind": "topic",
+            "layer": "source",
+            "owner": "product"
+          }
+        },
+        {
+          "id": "ml_src_label_def",
+          "label": "Churn Label Definition",
+          "type": "contract",
+          "notes": "churned_30d = no paid activity within 30d after snapshot_date",
+          "x": 120,
+          "y": 440,
+          "width": 400,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "schema-contract",
+            "owner": "ML engineering",
+            "schemaPolicy": "label window documented",
+            "changePolicy": "label changes require model retrain",
+            "producer": "analytics",
+            "consumer": "training pipeline",
+            "sla": "label stable per model version"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "ml_src_e_acct_label",
+          "from": "ml_src_accounts",
+          "to": "ml_src_label_def",
+          "label": "defines entity",
+          "kind": "contracts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "ml_src_e_usage_label",
+          "from": "ml_src_usage",
+          "to": "ml_src_label_def",
+          "label": "feeds features",
+          "kind": "documents",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    }
+  }
+}
