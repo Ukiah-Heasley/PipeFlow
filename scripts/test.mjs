@@ -4,6 +4,12 @@ import { execFileSync } from "node:child_process";
 
 const root = new URL("..", import.meta.url);
 const read = relativePath => fs.readFileSync(new URL(relativePath, root), "utf8");
+const publicExampleFiles = [
+  "ai-saas-daily-analytics-platform.json",
+  "b2b-saas-daily-elt.json",
+  "cdc-postgres-snowflake.json",
+  "partner-file-ingest-quarantine.json"
+];
 
 execFileSync("node", ["scripts/generate-examples.mjs"], { cwd: root.pathname, stdio: "inherit" });
 execFileSync("node", ["scripts/build.mjs"], { cwd: root.pathname, stdio: "inherit" });
@@ -121,7 +127,13 @@ for (const [id, template] of Object.entries(templates)) {
 }
 
 const examplesUrl = new URL("examples/", root);
-for (const file of fs.readdirSync(examplesUrl).filter(file => file.endsWith(".json"))) {
+const exampleJsonFiles = fs.readdirSync(examplesUrl).filter(file => file.endsWith(".json")).sort();
+const unexpectedExamples = exampleJsonFiles.filter(file => !publicExampleFiles.includes(file));
+const missingExamples = publicExampleFiles.filter(file => !exampleJsonFiles.includes(file));
+if (unexpectedExamples.length || missingExamples.length) {
+  throw new Error(`Public examples mismatch. Unexpected: ${unexpectedExamples.join(", ") || "none"}. Missing: ${missingExamples.join(", ") || "none"}.`);
+}
+for (const file of publicExampleFiles) {
   validateBoardBundle(`examples/${file}`, JSON.parse(read(`examples/${file}`)));
 }
 
@@ -133,8 +145,8 @@ if (!read("src/app/app.js").includes("function toCompactBoardJson()")) {
   throw new Error("App missing compact AI handoff serializer.");
 }
 
-if (!read("docs/skills/pipeflow-board-json/SKILL.md").includes("labelPriority")) {
-  throw new Error("PipeFlow board JSON skill missing labelPriority guidance.");
+if (!read("docs/data-model.md").includes("labelPriority")) {
+  throw new Error("Public data model docs missing labelPriority guidance.");
 }
 
 const portableFixtureJson = JSON.stringify(starters[starterKeys[0]].board, null, 2);

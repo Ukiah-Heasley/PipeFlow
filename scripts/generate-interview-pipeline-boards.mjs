@@ -553,5 +553,3 @@ eventBoard.boards.evt_ops.edges.push(
 );
 
 writeBoard("cdc-postgres-snowflake.json", cdcBoard);
-writeBoard("clickstream-event-analytics.json", eventBoard);
-writeBoard("ml-churn-feature-pipeline.json", mlBoard);

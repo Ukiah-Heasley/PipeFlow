@@ -3,7 +3,6 @@ import http from "node:http";
 import path from "node:path";
 
 const distRoot = new URL("../dist/", import.meta.url).pathname;
-const samplesRoot = new URL("../samples/", import.meta.url).pathname;
 const host = process.env.HOST || "127.0.0.1";
 const port = Number(process.env.PORT || 4173);
 
@@ -23,9 +22,8 @@ const server = http.createServer((request, response) => {
   const url = new URL(request.url || "/", `http://${host}:${port}`);
   let pathname = url.pathname === "/" ? "/pipeflow.html" : url.pathname;
   const normalized = path.normalize(pathname).replace(/^(\.\.[/\\])+/, "");
-  const fromSamples = normalized.startsWith("/samples/");
-  const root = fromSamples ? samplesRoot : distRoot;
-  const relative = fromSamples ? normalized.slice("/samples/".length) : normalized.replace(/^\//, "");
+  const root = distRoot;
+  const relative = normalized.replace(/^\//, "");
   const filePath = path.join(root, relative);
 
   if (!filePath.startsWith(root)) {
@@ -66,5 +64,4 @@ const server = http.createServer((request, response) => {
 
 server.listen(port, host, () => {
   console.log(`PipeFlow running at http://${host}:${port}/pipeflow.html`);
-  console.log(`Theme previews at http://${host}:${port}/samples/themes/`);
 });

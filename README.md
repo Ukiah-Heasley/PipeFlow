@@ -1,194 +1,159 @@
 # PipeFlow
 
-Local-first data engineering whiteboard for pipeline and system design diagrams.
+PipeFlow is a local-first whiteboard for data engineering pipeline diagrams. It is built for system design interviews, architecture reviews, and documentation work where the diagram needs to capture more than boxes and arrows: ownership, freshness, contracts, quality gates, orchestration, tables, metrics, and serving paths.
 
-PipeFlow is designed around two use cases:
-
-- Fast reasoning during interviews or design sessions.
-- Polished documentation for data systems, pipelines, models, metrics, and operational contracts.
-
-The source is modular, but the usable artifact is still one portable HTML file:
+The app builds to one portable HTML file:
 
 ```text
 dist/pipeflow.html
 ```
 
-For day-to-day use, run the local server and open the localhost URL. The built file is still portable and can be downloaded/shared as one HTML file, but the server workflow avoids browser `file://` edge cases while rebuilding.
+No backend is required. The scripts use Node built-ins only.
 
-## v1 Release State
+## Why It Exists
 
-PipeFlow v1 is a practical local-first release. It includes dense-board display modes, optional edge label priority, safer JSON import review, explicit detail-board pattern insertion, debug-gated performance timings, compact AI handoff, and portable HTML bundle export for embedding diagrams in other repos.
+Most diagramming tools are either too generic for data systems or too heavy for quick interview-style reasoning. PipeFlow aims for the middle: fast enough to sketch live, structured enough to preserve the decisions behind the diagram, and portable enough to drop into another repo as project documentation.
 
-## Commands
+## Highlights
+
+- Local-first, single-file HTML app.
+- Rich data-system cards for sources, ingest, stores, transforms, tables, metrics, quality, catalog, serving, and monitoring.
+- Detail boards for contracts, DAGs, quality gates, warehouses, governance, and other drill-down views.
+- Display modes for full documentation, balanced work, and presentation-style review.
+- Safer JSON import review for AI-generated or hand-authored boards.
+- Compact AI handoff for lower-token cleanup and extension workflows.
+- Portable HTML bundle export for embedding diagrams in other repositories.
+
+## Quick Start
 
 ```text
-npm run build
-npm run generate:examples
-npm run serve
 npm test
+npm run serve
 ```
 
-`npm test` regenerates committed example boards, builds `dist/pipeflow.html`, and validates starters, interview templates, and all `examples/*.json`.
-
-The scripts use only Node built-ins.
-
-Then open:
+Open:
 
 ```text
 http://127.0.0.1:4173/pipeflow.html
 ```
 
-You can still open `dist/pipeflow.html` directly for offline sharing, but Safari can occasionally hold a stale `file://` handle if the artifact is rebuilt while the tab is open. Use `npm run serve` for active editing.
+For a one-off offline view, open `dist/pipeflow.html` directly in a browser. During active editing, the local server avoids browser `file://` caching quirks.
+
+## Screenshots
+
+![PipeFlow overview](docs/assets/screenshots/overview.png)
+
+![PipeFlow export panel](docs/assets/screenshots/export-panel.png)
+
+## Public Examples
+
+Curated examples live in `examples/`:
+
+- `ai-saas-daily-analytics-platform.json` shows a full SaaS analytics platform with detail boards.
+- `partner-file-ingest-quarantine.json` shows file ingest, manifest checks, quarantine, and partner reporting.
+- `cdc-postgres-snowflake.json` shows CDC, changelog storage, replay, reconciliation, and warehouse modeling.
+- `b2b-saas-daily-elt.json` shows a classic daily ELT interview board.
+
+See [examples/README.md](examples/README.md) for the full sample index.
 
 ## Portable Repo Bundles
 
-Use the Export panel's **Download HTML Bundle** action when a board should live inside another project repository. It downloads two files:
+Use the Export panel's **Download HTML Bundle** action when a board should live inside another project repository. It downloads:
 
-- `<board-slug>.pipeflow.html` — a standalone editable PipeFlow diagram with the current board embedded.
-- `<board-slug>.pipeflow.json` — the canonical board JSON sidecar for review, diffs, and future import.
+- `<board-slug>.pipeflow.html`: a standalone editable PipeFlow diagram with the current board embedded.
+- `<board-slug>.pipeflow.json`: canonical board JSON for review, diffs, and future import.
 
-The portable HTML intentionally omits embedded starter-board data while keeping the app shell, validation, detail patterns, and current board. To persist edits back into another repo, regenerate the bundle or import the sidecar JSON into PipeFlow and export again.
+The portable HTML omits starter-board data while keeping the app shell, validation, detail patterns, and the current board. See [docs/portable-bundles.md](docs/portable-bundles.md).
 
-## Project Shape
+## AI Workflow
+
+PipeFlow does not include a chat surface. Instead, it treats AI as an external authoring partner:
+
+1. Copy a full or compact AI handoff from the Export panel.
+2. Ask an agent to clean up or extend the board.
+3. Paste the returned canonical JSON into Import JSON.
+4. Review validation results before replacing the board.
+
+See [docs/ai-workflow.md](docs/ai-workflow.md).
+
+## Project Layout
 
 ```text
-src/
-  index.template.html
-  styles/app.css
-  styles/themes.css
-  data/starters.js
-  data/interview-templates.js
-  data/validation.js
-  app/app.js
-scripts/
-  build.mjs
-  board-factory.mjs
-  board-validation.mjs
-  generate-examples.mjs
-  serve-dist.mjs
-  test.mjs
-dist/
-  pipeflow.html
-examples/
-  *.json
-samples/themes/
-  *.html            # static theme previews (optional)
+/
+  README.md
+  LICENSE
+  CHANGELOG.md
+  CONTRIBUTING.md
+  SECURITY.md
+  package.json
+
+  .github/
+    workflows/
+      ci.yml
+      pages.yml
+
+  dist/
+    pipeflow.html
+
+  docs/
+    getting-started.md
+    portable-bundles.md
+    ai-workflow.md
+    data-model.md
+    release-checklist.md
+    assets/
+      screenshots/
+        overview.png
+        export-panel.png
+
+  examples/
+    README.md
+    ai-saas-daily-analytics-platform.json
+    partner-file-ingest-quarantine.json
+    cdc-postgres-snowflake.json
+    b2b-saas-daily-elt.json
+
+  scripts/
+    build.mjs
+    test.mjs
+    serve-dist.mjs
+    board-validation.mjs
+    board-factory.mjs
+    generate-examples.mjs
+    generate-*.mjs
+
+  src/
+    app/
+    data/
+    styles/
+    index.template.html
 ```
 
-## Themes
+Internal planning notes, mock UI explorations, and local research folders are intentionally ignored by Git.
 
-Built-in themes in the Board sidebar:
+## Commands
 
-| Theme | Style |
-|-------|-------|
-| **Campus Paper** | Default light — Berkeley blue on warm newsprint |
-| **Stone Gallery** | Neutral light — museum catalog, minimal color |
-| **Nord Canvas** | Dark — arctic palette tuned for dense graphs |
-
-Choice persists in browser local storage. Static mocks remain in `samples/themes/` for comparison.
-
-## Design Constraints
-
-- Local only.
-- Browser friendly.
-- Single-file output for sharing and offline use.
-- No heavy dependency chain.
-- Fast builds.
-- Durable JSON data model.
-- Easy exports to Markdown, Mermaid, HTML docs, and wiki-style documentation.
-- Forward-only schema evolution. The project does not optimize for backwards compatibility with old board shapes when the UI vocabulary changes.
-
-## Data Model
-
-PipeFlow's native format is JSON with:
-
-- `schemaVersion`
-- `title`
-- `nodes`
-- `edges`
-- `relationships`
-- `boards`
-
-Supported node types are:
-
-- `source`
-- `contract`
-- `ingest`
-- `store`
-- `compute`
-- `orchestrate`
-- `transform`
-- `quality`
-- `table`
-- `metric`
-- `catalog`
-- `serve`
-- `monitor`
-- `area`
-
-The data-engineering-specific cards carry documentation fields for source ownership, access method, volume, freshness, data contracts, compute/runtime details, orchestration schedules, retry/backfill policy, quality gates, semantic metrics, catalog coverage, classifications, and serving SLAs. Docs mode renders more of these fields directly on the cards, while the documentation export turns them into Markdown sections.
-
-The UI taxonomy is intentionally generic-to-specific:
-
-- Areas are boundaries. Set `type: "area"`, then classify with `details.boundaryKind`, `details.platform`, and `details.scope`.
-- Cards are objects or concepts. Set a broad card role in `type`, then classify with `details.platform` and `details.objectKind`.
-- `platform` is a common tool or ecosystem, such as Snowflake, dbt, Airflow, AWS, Postgres, Kafka, Fivetran, DataHub, Monte Carlo, Looker, Tableau, or Power BI.
-- `objectKind` and `scope` describe the concrete thing inside that platform: table, model, snapshot, DAG, task, connector, catalog, policy, dashboard, metric, warehouse, database, schema, project, layer, or task group.
-
-This keeps overview diagrams readable while still letting Docs mode and detailed boards capture first-class data-engineering concepts such as dbt models/tests/snapshots/metrics, Airflow DAG internals, Snowflake tables/tasks/Snowpipe, warehouse layers, semantic metrics, catalogs, governance policies, monitors, and contracts.
-
-Areas are reserved for visual/system boundaries: domains, layers, ownership scopes, platforms, warehouses, lakehouses, orchestration scopes, governance scopes, and similar containers. Cards represent semantic or tooling objects. Semantic/tooling cards can own a nested detail board under `boards[nodeId]`, so a `contract`, `catalog`, `quality`, `metric`, `orchestrate`, Snowflake, dbt, AWS, or Iceberg card can stay compact on the overview while its internals live one layer down. Imported table-owned detail boards are preserved, but the UI keeps ordinary table cards focused on schema/grain.
-
-Edges support both movement kinds and semantic relationship kinds. Use movement edges for lineage and execution paths, and semantic edges when you want to show ownership or coverage without implying data movement:
-
-- movement: `flow`, `batch`, `stream`, `cdc`, `api`, `file`, `event`, `read`, `write`, `loads`, `publishes`, `materializes`, `queries`, `serves`, `quarantine`, `replay`, `emits`, `triggers`
-- control and semantic: `schedules`, `depends`, `retries`, `alerts`, `restate`, `owns`, `runs`, `builds`, `tests`, `monitors`, `governs`, `catalogs`, `secures`, `documents`, `contracts`, `belongs`, `reconcile`
-
-Detail boards are self-contained: edges reference nodes within the same board. Use overview rollup relationships or promoted nodes to connect detail work back to the overview.
-
-Standard `store.details.layer` vocabulary: `raw-landing`, `accepted`, `quarantine`, `changelog`, `bronze`, `silver`, `gold`, and related values documented in the inspector layer field.
-
-Visual edges also support `direction` (`forward`, `both`, `none`) and optional side anchors (`fromSide`, `toSide`: `auto`, `left`, `right`, `top`, `bottom`) so documentation diagrams can route cleanly from the nearest card side.
-
-Edge labels are optional annotations. Use `labelPriority` when a few labels need to remain visible in denser display modes:
-
-```json
-{
-  "id": "e_quality_publish",
-  "from": "dbt_tests",
-  "to": "published_mart",
-  "kind": "tests",
-  "label": "blocks publish",
-  "labelPriority": "important"
-}
+```text
+npm run build          # rebuild dist/pipeflow.html
+npm run generate:examples
+npm run serve          # serve dist/ locally
+npm test               # generate examples, build, and validate fixtures
 ```
 
-Valid values are `none`, `normal`, and `important`. Missing values are treated as `normal`.
+`npm test` validates starters, interview templates, generated examples, import edge cases, portable bundle markers, and the compact AI handoff path.
 
-For AI-assisted cleanup, use **Copy Compact AI Handoff** when token size matters. It copies sparse canonical board JSON with empty optional fields and default edge fields removed; the Import JSON screen still expects normal PipeFlow board JSON, not a separate compact dialect.
+## Documentation
 
-The `relationships` collection is for non-visual relationships such as monitoring coverage, ownership, SLAs, test coverage, and semantic dependencies. Canonical relationship records use:
+- [Getting Started](docs/getting-started.md)
+- [Data Model](docs/data-model.md)
+- [Portable Bundles](docs/portable-bundles.md)
+- [AI Workflow](docs/ai-workflow.md)
+- [Release Checklist](docs/release-checklist.md)
 
-```json
-{
-  "id": "rel_dbt_owns_stg",
-  "kind": "owns",
-  "from": "dbt_project",
-  "targets": [{ "nodeId": "stg_orders" }],
-  "label": "owns staging model",
-  "notes": "",
-  "display": { "mode": "rollup", "label": "owns staging model" }
-}
-```
+## Status
 
-Relationship imports expect this canonical shape. Older relationship aliases are intentionally not maintained.
+PipeFlow v1 is a practical public release: dense-board readability, import safety, explicit detail-board patterns, compact AI handoff, and portable repo bundle export are in place. Later work can focus on richer policy semantics, lane-aware routing, collision-aware labels, lenses, and module refactoring.
 
-PipeFlow is opinionated but should not be tiring. Design Nudges support quiet, full, and off modes. Clean Layout tightens a board into area-aware pipeline stages, preserving user-created Areas where possible and using managed lanes only when there are no meaningful grouping Areas yet.
+## License
 
-Selected objects can be duplicated, copied as object JSON, copied as Quick Add syntax, or saved as reusable patterns. Custom patterns preserve Areas, card detail boards, and nested relationships so dbt projects, metrics areas, contracts, governance cards, and Airflow DAGs remain reusable.
-
-## Performance Notes
-
-The app avoids storing starter boards in local storage. Starters are built into the HTML artifact, while Saved Boards stores only user snapshots.
-
-Autosave and exports are debounced to avoid repeated full-board serialization during rapid edits. Minimap and edge redraws are scheduled with `requestAnimationFrame`. Undo history is capped by entry count and serialized byte size so long sessions do not retain unlimited board snapshots.
+MIT. See [LICENSE](LICENSE).
