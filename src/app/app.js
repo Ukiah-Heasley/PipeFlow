@@ -224,6 +224,9 @@
     const importErrorsEl = document.getElementById("importErrors");
     const canvas = document.getElementById("canvas");
     const starterBoards = window.WHITEBOARD_STARTERS || {};
+    const embeddedBoardScriptId = "pipeflow-embedded-board";
+    const starterScriptId = "pipeflow-starters-script";
+    const appScriptId = "pipeflow-app-script";
     const starterLabels = {
       "sample-elt-industry-pattern": "ELT Industry Pattern",
       "sample-elt-pipeline": "Sample ELT Pipeline",
@@ -734,6 +737,19 @@
       } finally {
         console.debug(`[PipeFlow perf] ${label}: ${Math.round((performance.now() - started) * 10) / 10}ms`);
       }
+    }
+
+    function isPortableMode() {
+      return document.documentElement.dataset.pipeflowPortable === "true";
+    }
+
+    function embeddedBoardJsonText() {
+      const script = document.getElementById(embeddedBoardScriptId);
+      return script?.textContent?.trim() || "";
+    }
+
+    function escapeEmbeddedJson(text) {
+      return String(text).replace(/<\/script/gi, "<\\/script");
     }
 
     function resetDisplayState() {
@@ -2135,6 +2151,10 @@
       if (!el) return;
       const bundle = window.WHITEBOARD_STARTERS || starterBoards || {};
       const count = Object.keys(bundle).length;
+      if (isPortableMode() && !count) {
+        el.textContent = "Portable board loaded. Starter samples were omitted from this export.";
+        return;
+      }
       el.textContent = count ? `${count} starter boards loaded.` : "Starter boards not loaded. Refresh this file if sample buttons do nothing.";
     }
 
@@ -5142,6 +5162,115 @@
       };
     }
 
+    function toCompactBoardJson() {
+      syncAllPromotedOverviewNodes();
+      persistActiveBoard();
+      const overview = overviewBoard();
+      const detailBoards = {};
+      Object.entries(state.boards).forEach(([key, boardData]) => {
+        if (key === "__overview__") return;
+        detailBoards[key] = compactBoardData({
+          title: boardData.title || overviewNode(key)?.label || "Detail Board",
+          nodes: boardData.nodes || [],
+          edges: boardData.edges || [],
+          relationships: boardData.relationships || []
+        }, { includeTitle: true });
+      });
+      return JSON.stringify({
+        schemaVersion: 2,
+        title: state.title,
+        nodes: (overview.nodes || []).map(compactNode),
+        edges: (overview.edges || []).map(compactEdge),
+        relationships: compactRelationships(overview.relationships || [], new Set((overview.nodes || []).map(node => node.id))),
+        boards: detailBoards
+      });
+    }
+
+    function compactBoardData(boardData, options = {}) {
+      const nodeIds = new Set((boardData.nodes || []).map(node => node.id));
+      const compact = {
+        nodes: (boardData.nodes || []).map(compactNode),
+        edges: (boardData.edges || []).map(compactEdge),
+        relationships: compactRelationships(boardData.relationships || [], nodeIds)
+      };
+      if (options.includeTitle && boardData.title) compact.title = boardData.title;
+      if (!compact.relationships.length) delete compact.relationships;
+      return compact;
+    }
+
+    function compactNode(node) {
+      const compact = {
+        id: node.id,
+        label: node.label,
+        type: node.type,
+        x: node.x,
+        y: node.y
+      };
+      addCompactField(compact, "width", node.width);
+      addCompactField(compact, "height", node.height);
+      addCompactField(compact, "parentId", node.parentId);
+      addCompactField(compact, "notes", node.notes);
+      ["columns", "grain", "primaryKey", "foreignKeys", "timestamps", "tests"].forEach(key => addCompactField(compact, key, node[key]));
+      const details = compactDetails(normalizeDetails(node.type, node.details), node.type);
+      if (Object.keys(details).length) compact.details = details;
+      return compact;
+    }
+
+    function compactDetails(details, nodeType) {
+      const compact = {};
+      Object.entries(details || {}).forEach(([key, value]) => {
+        if (nodeType === "area" && key === "boundaryKind" && value === "generic") return;
+        addCompactField(compact, key, value);
+      });
+      return compact;
+    }
+
+    function compactEdge(edge) {
+      const compact = {
+        id: edge.id,
+        from: edge.from,
+        to: edge.to
+      };
+      const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
+      const direction = normalizeEdgeDirection(edge.direction);
+      const labelPriority = normalizeEdgeLabelPriority(edge.labelPriority);
+      if (kind !== "flow") compact.kind = kind;
+      addCompactField(compact, "label", edge.label);
+      if (direction !== "forward") compact.direction = direction;
+      if (edge.fromSide && edge.fromSide !== "auto") compact.fromSide = normalizeEdgeSide(edge.fromSide);
+      if (edge.toSide && edge.toSide !== "auto") compact.toSide = normalizeEdgeSide(edge.toSide);
+      if (labelPriority !== "normal") compact.labelPriority = labelPriority;
+      return compact;
+    }
+
+    function compactRelationships(relationships, nodeIds) {
+      return normalizeRelationships(relationships || [], nodeIds).map(relationship => {
+        const compact = {
+          id: relationship.id,
+          kind: relationship.kind,
+          from: relationship.from,
+          targets: relationship.targets.map(compactRelationshipTarget)
+        };
+        addCompactField(compact, "label", relationship.label);
+        addCompactField(compact, "notes", relationship.notes);
+        return compact;
+      });
+    }
+
+    function compactRelationshipTarget(target) {
+      const compact = {};
+      addCompactField(compact, "nodeId", target.nodeId);
+      addCompactField(compact, "areaId", target.areaId);
+      if (target.selector && typeof target.selector === "object") compact.selector = target.selector;
+      return compact;
+    }
+
+    function addCompactField(target, key, value) {
+      if (value === undefined || value === null || value === "" || value === false) return;
+      if (Array.isArray(value) && !value.length) return;
+      target[key] = value;
+    }
+
     function connectedComponentFrom(nodeId) {
       const seen = new Set([nodeId]);
       const queue = [nodeId];
@@ -5572,7 +5701,7 @@
       state.pendingLinkFrom = null;
       resetDisplayState();
       render();
-      save();
+      if (!options.skipSave) save();
     }
 
     function reviewImportJson() {
@@ -5799,7 +5928,7 @@ Rules:
 - Areas represent visual/system boundaries such as domains, layers, platforms, warehouses, lakehouses, orchestration scopes, governance scopes, or ownership scopes.
 - Semantic/tooling nodes can own nested detail boards in the top-level boards object, keyed by node id. Use this for contracts, catalogs, governance, quality, Airflow DAGs, metrics, or Snowflake/dbt/AWS objects. Keep ordinary table schema/grain on the table card unless a table detail board already exists.
 - Detail-board nodes may include details.promotedToOverview. Promoted nodes can roll up as compact overview summary cards with promotedFromArea and promotedFromNode.
-- Edges may include kind, direction, fromSide, and toSide. Valid edge kinds: ${edgeKinds.join(", ")}. Valid direction values: ${edgeDirections.join(", ")}. Valid side values: ${edgeSides.join(", ")}.
+- Edges may include kind, direction, fromSide, toSide, and labelPriority. Valid edge kinds: ${edgeKinds.join(", ")}. Valid direction values: ${edgeDirections.join(", ")}. Valid side values: ${edgeSides.join(", ")}. Valid labelPriority values: ${edgeLabelPriorities.join(", ")}.
 - Use visual edges for flow, lineage, and execution. Use semantic edge kinds or relationships for ownership, tests, monitors, and governance instead of drawing misleading data-flow arrows.
 - Use x/y coordinates for a left-to-right layout.
 - Do not add design assumptions that are not in my instruction or current board.
@@ -5807,6 +5936,17 @@ Rules:
 Current board JSON:
 
 ${toBoardJson()}`;
+    }
+
+    function buildCompactHandoffPrompt() {
+      const instruction = document.getElementById("aiInstruction").value.trim() || "Clean up this PipeFlow board. Preserve my design intent. Add only nodes or edges that I explicitly ask for. Return updated board JSON first, then a short explanation.";
+      return `${instruction}
+
+Return sparse canonical PipeFlow JSON that the app can import. Keep schemaVersion, title, nodes, edges, relationships, and boards. Omit empty strings and default edge fields. Missing edge kind is flow, missing direction is forward, and missing labelPriority is normal. Valid labelPriority values: ${edgeLabelPriorities.join(", ")}. Valid edge kinds: ${edgeKinds.join(", ")}. Do not add assumptions that are not in my instruction or current board.
+
+Current sparse board JSON:
+
+${toCompactBoardJson()}`;
     }
 
     function loadTrailshop() {
@@ -5979,6 +6119,7 @@ ${toBoardJson()}`;
     }
 
     function seedStarterSnapshots() {
+      if (isPortableMode()) return;
       const bundle = window.WHITEBOARD_STARTERS || starterBoards || {};
       if (!Object.keys(bundle).length) {
         setStatus("Starter bundle not loaded. Refresh the page if sample starters are missing.");
@@ -6025,6 +6166,16 @@ ${toBoardJson()}`;
     }
 
     function load() {
+      const embedded = embeddedBoardJsonText();
+      if (embedded) {
+        try {
+          importBoardJson(embedded, { skipHistory: true, skipSave: true });
+          setStatus("Loaded portable embedded board. Download a new bundle to persist file changes.");
+        } catch (error) {
+          setStatus(`Portable embedded board failed to load: ${error.message}`);
+        }
+        return;
+      }
       const saved = localStorage.getItem("mockSystemDesignWhiteboard");
       if (!saved) return;
       try {
@@ -6042,13 +6193,78 @@ ${toBoardJson()}`;
     function downloadJson() {
       const isMarkdown = state.exportMode === "debrief" || state.exportMode === "docs";
       const content = currentExportContent();
-      const blob = new Blob([content], { type: isMarkdown ? "text/markdown" : "application/json" });
+      downloadFile(content, `${slugify(state.title || "whiteboard")}.${isMarkdown ? "md" : "json"}`, isMarkdown ? "text/markdown" : "application/json");
+    }
+
+    function downloadHtmlBundle() {
+      const title = state.title || "whiteboard";
+      const slug = slugify(title);
+      const boardJson = toBoardJson();
+      const html = portableHtml(boardJson);
+      downloadFile(boardJson, `${slug}.pipeflow.json`, "application/json");
+      window.setTimeout(() => {
+        downloadFile(html, `${slug}.pipeflow.html`, "text/html");
+      }, 120);
+      setStatus("Downloaded portable HTML bundle.");
+    }
+
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${slugify(state.title || "whiteboard")}.${isMarkdown ? "md" : "json"}`;
+      link.download = filename;
       link.click();
       URL.revokeObjectURL(url);
+    }
+
+    function portableHtml(boardJson) {
+      const clone = document.documentElement.cloneNode(true);
+      clone.dataset.pipeflowPortable = "true";
+      const titleEl = clone.querySelector("title");
+      if (titleEl) titleEl.textContent = `${state.title || "PipeFlow"} - PipeFlow`;
+      clone.querySelector(`#${starterScriptId}`)?.remove();
+      clone.querySelector(`#${embeddedBoardScriptId}`)?.remove();
+      clearPortableDynamicState(clone);
+
+      const embedded = document.createElement("script");
+      embedded.id = embeddedBoardScriptId;
+      embedded.type = "application/json";
+      embedded.textContent = `\n${escapeEmbeddedJson(boardJson)}\n  `;
+      const appScript = clone.querySelector(`#${appScriptId}`);
+      if (!appScript) throw new Error("Portable export failed: app script marker missing.");
+      appScript.before(embedded);
+      return `<!doctype html>\n${clone.outerHTML.replace(/[ \t]+$/gm, "")}\n`;
+    }
+
+    function clearPortableDynamicState(clone) {
+      clone.querySelectorAll("textarea").forEach(textarea => {
+        textarea.textContent = "";
+        textarea.value = "";
+      });
+      clone.querySelectorAll("input").forEach(input => {
+        if (input.type === "checkbox" || input.type === "radio") {
+          input.removeAttribute("checked");
+          return;
+        }
+        input.removeAttribute("value");
+      });
+      clone.querySelectorAll(".node").forEach(node => node.remove());
+      const edgeClone = clone.querySelector("#edges");
+      if (edgeClone) {
+        [...edgeClone.children].forEach(child => {
+          if (child.tagName.toLowerCase() !== "defs") child.remove();
+        });
+      }
+      const minimapClone = clone.querySelector("#minimapSvg");
+      if (minimapClone) minimapClone.textContent = "";
+      const importErrorsClone = clone.querySelector("#importErrors");
+      if (importErrorsClone) {
+        importErrorsClone.hidden = true;
+        importErrorsClone.textContent = "";
+      }
+      const statusClone = clone.querySelector("#status");
+      if (statusClone) statusClone.textContent = "";
     }
 
     function currentExportContent() {
@@ -6392,12 +6608,20 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
     document.getElementById("copyExport").addEventListener("click", () => copyText(currentExportContent()));
     document.getElementById("copyMermaid").addEventListener("click", () => copyText(toMermaid()));
     document.getElementById("copyHandoff").addEventListener("click", () => copyText(buildHandoffPrompt()));
+    document.getElementById("copyCompactHandoff").addEventListener("click", () => copyText(buildCompactHandoffPrompt()));
     document.getElementById("presentationMode").addEventListener("click", togglePresentation);
     document.getElementById("buildHandoff").addEventListener("click", () => {
       exportText.value = buildHandoffPrompt();
       copyText(exportText.value);
     });
     document.getElementById("downloadJson").addEventListener("click", downloadJson);
+    document.getElementById("downloadHtmlBundle").addEventListener("click", () => {
+      try {
+        downloadHtmlBundle();
+      } catch (error) {
+        setStatus(error.message || "Portable bundle export failed.");
+      }
+    });
     document.getElementById("themeSelect")?.addEventListener("change", event => applyTheme(event.target.value));
 
     document.getElementById("importJson").addEventListener("click", () => {

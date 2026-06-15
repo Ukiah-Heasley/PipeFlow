@@ -408,13 +408,17 @@
                 <button class="grow" id="copyExport">Copy</button>
                 <button class="grow" id="downloadJson">Download Export</button>
               </div>
+              <button id="downloadHtmlBundle">Download HTML Bundle</button>
             </div>
           </section>
           <section class="panel-section">
             <p class="tool-group-title">AI handoff</p>
             <div class="stack">
               <textarea id="aiInstruction" placeholder="Example: Clean this into a left-to-right daily sales pipeline and add missing observability nodes I explicitly mention here..."></textarea>
-              <button id="buildHandoff">Build Handoff Prompt</button>
+              <div class="row">
+                <button class="grow" id="buildHandoff">Build Handoff Prompt</button>
+                <button class="grow" id="copyCompactHandoff">Copy Compact Handoff</button>
+              </div>
               <p class="hint">Copy this prompt to Codex. Ask for updated board JSON, then paste it below and import.</p>
             </div>
           </section>

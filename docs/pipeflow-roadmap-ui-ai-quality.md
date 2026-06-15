@@ -2,9 +2,11 @@
 
 This roadmap turns the current design discussion into four implementation tracks. The north star is explicit: PipeFlow should document rich, real data-system complexity without becoming a simplified diagram toy. The UI should make dense information legible through craft, semantic color, visibility controls, and focus states. AI-first work should primarily happen through a generator/skill that produces importable JSON, not through new in-app AI surfaces.
 
-## Current State As Of V0.3
+## Current State As Of V1 Release Readiness
 
-The schema/generator baseline from the original findings has mostly landed: expanded edge kinds, store layer vocabulary, `serve.report`, validation suggestions, `board-factory.mjs`, `generate:examples`, and interview templates are present. V0.3 execution is focused on making dense boards readable and maintainable: display controls, optional label priority, inspector identity grouping, explicit detail-board pattern insertion, safer import review, and debug-gated performance instrumentation.
+The schema/generator baseline from the original findings has landed: expanded edge kinds, store layer vocabulary, `serve.report`, validation suggestions, `board-factory.mjs`, `generate:examples`, and interview templates are present. The V0.3 readability work is also complete: display controls, optional label priority, inspector identity grouping, explicit detail-board pattern insertion, safer import review, and debug-gated performance instrumentation.
+
+V1 readiness is now focused on practical release packaging: portable HTML + JSON bundle export for other repos, compact AI handoff for lower-token cleanup workflows, release docs/version cleanup, and small typography polish. Deeper modeling semantics, route/label collision work, lenses, and broad module refactors remain later work.
 
 ## Product Principles
 
@@ -573,34 +575,41 @@ Acceptance criteria:
 
 ## Suggested Implementation Order
 
-### Done / Baseline
+### Done
 
 1. Review mock HTML and choose visual direction.
 2. Add schema/generator baseline from findings: expanded edge kinds, store layers, validation suggestions, `board-factory.mjs`, `generate:examples`, and interview templates.
+3. Add board display controls, edge label priority, and density modes using UI state and CSS classes.
+4. Implement Inspector identity grouping and clearer edge editing.
+5. Implement edge styling quick wins: rounded caps/joins, quieter semantics, hidden resize handles, and selected-neighborhood focus.
+6. Improve Import JSON review for externally generated sparse JSON.
+7. Remove auto-scaffolded detail boards and expose detail patterns as explicit actions.
+8. Add debug-gated performance instrumentation, cached bounds/label measurements, and lazy export generation.
 
-### V0.3
+### V1
 
-1. Add board display controls, edge label priority, and density modes using UI state and CSS classes.
-2. Implement Inspector identity grouping and clearer edge editing.
-3. Implement edge styling quick wins: rounded caps/joins, quieter semantics, hidden resize handles, and selected-neighborhood focus.
-4. Improve Import JSON review for externally generated sparse JSON.
-5. Remove auto-scaffolded detail boards and expose detail patterns as explicit actions.
-6. Add debug-gated performance instrumentation, cached bounds/label measurements, and lazy export generation.
+1. Add portable HTML + JSON bundle export for embedding PipeFlow boards in other repos.
+2. Strip embedded starter-board data from portable exports while keeping validation, detail patterns, and the current board.
+3. Add compact AI handoff that uses sparse canonical JSON without introducing a compact import dialect.
+4. Update tracked release docs, ignored findings notes, and package version to `1.0.0`.
+5. Apply a small typography polish pass and rebuild `dist/pipeflow.html`.
 
 ### Later
 
 1. Add label collision, route-lane improvements, and complexity lenses with cached bounds and capped collision work.
-2. Finalize sparse JSON skill and generator/helper workflow.
-3. Refactor app modules further and add level-of-detail rendering.
+2. Add richer policy/contract/cross-board relationship semantics.
+3. Consider compact import support only if the handoff-only workflow proves insufficient.
+4. Refactor app modules further and add level-of-detail rendering.
 
 ## Open Decisions
 
 - V0.3 decision: density defaults to Full Documentation on load/import.
 - V0.3 decision: edge labels support global visibility and per-edge `none` / `normal` / `important` priority.
-- Should compact AI JSON remain a generator-only artifact, or eventually be accepted directly by the current import box?
-- Should detail pattern insertion live in the left Tools panel, in empty detail-board suggestions, or both?
+- V1 decision: compact AI output remains sparse canonical JSON; compact generator/import dialect support is later.
+- V1 decision: portable repo bundles are exported from the UI as HTML plus canonical JSON sidecar.
+- V0.3 decision: detail pattern insertion lives in both the left Tools panel and empty detail-board suggestions.
 - Should semantic color be theme-specific but role-stable, or exactly the same hue family across themes?
 - Which complexity lenses should ship first: Data Flow, Quality, Ownership, Serving, or Ops?
 - Should pinned Inspector fields be global user preferences or board-specific view preferences?
-- What is the first official performance budget: 100/150, 200/300, or 500/750 nodes/edges?
-- Should export JSON generation become on-demand only, or stay live when the Export tab is open?
+- V1 target performance budget: 200 nodes / 300 edges remains usable on a typical laptop.
+- V0.3 decision: export generation is lazy and runs when the Export tab is visible or a user copies/downloads.

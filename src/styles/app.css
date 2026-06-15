@@ -123,7 +123,7 @@
     .sidebar-header .board-title-input {
       font-family: var(--font-display);
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 650;
     }
 
     .sidebar-actions {
@@ -313,7 +313,7 @@
     .context-meta h3 {
       margin: 0;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 650;
       font-family: var(--font-display);
     }
 
@@ -417,7 +417,7 @@
       text-transform: uppercase;
       letter-spacing: 0;
       color: var(--muted);
-      font-weight: 750;
+      font-weight: 700;
     }
 
     details.panel-section {

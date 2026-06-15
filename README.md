@@ -15,6 +15,10 @@ dist/pipeflow.html
 
 For day-to-day use, run the local server and open the localhost URL. The built file is still portable and can be downloaded/shared as one HTML file, but the server workflow avoids browser `file://` edge cases while rebuilding.
 
+## v1 Release State
+
+PipeFlow v1 is a practical local-first release. It includes dense-board display modes, optional edge label priority, safer JSON import review, explicit detail-board pattern insertion, debug-gated performance timings, compact AI handoff, and portable HTML bundle export for embedding diagrams in other repos.
+
 ## Commands
 
 ```text
@@ -35,6 +39,15 @@ http://127.0.0.1:4173/pipeflow.html
 ```
 
 You can still open `dist/pipeflow.html` directly for offline sharing, but Safari can occasionally hold a stale `file://` handle if the artifact is rebuilt while the tab is open. Use `npm run serve` for active editing.
+
+## Portable Repo Bundles
+
+Use the Export panel's **Download HTML Bundle** action when a board should live inside another project repository. It downloads two files:
+
+- `<board-slug>.pipeflow.html` — a standalone editable PipeFlow diagram with the current board embedded.
+- `<board-slug>.pipeflow.json` — the canonical board JSON sidecar for review, diffs, and future import.
+
+The portable HTML intentionally omits embedded starter-board data while keeping the app shell, validation, detail patterns, and current board. To persist edits back into another repo, regenerate the bundle or import the sidecar JSON into PipeFlow and export again.
 
 ## Project Shape
 
@@ -62,7 +75,7 @@ samples/themes/
   *.html            # static theme previews (optional)
 ```
 
-## Themes (v0.2)
+## Themes
 
 Built-in themes in the Board sidebar:
 
@@ -151,6 +164,8 @@ Edge labels are optional annotations. Use `labelPriority` when a few labels need
 ```
 
 Valid values are `none`, `normal`, and `important`. Missing values are treated as `normal`.
+
+For AI-assisted cleanup, use **Copy Compact AI Handoff** when token size matters. It copies sparse canonical board JSON with empty optional fields and default edge fields removed; the Import JSON screen still expects normal PipeFlow board JSON, not a separate compact dialect.
 
 The `relationships` collection is for non-visual relationships such as monitoring coverage, ownership, SLAs, test coverage, and semantic dependencies. Canonical relationship records use:
 

@@ -15,6 +15,8 @@ Primary workflow:
 
 Do not assume PipeFlow has or needs a dedicated in-app AI generation surface.
 
+PipeFlow v1 also has a `Copy Compact AI Handoff` action. It provides sparse canonical JSON with defaults and empty optional fields removed. Continue returning importable canonical PipeFlow JSON unless the user explicitly asks for a compact generator object.
+
 ## Output Contract
 
 Return one JSON object first. Do not wrap it in Markdown unless the user asks.
@@ -94,8 +96,15 @@ Optional:
 - `direction`
 - `fromSide`
 - `toSide`
+- `labelPriority`
 
 Use unlabeled edges when the topology is obvious. Add labels only when they clarify meaning.
+
+Use `labelPriority` only when label visibility matters:
+
+- omit it for normal labels
+- `none` hides the label unless the edge is selected
+- `important` keeps the label visible in denser display modes
 
 Valid movement edge kinds:
 
@@ -105,7 +114,7 @@ Valid control/semantic edge kinds:
 
 `emits`, `triggers`, `schedules`, `depends`, `retries`, `alerts`, `restate`, `owns`, `runs`, `builds`, `tests`, `monitors`, `governs`, `catalogs`, `secures`, `documents`, `contracts`, `belongs`, `reconcile`
 
-Default direction is forward. Use `direction: "none"` for non-flow relationships such as tests, ownership, documentation, or governance links when an arrow would mislead.
+Default direction is forward. Use `direction: "none"` for non-flow relationships such as tests, ownership, documentation, or governance links when an arrow would mislead. Default `labelPriority` is `normal`.
 
 ## Relationships
 

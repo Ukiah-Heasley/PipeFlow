@@ -252,7 +252,7 @@ svg.edges.has-sel-semantic .e-ortho-meta.is-sel {
 .node-title {
   font-family: var(--font-display);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.2;
   color: var(--ink);
   overflow-wrap: anywhere;
@@ -377,7 +377,7 @@ svg.edges.has-sel-semantic .e-ortho-meta.is-sel {
   left: 18px;
   font-family: var(--font-display);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--group-ink, var(--blue-deep, var(--ink)));
   pointer-events: none;
 }

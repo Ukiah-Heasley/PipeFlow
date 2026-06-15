@@ -17,6 +17,11 @@ const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].
 if (scripts.length !== 4) {
   throw new Error(`Expected 4 inline scripts in built HTML, found ${scripts.length}.`);
 }
+for (const id of ["pipeflow-validation-script", "pipeflow-templates-script", "pipeflow-starters-script", "pipeflow-app-script"]) {
+  if (!html.includes(`id="${id}"`)) {
+    throw new Error(`Built HTML missing ${id}.`);
+  }
+}
 scripts.forEach((script, index) => {
   const tempPath = `/tmp/pipeflow-inline-${index}.js`;
   fs.writeFileSync(tempPath, script);
@@ -124,4 +129,41 @@ if (!html.includes('data-theme="campus-paper"')) {
   throw new Error("Built HTML missing default campus-paper theme.");
 }
 
+if (!read("src/app/app.js").includes("function toCompactBoardJson()")) {
+  throw new Error("App missing compact AI handoff serializer.");
+}
+
+if (!read("docs/skills/pipeflow-board-json/SKILL.md").includes("labelPriority")) {
+  throw new Error("PipeFlow board JSON skill missing labelPriority guidance.");
+}
+
+const portableFixtureJson = JSON.stringify(starters[starterKeys[0]].board, null, 2);
+const portableHtml = buildPortableFixture(html, portableFixtureJson);
+if (portableHtml.includes('id="pipeflow-starters-script"') || portableHtml.includes("window.WHITEBOARD_STARTERS = {")) {
+  throw new Error("Portable HTML fixture still contains starter board data.");
+}
+if (!portableHtml.includes('data-pipeflow-portable="true"')) {
+  throw new Error("Portable HTML fixture missing portable mode marker.");
+}
+const embeddedMatch = portableHtml.match(/<script id="pipeflow-embedded-board" type="application\/json">([\s\S]*?)<\/script>/);
+if (!embeddedMatch) {
+  throw new Error("Portable HTML fixture missing embedded board JSON.");
+}
+const embeddedBoard = JSON.parse(embeddedMatch[1].replace(/<\\\/script/gi, "</script"));
+if (JSON.stringify(embeddedBoard, null, 2) !== portableFixtureJson) {
+  throw new Error("Portable embedded board JSON does not match sidecar JSON.");
+}
+
 console.log("PipeFlow tests passed.");
+
+function buildPortableFixture(sourceHtml, boardJson) {
+  const withoutStarters = sourceHtml.replace(/\s*<script id="pipeflow-starters-script">[\s\S]*?<\/script>/, "");
+  const embedded = `  <script id="pipeflow-embedded-board" type="application/json">\n${escapeEmbeddedJson(boardJson)}\n  </script>\n`;
+  return withoutStarters
+    .replace(/<html([^>]*)>/, '<html$1 data-pipeflow-portable="true">')
+    .replace("  <script id=\"pipeflow-app-script\">", `${embedded}  <script id="pipeflow-app-script">`);
+}
+
+function escapeEmbeddedJson(text) {
+  return String(text).replace(/<\/script/gi, "<\\/script");
+}
