@@ -1,0 +1,8 @@
+.DS_Store
+.cursor/
+_private/
+examples/*.json
+!examples/ai-saas-daily-analytics-platform.json
+!examples/partner-file-ingest-quarantine.json
+!examples/cdc-postgres-snowflake.json
+!examples/b2b-saas-daily-elt.json

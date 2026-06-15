@@ -1,14 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
+import { validateBoardBundle } from "./board-validation.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
-const trailshopInput =
-  process.env.TRAILSHOP_BOARD_JSON ||
-  "/Users/ukiahheasley/.codex/attachments/abd29a83-cca3-4e29-bf68-fdcbe83cce39/pasted-text.txt";
-const dbtRepo = process.env.ECOMMERCE_DBT_REPO || "/Users/ukiahheasley/Hobby/ecommerce-analytics-dbt";
-
 const outTrailshop = path.join(root, "examples", "trailshop-v2-upgraded.json");
 const outDbt = path.join(root, "examples", "ecommerce-analytics-dbt-code-board.json");
+const legacyTrailshopExport = "/Users/ukiahheasley/.codex/attachments/abd29a83-cca3-4e29-bf68-fdcbe83cce39/pasted-text.txt";
+const trailshopInput =
+  process.env.TRAILSHOP_BOARD_JSON ||
+  (fs.existsSync(path.join(root, "examples", "trailshop-v2-source.json")) ? path.join(root, "examples", "trailshop-v2-source.json") : "") ||
+  (fs.existsSync(legacyTrailshopExport) ? legacyTrailshopExport : "") ||
+  outTrailshop;
+const dbtRepo = process.env.ECOMMERCE_DBT_REPO || "/Users/ukiahheasley/Hobby/ecommerce-analytics-dbt";
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const read = file => fs.readFileSync(file, "utf8");
@@ -20,7 +23,7 @@ function normalizeText(value) {
 }
 
 function relation(id, from, to, kind, label = "", notes = "") {
-  return { id, from, to, kind, label, notes };
+  return { id, from, kind, targets: [{ nodeId: to }], label, notes, display: { mode: "rollup", label } };
 }
 
 function edge(id, from, to, label = "", kind = "flow") {
@@ -74,7 +77,7 @@ function upgradeTrailshop(savedBoard) {
   const board = clone(savedBoard);
   board.schemaVersion = 2;
   board.title = "Trailshop V2 - Upgraded";
-  board.relationships = Array.isArray(board.relationships) ? board.relationships : [];
+  board.relationships = [];
 
   const byId = new Map(board.nodes.map(node => [node.id, node]));
   const byLabel = label => board.nodes.find(node => normalizeText(node.label).toLowerCase() === label.toLowerCase());
@@ -193,7 +196,7 @@ function upgradeTrailshop(savedBoard) {
   if (metrics?.id) board.boards[metrics.id] = trailshopMetricsBoard();
   if (consumers?.id) board.boards[consumers.id] = trailshopConsumersBoard();
 
-  validateBoard(board.title, board);
+  validateBoardBundle(board.title, board);
   return board;
 }
 
@@ -446,7 +449,7 @@ function generateDbtBoard(repo) {
       sourceFiles: [...sqlFiles, ...yamlFiles].map(file => path.relative(repo, file))
     }
   };
-  validateBoard(board.title, board);
+  validateBoardBundle(board.title, board);
   return board;
 }
 
@@ -790,7 +793,7 @@ function modelTests(name) {
 function dependenciesFor(items) {
   const deps = [];
   items.forEach(item => {
-    item.refs?.forEach(ref => deps.push({ from: ref, to: item.name, label: item.materialization || "ref", kind: item.layer === "snapshots" ? "snapshots" : "builds" }));
+    item.refs?.forEach(ref => deps.push({ from: ref, to: item.name, label: item.layer === "snapshots" ? "snapshot" : item.materialization || "ref", kind: "builds" }));
     item.sources?.forEach(source => deps.push({ from: source.split(".")[1], to: item.name, label: "source", kind: "builds" }));
   });
   return deps;
@@ -840,29 +843,11 @@ function walk(dir) {
   });
 }
 
-function validateBoard(name, board) {
-  if (!board || !Array.isArray(board.nodes) || !Array.isArray(board.edges)) {
-    throw new Error(`${name} must include nodes and edges arrays.`);
-  }
-  validateBoardRefs(name, board);
-  Object.entries(board.boards || {}).forEach(([key, nested]) => validateBoardRefs(`${name}:${key}`, nested));
-}
-
-function validateBoardRefs(name, board) {
-  const ids = new Set((board.nodes || []).map(item => item.id));
-  const badEdges = (board.edges || []).filter(item => !ids.has(item.from) || !ids.has(item.to));
-  if (badEdges.length) throw new Error(`${name} has ${badEdges.length} edge(s) pointing at missing nodes.`);
-  const badParents = (board.nodes || []).filter(item => item.parentId && !ids.has(item.parentId));
-  if (badParents.length) throw new Error(`${name} has ${badParents.length} node(s) with missing parentId.`);
-  const badRelationships = (board.relationships || []).filter(item => !ids.has(item.from) || !ids.has(item.to));
-  if (badRelationships.length) throw new Error(`${name} has ${badRelationships.length} relationship(s) pointing at missing nodes.`);
-}
-
 if (!exists(trailshopInput)) {
-  throw new Error(`Missing Trailshop input JSON: ${trailshopInput}`);
+  throw new Error(`Missing Trailshop input JSON: ${trailshopInput}. Set TRAILSHOP_BOARD_JSON to a saved PipeFlow board export.`);
 }
 if (!exists(dbtRepo)) {
-  throw new Error(`Missing ecommerce dbt repo: ${dbtRepo}`);
+  throw new Error(`Missing ecommerce dbt repo: ${dbtRepo}. Set ECOMMERCE_DBT_REPO to the ecommerce-analytics-dbt checkout.`);
 }
 
 const trailshop = upgradeTrailshop(JSON.parse(read(trailshopInput)));

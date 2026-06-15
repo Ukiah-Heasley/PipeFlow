@@ -1,0 +1,1242 @@
+{
+  "schemaVersion": 2,
+  "title": "Partner File Ingestion with Quarantine",
+  "nodes": [
+    {
+      "id": "file_sources",
+      "label": "Partner Sources",
+      "type": "area",
+      "notes": "Finance ERP extracts and partner CSV/Parquet via SFTP.",
+      "x": 60,
+      "y": 90,
+      "width": 420,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "source",
+        "platform": "aws",
+        "scope": "domain",
+        "owner": "finance + partnerships",
+        "freshness": "daily batch"
+      }
+    },
+    {
+      "id": "file_landing",
+      "label": "Landing & Validation",
+      "type": "area",
+      "notes": "SFTP → S3 landing → manifest/checksum → schema gate → accepted vs quarantine.",
+      "x": 520,
+      "y": 90,
+      "width": 560,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "ingestion",
+        "platform": "aws",
+        "scope": "deployment",
+        "owner": "data-platform",
+        "sla": "files processed by 05:00"
+      }
+    },
+    {
+      "id": "file_warehouse",
+      "label": "Snowflake Warehouse",
+      "type": "area",
+      "notes": "Accepted files loaded to raw; quarantine retained for partner feedback.",
+      "x": 1120,
+      "y": 90,
+      "width": 480,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "warehouse",
+        "platform": "snowflake",
+        "scope": "database",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "file_transform",
+      "label": "Transform & Marts",
+      "type": "area",
+      "notes": "dbt staging, conformed dimensions, finance aggregates.",
+      "x": 1640,
+      "y": 90,
+      "width": 520,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "transformation",
+        "platform": "dbt",
+        "scope": "project",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "file_serve",
+      "label": "Finance & Partner Reporting",
+      "type": "area",
+      "notes": "Reconciliation dashboards and partner SLA reports.",
+      "x": 2200,
+      "y": 90,
+      "width": 460,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "semantic",
+        "platform": "tableau",
+        "scope": "workspace",
+        "owner": "finance analytics"
+      }
+    },
+    {
+      "id": "file_ops",
+      "label": "Ops & Partner Workflow",
+      "type": "area",
+      "notes": "Quarantine reports, re-send handling, late file policy, monitors.",
+      "x": 2700,
+      "y": 90,
+      "width": 500,
+      "height": 720,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "boundaryKind": "governance",
+        "platform": "monte-carlo",
+        "scope": "catalog",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "file_erp",
+      "label": "SAP ERP Extract",
+      "type": "source",
+      "notes": "daily GL and AP/AR CSV extracts",
+      "x": 100,
+      "y": 210,
+      "width": 300,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "owner": "finance",
+        "access": "SFTP → S3 Transfer Family",
+        "volume": "2 GB/day",
+        "freshness": "daily 01:00",
+        "schemaDrift": "versioned file contract v2",
+        "sensitivity": "financial"
+      }
+    },
+    {
+      "id": "file_partner",
+      "label": "Partner Revenue Share",
+      "type": "source",
+      "notes": "partner CSV with revenue attribution columns",
+      "x": 100,
+      "y": 400,
+      "width": 300,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "owner": "partnerships",
+        "access": "partner SFTP",
+        "volume": "200 MB/day",
+        "freshness": "daily; may arrive late",
+        "schemaDrift": "contract per partner"
+      }
+    },
+    {
+      "id": "file_contract",
+      "label": "File Delivery Contract",
+      "type": "contract",
+      "notes": "schema, manifest, checksum, late-file policy",
+      "x": 100,
+      "y": 590,
+      "width": 300,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "schema-contract",
+        "owner": "data-platform",
+        "schemaPolicy": "required columns + file naming convention",
+        "changePolicy": "partner notified 2 weeks ahead",
+        "producer": "partner/finance",
+        "consumer": "ingest pipeline",
+        "sla": "delivery by 02:00; late up to 48h"
+      }
+    },
+    {
+      "id": "file_sftp",
+      "label": "AWS Transfer Family",
+      "type": "ingest",
+      "notes": "managed SFTP endpoints land to landing bucket",
+      "x": 560,
+      "y": 210,
+      "width": 300,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "connector",
+        "schedule": "continuous drop",
+        "retryPolicy": "N/A — partner-driven",
+        "replay": "partner re-send",
+        "idempotencyKey": "file_name + checksum",
+        "failureMode": "missing manifest alert"
+      }
+    },
+    {
+      "id": "file_validate",
+      "label": "Validation Job",
+      "type": "transform",
+      "notes": "schema check, checksum, row count vs manifest",
+      "x": 560,
+      "y": 410,
+      "width": 300,
+      "height": 165,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "task",
+        "framework": "Python/Great Expectations",
+        "buildMode": "batch per file",
+        "owner": "data-engineering"
+      }
+    },
+    {
+      "id": "file_promote",
+      "label": "Atomic Promotion",
+      "type": "orchestrate",
+      "notes": "move passing files landing/ → accepted/; failures → quarantine/",
+      "x": 560,
+      "y": 610,
+      "width": 300,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "airflow",
+        "objectKind": "dag",
+        "dagId": "partner_file_ingest",
+        "schedule": "every 30m + daily closeout",
+        "owner": "data-platform",
+        "sla": "05:00 finance load"
+      }
+    },
+    {
+      "id": "file_landing_s3",
+      "label": "s3://landing/partner/",
+      "type": "store",
+      "notes": "pre-validation immutable landing",
+      "x": 920,
+      "y": 230,
+      "width": 300,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "layer": "raw landing",
+        "partitioning": "partner/ingest_date",
+        "retention": "30d",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "file_quarantine_s3",
+      "label": "s3://quarantine/partner/",
+      "type": "store",
+      "notes": "failed files + error sidecar JSON",
+      "x": 920,
+      "y": 440,
+      "width": 300,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "layer": "quarantine",
+        "partitioning": "partner/error_date",
+        "retention": "90d",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "file_accepted_s3",
+      "label": "s3://accepted/partner/",
+      "type": "store",
+      "notes": "validated files ready for warehouse load",
+      "x": 920,
+      "y": 650,
+      "width": 300,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "s3-bucket",
+        "layer": "accepted",
+        "partitioning": "partner/business_date",
+        "retention": "7y lifecycle",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "file_raw",
+      "label": "RAW_PARTNER_DB",
+      "type": "store",
+      "notes": "Snowflake raw tables per partner feed",
+      "x": 1160,
+      "y": 320,
+      "width": 300,
+      "height": 175,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "snowflake",
+        "objectKind": "database",
+        "layer": "raw",
+        "database": "RAW_PARTNER_DB",
+        "loadPattern": "append by file",
+        "owner": "data-platform"
+      }
+    },
+    {
+      "id": "file_stg",
+      "label": "dbt Staging",
+      "type": "table",
+      "notes": "typed, deduped partner and ERP rows",
+      "x": 1680,
+      "y": 260,
+      "width": 260,
+      "height": 150,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "staging",
+        "materialization": "incremental",
+        "modelLayer": "staging",
+        "owner": "analytics engineering"
+      }
+    },
+    {
+      "id": "file_marts",
+      "label": "Finance Marts",
+      "type": "table",
+      "notes": "fct_partner_revenue, dim_partner, gl_summary",
+      "x": 1680,
+      "y": 450,
+      "width": 260,
+      "height": 155,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "model",
+        "layer": "mart",
+        "materialization": "table",
+        "modelLayer": "mart",
+        "owner": "finance analytics"
+      }
+    },
+    {
+      "id": "file_reconcile",
+      "label": "File Reconciliation",
+      "type": "quality",
+      "notes": "row counts vs manifest; sum checks vs ERP control totals",
+      "x": 1940,
+      "y": 350,
+      "width": 280,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "dbt",
+        "objectKind": "test",
+        "checks": "row count, control total reconcile",
+        "gate": "block marts on fail",
+        "severity": "fail",
+        "targetScope": "partner loads",
+        "owner": "finance analytics",
+        "action": "hold publish + notify partner"
+      }
+    },
+    {
+      "id": "file_fin_dash",
+      "label": "Finance Reconciliation Dashboard",
+      "type": "serve",
+      "notes": "accepted vs quarantine volume, partner SLA, control totals",
+      "x": 2240,
+      "y": 300,
+      "width": 300,
+      "height": 170,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "tableau",
+        "objectKind": "dashboard",
+        "audience": "finance + partnerships",
+        "refreshSla": "daily 06:00",
+        "criticality": "high",
+        "owner": "finance analytics"
+      }
+    },
+    {
+      "id": "file_partner_report",
+      "label": "Partner Error Report",
+      "type": "serve",
+      "notes": "daily quarantine CSV emailed to partner contacts",
+      "x": 2240,
+      "y": 520,
+      "width": 300,
+      "height": 160,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "aws",
+        "objectKind": "report",
+        "audience": "external partners",
+        "access": "automated email/SFTP return",
+        "refreshSla": "daily 06:30",
+        "criticality": "medium",
+        "owner": "partnerships"
+      }
+    },
+    {
+      "id": "file_late_policy",
+      "label": "Late File Policy",
+      "type": "contract",
+      "notes": "accept files up to 48h late; reprocess business_date partition",
+      "x": 2740,
+      "y": 220,
+      "width": 300,
+      "height": 165,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "freshness-sla",
+        "owner": "data-platform",
+        "schemaPolicy": "business_date in filename",
+        "changePolicy": "restate finance marts if late",
+        "producer": "partners",
+        "consumer": "finance marts",
+        "sla": "48h late window"
+      }
+    },
+    {
+      "id": "file_monitor",
+      "label": "Ingest Monitors",
+      "type": "monitor",
+      "notes": "missing manifest, zero-byte files, quarantine spike",
+      "x": 2740,
+      "y": 430,
+      "width": 300,
+      "height": 165,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "platform": "monte-carlo",
+        "objectKind": "monitor",
+        "condition": "missing file, quarantine rate, schema drift",
+        "severity": "warn/fail",
+        "owner": "data-platform",
+        "action": "Slack #data-ops + partner email",
+        "channel": "Slack"
+      }
+    },
+    {
+      "id": "file_runbook",
+      "label": "Partner Re-send Runbook",
+      "type": "contract",
+      "notes": "checksum mismatch → request re-send; idempotent reload",
+      "x": 2740,
+      "y": 640,
+      "width": 300,
+      "height": 140,
+      "columns": "",
+      "grain": "",
+      "primaryKey": "",
+      "foreignKeys": "",
+      "timestamps": "",
+      "tests": "",
+      "parentId": "",
+      "details": {
+        "objectKind": "runbook",
+        "owner": "partnerships",
+        "schemaPolicy": "same filename + new checksum",
+        "changePolicy": "reload overwrites partition",
+        "producer": "partner",
+        "consumer": "ingest DAG"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "file_e_erp_sftp",
+      "from": "file_erp",
+      "to": "file_sftp",
+      "label": "SFTP drop",
+      "kind": "file",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_partner_sftp",
+      "from": "file_partner",
+      "to": "file_sftp",
+      "label": "SFTP drop",
+      "kind": "file",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_contract_erp",
+      "from": "file_contract",
+      "to": "file_erp",
+      "label": "governs",
+      "kind": "contracts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_sftp_landing",
+      "from": "file_sftp",
+      "to": "file_landing_s3",
+      "label": "lands",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_landing_validate",
+      "from": "file_landing_s3",
+      "to": "file_validate",
+      "label": "validate",
+      "kind": "read",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_validate_accepted",
+      "from": "file_validate",
+      "to": "file_accepted_s3",
+      "label": "pass",
+      "kind": "write",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_validate_quarantine",
+      "from": "file_validate",
+      "to": "file_quarantine_s3",
+      "label": "fail",
+      "kind": "write",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_promote_validate",
+      "from": "file_promote",
+      "to": "file_validate",
+      "label": "schedules",
+      "kind": "schedules",
+      "direction": "none",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "file_e_accepted_raw",
+      "from": "file_accepted_s3",
+      "to": "file_raw",
+      "label": "COPY INTO",
+      "kind": "loads",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_raw_stg",
+      "from": "file_raw",
+      "to": "file_stg",
+      "label": "stage",
+      "kind": "read",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_stg_marts",
+      "from": "file_stg",
+      "to": "file_marts",
+      "label": "materializes",
+      "kind": "materializes",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_reconcile_marts",
+      "from": "file_reconcile",
+      "to": "file_marts",
+      "label": "gates",
+      "kind": "tests",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_marts_dash",
+      "from": "file_marts",
+      "to": "file_fin_dash",
+      "label": "serves",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_quarantine_report",
+      "from": "file_quarantine_s3",
+      "to": "file_partner_report",
+      "label": "feeds",
+      "kind": "serves",
+      "direction": "forward",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_late_marts",
+      "from": "file_late_policy",
+      "to": "file_marts",
+      "label": "governs",
+      "kind": "contracts",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_monitor_quarantine",
+      "from": "file_monitor",
+      "to": "file_quarantine_s3",
+      "label": "monitors",
+      "kind": "monitors",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "file_e_runbook_quarantine",
+      "from": "file_runbook",
+      "to": "file_quarantine_s3",
+      "label": "documents",
+      "kind": "documents",
+      "direction": "none",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "file_rel_contract",
+      "kind": "contracts",
+      "from": "file_contract",
+      "targets": [
+        {
+          "nodeId": "file_erp"
+        },
+        {
+          "nodeId": "file_partner"
+        }
+      ],
+      "label": "contract covers feeds",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "contract covers feeds"
+      }
+    },
+    {
+      "id": "file_rel_transform",
+      "kind": "owns",
+      "from": "file_transform",
+      "targets": [
+        {
+          "nodeId": "file_stg"
+        },
+        {
+          "nodeId": "file_marts"
+        },
+        {
+          "nodeId": "file_reconcile"
+        }
+      ],
+      "label": "dbt owns partner models",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "dbt owns partner models"
+      }
+    },
+    {
+      "id": "file_rel_ops",
+      "kind": "monitors",
+      "from": "file_ops",
+      "targets": [
+        {
+          "nodeId": "file_late_policy"
+        },
+        {
+          "nodeId": "file_monitor"
+        },
+        {
+          "nodeId": "file_runbook"
+        }
+      ],
+      "label": "ops covers partner workflow",
+      "notes": "",
+      "display": {
+        "mode": "rollup",
+        "label": "ops covers partner workflow"
+      }
+    }
+  ],
+  "boards": {
+    "file_landing": {
+      "title": "Landing & Validation Detail",
+      "nodes": [
+        {
+          "id": "file_val_flow",
+          "label": "Validation Flow",
+          "type": "area",
+          "notes": "Manifest → schema → checksum → promote.",
+          "x": 80,
+          "y": 80,
+          "width": 900,
+          "height": 560,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "boundaryKind": "ingestion",
+            "platform": "airflow",
+            "scope": "task-group"
+          }
+        },
+        {
+          "id": "file_val_manifest",
+          "label": "Manifest Check",
+          "type": "quality",
+          "notes": "_manifest.json lists files, row counts, checksums",
+          "x": 120,
+          "y": 180,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task",
+            "checks": "all files present, checksum match",
+            "gate": "fail → quarantine entire batch",
+            "severity": "fail",
+            "owner": "data-engineering"
+          }
+        },
+        {
+          "id": "file_val_schema",
+          "label": "Schema Validation",
+          "type": "quality",
+          "notes": "Great Expectations against partner contract v2",
+          "x": 120,
+          "y": 400,
+          "width": 300,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "test",
+            "checks": "required columns, types, null thresholds",
+            "gate": "row-level quarantine",
+            "severity": "fail",
+            "targetScope": "per file",
+            "owner": "data-engineering"
+          }
+        },
+        {
+          "id": "file_val_promote",
+          "label": "Promote Task",
+          "type": "orchestrate",
+          "notes": "atomic S3 copy landing → accepted or quarantine",
+          "x": 480,
+          "y": 280,
+          "width": 280,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "airflow",
+            "objectKind": "task",
+            "taskId": "promote_validated_files",
+            "operator": "S3CopyOperator",
+            "retries": "1",
+            "triggerRule": "all_success"
+          }
+        },
+        {
+          "id": "file_val_errors",
+          "label": "quarantine_error_log",
+          "type": "table",
+          "notes": "one row per quarantined file with reason",
+          "x": 480,
+          "y": 500,
+          "width": 320,
+          "height": 220,
+          "columns": "file_name string\npartner string\nerror_reason string\nrow_count number\nquarantined_at timestamp",
+          "grain": "one row per quarantined file",
+          "primaryKey": "file_name, quarantined_at",
+          "foreignKeys": "",
+          "timestamps": "quarantined_at",
+          "tests": "not_null: error_reason",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "metadata",
+            "database": "RAW_PARTNER_DB",
+            "schema": "AUDIT"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "file_val_e_man_schema",
+          "from": "file_val_manifest",
+          "to": "file_val_schema",
+          "label": "then",
+          "kind": "depends",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "file_val_e_schema_promote",
+          "from": "file_val_schema",
+          "to": "file_val_promote",
+          "label": "on pass",
+          "kind": "runs",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "file_val_e_promote_errors",
+          "from": "file_val_promote",
+          "to": "file_val_errors",
+          "label": "logs failures",
+          "kind": "write",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    },
+    "file_warehouse": {
+      "title": "Raw & Accepted Detail",
+      "nodes": [
+        {
+          "id": "file_wh_erp",
+          "label": "raw.erp_gl",
+          "type": "table",
+          "notes": "accepted ERP GL lines",
+          "x": 120,
+          "y": 170,
+          "width": 320,
+          "height": 250,
+          "columns": "gl_id string\naccount_code string\namount numeric\nbusiness_date date\n_file_name string\n_loaded_at timestamp",
+          "grain": "one row per GL line",
+          "primaryKey": "gl_id",
+          "foreignKeys": "",
+          "timestamps": "_loaded_at",
+          "tests": "not_null: gl_id",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "raw",
+            "database": "RAW_PARTNER_DB",
+            "schema": "ERP",
+            "tableName": "GL_LINES",
+            "loadPattern": "append by file"
+          }
+        },
+        {
+          "id": "file_wh_partner",
+          "label": "raw.partner_revenue",
+          "type": "table",
+          "notes": "accepted partner revenue share rows",
+          "x": 480,
+          "y": 170,
+          "width": 320,
+          "height": 240,
+          "columns": "partner_id string\nrevenue numeric\nbusiness_date date\n_file_name string\n_loaded_at timestamp",
+          "grain": "one row per partner per day",
+          "primaryKey": "partner_id, business_date",
+          "foreignKeys": "",
+          "timestamps": "_loaded_at",
+          "tests": "not_null: partner_id",
+          "parentId": "",
+          "details": {
+            "platform": "snowflake",
+            "objectKind": "table",
+            "layer": "raw",
+            "database": "RAW_PARTNER_DB",
+            "schema": "PARTNER",
+            "tableName": "REVENUE_SHARE",
+            "loadPattern": "append by file"
+          }
+        },
+        {
+          "id": "file_wh_meta",
+          "label": "File Metadata Columns",
+          "type": "contract",
+          "notes": "_file_name, _checksum, _manifest_id, _loaded_at required",
+          "x": 300,
+          "y": 460,
+          "width": 360,
+          "height": 150,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "schema-contract",
+            "owner": "data-platform",
+            "schemaPolicy": "audit columns on every raw row",
+            "changePolicy": "immutable accepted files"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "file_wh_e_meta_erp",
+          "from": "file_wh_meta",
+          "to": "file_wh_erp",
+          "label": "documents",
+          "kind": "documents",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "file_wh_e_meta_partner",
+          "from": "file_wh_meta",
+          "to": "file_wh_partner",
+          "label": "documents",
+          "kind": "documents",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    },
+    "file_ops": {
+      "title": "Partner Ops Detail",
+      "nodes": [
+        {
+          "id": "file_ops_late",
+          "label": "Late Arrival Handling",
+          "type": "contract",
+          "notes": "files up to 48h late reload business_date partition; finance notified",
+          "x": 120,
+          "y": 180,
+          "width": 360,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "freshness-sla",
+            "owner": "finance analytics",
+            "sla": "48h window",
+            "changePolicy": "mart restatement if >0.5% revenue shift"
+          }
+        },
+        {
+          "id": "file_ops_resend",
+          "label": "Re-send Protocol",
+          "type": "contract",
+          "notes": "partner replaces file with same name + new checksum",
+          "x": 120,
+          "y": 410,
+          "width": 360,
+          "height": 170,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "objectKind": "runbook",
+            "owner": "partnerships",
+            "schemaPolicy": "idempotent by file_name + business_date",
+            "producer": "partner",
+            "consumer": "ingest DAG"
+          }
+        },
+        {
+          "id": "file_ops_report",
+          "label": "Daily Quarantine Report",
+          "type": "serve",
+          "notes": "CSV of errors emailed to partner contacts by 06:30",
+          "x": 540,
+          "y": 280,
+          "width": 320,
+          "height": 180,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "aws",
+            "objectKind": "report",
+            "audience": "external partners",
+            "refreshSla": "daily 06:30",
+            "owner": "partnerships"
+          }
+        },
+        {
+          "id": "file_ops_escalation",
+          "label": "SLA Escalation",
+          "type": "monitor",
+          "notes": "missing file by 03:00 → escalate to partnerships",
+          "x": 540,
+          "y": 510,
+          "width": 320,
+          "height": 160,
+          "columns": "",
+          "grain": "",
+          "primaryKey": "",
+          "foreignKeys": "",
+          "timestamps": "",
+          "tests": "",
+          "parentId": "",
+          "details": {
+            "platform": "monte-carlo",
+            "objectKind": "monitor",
+            "condition": "missing manifest by cutoff",
+            "severity": "fail",
+            "owner": "data-platform",
+            "action": "email partner + finance",
+            "channel": "email"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "file_ops_e_late_resend",
+          "from": "file_ops_late",
+          "to": "file_ops_resend",
+          "label": "may trigger",
+          "kind": "emits",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "file_ops_e_resend_report",
+          "from": "file_ops_resend",
+          "to": "file_ops_report",
+          "label": "documents",
+          "kind": "documents",
+          "direction": "forward",
+          "fromSide": "right",
+          "toSide": "left"
+        },
+        {
+          "id": "file_ops_e_escalation_late",
+          "from": "file_ops_escalation",
+          "to": "file_ops_late",
+          "label": "related",
+          "kind": "alerts",
+          "direction": "none",
+          "fromSide": "right",
+          "toSide": "left"
+        }
+      ],
+      "relationships": []
+    }
+  }
+}

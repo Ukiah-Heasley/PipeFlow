@@ -1,0 +1,441 @@
+/* Canvas v3 — rail cards, area tint + rail sync, orthogonal edges + pill halos */
+
+svg.edges {
+  pointer-events: none;
+}
+
+svg.edges .e-ortho,
+svg.edges .e-ortho-meta {
+  pointer-events: stroke;
+}
+
+.e-ortho {
+  fill: none;
+  stroke: var(--edge-flow, var(--edge-movement));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+
+.e-ortho.is-sel {
+  stroke: var(--edge-flow-selected, var(--accent-2));
+  stroke-width: 2.5;
+  opacity: 1;
+}
+
+.e-ortho-meta {
+  fill: none;
+  stroke: var(--edge-meta, var(--edge-semantic));
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 8;
+  opacity: 0.62;
+}
+
+.e-ortho-meta.is-sel {
+  stroke: var(--edge-trace, var(--focus, var(--accent-2)));
+  stroke-width: 2.75;
+  opacity: 1;
+}
+
+/* Selection-only trace — no extra hue when idle */
+.e-trace-glow-outer {
+  fill: none;
+  stroke: var(--edge-trace-glow, var(--focus-soft));
+  stroke-width: 22;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.e-trace-glow {
+  fill: none;
+  stroke: var(--edge-trace-glow, var(--focus-soft));
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+svg.edges.has-sel .e-ortho:not(.is-sel),
+svg.edges.has-sel .e-ortho-meta:not(.is-sel) {
+  opacity: 0.16;
+}
+
+svg.edges.has-sel .e-ortho-arrow:not(.is-sel),
+svg.edges.has-sel .e-dot-meta:not(.is-sel),
+svg.edges.has-sel .e-lbl-wrap:not(.is-sel) {
+  opacity: 0.22;
+}
+
+.hide-semantic-edges .e-ortho-meta,
+.hide-semantic-edges .e-dot-meta,
+.hide-semantic-edges .e-lbl-wrap[data-lbl="meta"] {
+  display: none;
+}
+
+.focus-neighborhood .node.is-unrelated {
+  opacity: 0.34;
+}
+
+.focus-neighborhood svg.edges .e-ortho.is-unrelated,
+.focus-neighborhood svg.edges .e-ortho-meta.is-unrelated,
+.focus-neighborhood svg.edges .e-ortho-arrow.is-unrelated,
+.focus-neighborhood svg.edges .e-dot-meta.is-unrelated,
+.focus-neighborhood svg.edges .e-lbl-wrap.is-unrelated {
+  opacity: 0.14;
+}
+
+svg.edges.has-sel .e-ortho-meta.is-sel {
+  filter: drop-shadow(0 0 5px var(--edge-trace-glow, var(--focus-soft)))
+    drop-shadow(0 0 10px rgba(176, 125, 46, 0.22));
+}
+
+svg.edges.has-sel-semantic .e-ortho-meta.is-sel {
+  stroke-width: 3;
+}
+
+.e-lbl-wrap.is-sel .e-lbl-meta {
+  fill: var(--edge-trace, var(--focus, var(--accent-2)));
+  font-weight: 700;
+}
+
+.e-ortho-arrow {
+  fill: var(--blue, var(--edge-flow, var(--edge-movement)));
+}
+
+.e-ortho-arrow.is-sel {
+  fill: var(--focus, var(--accent-2));
+}
+
+.e-dot-meta {
+  fill: var(--edge-meta, var(--edge-semantic));
+  stroke: var(--card-bg, var(--panel));
+  stroke-width: 1.5;
+}
+
+.e-dot-meta.is-sel {
+  fill: var(--focus, var(--accent-2));
+  stroke: var(--lbl-halo-flow-sel, var(--panel));
+}
+
+.e-lbl-wrap {
+  font-family: var(--font-ui);
+  pointer-events: none;
+}
+
+.e-lbl-halo {
+  fill: var(--lbl-halo-flow, var(--edge-label-halo));
+  stroke: none;
+  shape-rendering: geometricPrecision;
+}
+
+.e-lbl-wrap[data-lbl="meta"] .e-lbl-halo {
+  fill: var(--lbl-halo-meta, var(--edge-label-halo));
+}
+
+.e-lbl-wrap.is-sel .e-lbl-halo {
+  fill: var(--lbl-halo-flow-sel, var(--edge-label-halo));
+}
+
+.e-lbl {
+  dominant-baseline: central;
+  text-anchor: middle;
+  stroke: none;
+}
+
+.e-lbl-flow {
+  font-size: 11px;
+  font-weight: 650;
+  fill: var(--lbl-ink-flow, var(--edge-label));
+}
+
+.e-lbl-wrap.is-sel .e-lbl-flow {
+  fill: var(--focus, var(--accent-2));
+  font-weight: 700;
+}
+
+.e-lbl-meta {
+  font-size: 12px;
+  font-weight: 650;
+  fill: var(--lbl-ink-meta, var(--muted));
+}
+
+/* ── Rail cards ── */
+.node:not(.area) {
+  position: absolute;
+  width: 196px;
+  min-height: 72px;
+  border: 1px solid var(--line);
+  border-top: none;
+  border-radius: 6px;
+  background: var(--node-bg, var(--panel));
+  box-shadow: 0 1px 2px rgba(44, 40, 37, 0.04), 0 4px 12px rgba(44, 40, 37, 0.05);
+  cursor: grab;
+  user-select: none;
+  overflow: hidden;
+  z-index: 8;
+}
+
+.node:not(.area)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--rail, var(--blue, var(--accent)));
+}
+
+.node.contract:not(.area)::before {
+  width: 4px;
+  background: var(--focus, var(--accent-2));
+}
+
+.node:active {
+  cursor: grabbing;
+}
+
+.node.selected:not(.area) {
+  border-color: var(--focus, var(--accent-2));
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-soft, var(--accent-soft)), 0 4px 14px rgba(53, 90, 122, 0.1);
+}
+
+.node.source { --rail: var(--rail-source, var(--c-source)); }
+.node.ingest { --rail: var(--rail-ingest, var(--c-ingest)); }
+.node.store { --rail: var(--rail-store, var(--c-store)); }
+.node.transform { --rail: var(--rail-transform, var(--c-transform)); }
+.node.compute { --rail: var(--rail-compute, var(--c-compute)); }
+.node.orchestrate { --rail: var(--rail-orchestrate, var(--c-orchestrate)); }
+.node.contract { --rail: var(--rail-contract, var(--c-contract)); }
+.node.table { --rail: var(--rail-table, var(--c-table)); width: 268px; min-height: 200px; }
+.node.quality { --rail: var(--rail-quality, var(--c-quality)); }
+.node.catalog { --rail: var(--rail-catalog, var(--c-catalog)); }
+.node.metric { --rail: var(--rail-metric, var(--c-metric)); }
+.node.serve { --rail: var(--rail-serve, var(--c-serve)); }
+.node.monitor { --rail: var(--rail-monitor, var(--c-monitor)); }
+
+.node.in-group {
+  --rail: var(--group-rail, var(--group-raw-rail));
+  border-color: var(--group-border, var(--group-raw-border));
+}
+
+.node.in-group.zone-raw {
+  --group-rail: var(--group-raw-rail);
+  --group-border: var(--group-raw-border);
+}
+
+.node.in-group.zone-mart,
+.node.in-group.zone-sage {
+  --group-rail: var(--group-mart-rail);
+  --group-border: var(--group-mart-border);
+}
+
+.node.in-group.zone-gov {
+  --group-rail: var(--group-gov-rail);
+  --group-border: var(--group-gov-border);
+}
+
+.node-head {
+  padding: 10px 12px 4px 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.node-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.node-type {
+  flex: 0 0 auto;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rail, var(--muted));
+  background: color-mix(in srgb, var(--rail, var(--muted)) 12%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--rail, var(--line)) 25%, var(--line));
+  border-radius: 3px;
+  padding: 2px 5px;
+}
+
+.node-body {
+  padding: 2px 12px 12px 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.connect-handle {
+  right: -5px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--node-bg, var(--panel));
+  background: var(--blue, var(--edge-flow, var(--accent)));
+  box-shadow: 0 0 0 1px var(--blue-pill-line, var(--accent-soft));
+}
+
+.node.selected .connect-handle {
+  background: var(--focus, var(--accent-2));
+  box-shadow: 0 0 0 1px var(--focus-line, var(--accent-soft));
+}
+
+.badge.c-chip {
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+
+.badge.c-chip.is-layer {
+  background: var(--blue-pill-bg, var(--chip-bg));
+  border-color: var(--blue-pill-line, var(--chip-line));
+  color: var(--blue-deep, var(--ink));
+}
+
+.badge.c-chip.is-layer em,
+.badge.c-chip.is-layer strong {
+  color: var(--blue-deep, var(--ink));
+}
+
+.badge.c-chip.is-sage {
+  background: var(--sage-pill-bg, var(--chip-bg));
+  border-color: var(--sage-pill-line, var(--chip-line));
+  color: var(--sage-deep, var(--ink));
+}
+
+.badge.c-chip.is-sage em,
+.badge.c-chip.is-sage strong {
+  color: var(--sage-deep, var(--ink));
+}
+
+.badge.c-chip em {
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* ── Areas A + D ── */
+.node.area {
+  position: absolute;
+  width: 300px;
+  min-height: 220px;
+  height: 220px;
+  border: none;
+  border-radius: 10px;
+  background: var(--group-bg, var(--group-raw));
+  box-shadow: none;
+  z-index: 1;
+  display: block;
+  cursor: grab;
+  overflow: visible;
+}
+
+.hide-area-tint .node.area {
+  background: transparent;
+}
+
+.node.area::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--group-rail, var(--group-raw-rail));
+  border-radius: 10px 0 0 10px;
+}
+
+.node.area.zone-raw {
+  --group-bg: var(--group-raw);
+  --group-rail: var(--group-raw-rail);
+}
+
+.node.area.zone-mart {
+  --group-bg: var(--group-mart);
+  --group-rail: var(--group-mart-rail);
+}
+
+.node.area.zone-gov {
+  --group-bg: var(--group-gov);
+  --group-rail: var(--group-gov-rail);
+}
+
+.node.area .area-label {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--group-ink, var(--blue-deep, var(--ink)));
+  pointer-events: none;
+}
+
+.node.area .area-label span {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.node.area .area-desc {
+  position: absolute;
+  top: 34px;
+  left: 18px;
+  right: 28px;
+  font-size: 12px;
+  color: var(--muted);
+  pointer-events: none;
+  line-height: 1.35;
+}
+
+.node.area .resize-handle {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  border-right: 2px solid var(--group-rail, var(--group-raw-rail));
+  border-bottom: 2px solid var(--group-rail, var(--group-raw-rail));
+  border-radius: 2px;
+  background: rgba(255, 252, 248, 0.85);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.node.area:hover .resize-handle,
+.node.area.selected .resize-handle {
+  opacity: 0.78;
+}
+
+.node.area .node-head,
+.node.area .node-body,
+.node.area .connect-handle {
+  display: none;
+}
+
+.card-legend-swatch {
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.docs-mode .node.area {
+  border: none;
+  background: var(--group-bg, var(--group-raw));
+}

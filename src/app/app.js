@@ -1,6 +1,24 @@
+    const schema = window.PIPEFLOW_VALIDATION || {};
+    const edgeKinds = schema.edgeKinds || ["flow", "batch", "stream", "cdc", "api", "file", "event", "read", "write", "loads", "publishes", "materializes", "queries", "serves", "quarantine", "replay", "emits", "triggers", "schedules", "depends", "retries", "alerts", "restate", "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"];
+    const edgeDirections = schema.edgeDirections || ["forward", "both", "none"];
+    const edgeSides = schema.edgeSides || ["auto", "left", "right", "top", "bottom"];
+    const edgeLabelPriorities = schema.edgeLabelPriorities || ["none", "normal", "important"];
+    const relationshipKinds = schema.relationshipKinds || ["owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "depends", "relates"];
+    const edgeKindGroups = schema.edgeKindGroups || {
+      movement: edgeKinds.filter(kind => !["emits", "triggers", "schedules", "depends", "retries", "alerts", "restate", "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"].includes(kind)),
+      control: ["emits", "triggers", "schedules", "depends", "retries", "alerts", "restate"],
+      semantic: ["owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"]
+    };
+    const storeLayers = schema.storeLayers || ["source", "raw-landing", "accepted", "quarantine", "changelog", "bronze", "silver", "gold", "metadata", "features", "raw", "staging", "mart"];
+    const themeOptions = [
+      { id: "campus-paper", label: "Campus Paper (light)" },
+      { id: "stone-gallery", label: "Stone Gallery (light)" },
+      { id: "nord-canvas", label: "Nord Canvas (dark)" }
+    ];
+
     const state = {
       schemaVersion: 2,
-      title: "TrailShop pipeline",
+      title: "Pipeline Overview",
       nodes: [],
       edges: [],
       relationships: [],
@@ -14,40 +32,177 @@
       checklist: {},
       history: [],
       lastHistoryLabel: "",
-      ui: {
+        ui: {
         leftCollapsed: false,
         rightCollapsed: false,
         focusCanvas: false,
-        coachingMode: "quiet"
+        coachingMode: "quiet",
+        theme: "campus-paper",
+        sidebarTab: "build",
+        inspectorTab: "props",
+        density: "full",
+        labelDisplay: "all",
+        showSemanticEdges: true,
+        showAreaTint: true,
+        focusNeighborhood: false
       },
       activeAreaId: null,
       boards: {
         __overview__: {
           title: "Pipeline Overview",
           nodes: [],
-          edges: []
+          edges: [],
+          relationships: []
         }
       }
     };
 
-    const typeOrder = ["area", "source", "contract", "ingest", "store", "orchestrate", "transform", "quality", "table", "metric", "catalog", "serve", "monitor"];
-    const nodeTypes = ["source", "contract", "ingest", "store", "orchestrate", "transform", "quality", "table", "metric", "catalog", "serve", "monitor", "area"];
-    const edgeKinds = ["flow", "batch", "stream", "cdc", "api", "file", "event", "owns", "runs", "builds", "tests", "monitors", "governs", "belongs"];
-    const areaKinds = ["generic", "source", "ingestion", "warehouse", "orchestration", "transformation", "quality", "semantic", "serving", "observability", "governance"];
-    const subtypeOptions = [
+    const typeOrder = ["area", "source", "contract", "ingest", "store", "compute", "orchestrate", "transform", "quality", "table", "metric", "catalog", "serve", "monitor"];
+    const nodeTypes = ["source", "contract", "ingest", "store", "compute", "orchestrate", "transform", "quality", "table", "metric", "catalog", "serve", "monitor", "area"];
+    const boundaryKinds = ["generic", "domain", "source", "ingestion", "storage", "object-storage", "lakehouse", "warehouse", "orchestration", "transformation", "compute", "quality", "semantic", "serving", "observability", "governance", "security", "streaming", "cloud", "platform"];
+    const platformOptions = [
       "",
-      "airflow.dag",
-      "airflow.task_group",
-      "airflow.task",
-      "airflow.sensor",
-      "dbt.project",
-      "dbt.model",
-      "dbt.snapshot",
-      "dbt.seed",
-      "dbt.source",
-      "dbt.test",
-      "dbt.metric"
+      "aws",
+      "gcp",
+      "azure",
+      "postgres",
+      "mysql",
+      "sql-server",
+      "oracle",
+      "mongodb",
+      "snowflake",
+      "bigquery",
+      "redshift",
+      "databricks",
+      "s3",
+      "glue",
+      "athena",
+      "emr",
+      "starburst",
+      "trino",
+      "kafka",
+      "confluent",
+      "redpanda",
+      "kinesis",
+      "debezium",
+      "dms",
+      "fivetran",
+      "airbyte",
+      "stitch",
+      "dbt",
+      "airflow",
+      "dagster",
+      "prefect",
+      "spark",
+      "flink",
+      "iceberg",
+      "delta-lake",
+      "hudi",
+      "great-expectations",
+      "soda",
+      "monte-carlo",
+      "datahub",
+      "openmetadata",
+      "collibra",
+      "unity-catalog",
+      "lake-formation",
+      "salesforce",
+      "hubspot",
+      "stripe",
+      "segment",
+      "snowplow",
+      "amplitude",
+      "google-analytics",
+      "tableau",
+      "looker",
+      "power-bi",
+      "metabase",
+      "superset",
+      "looker-studio",
+      "mode",
+      "hex",
+      "cube",
+      "census",
+      "hightouch"
     ];
+    const areaScopeOptions = ["", "account", "region", "vpc", "workspace", "project", "database", "schema", "warehouse", "lakehouse", "bucket", "dataset", "domain", "layer", "task-group", "deployment", "cluster", "catalog"];
+    const objectKindOptionsByRole = {
+      source: ["", "operational-db", "api", "event-producer", "files", "saas-app", "replica", "queue", "topic", "webhook", "data-product"],
+      contract: ["", "schema-contract", "freshness-sla", "producer-contract", "consumer-contract", "data-product-contract", "access-contract", "quality-slo"],
+      ingest: ["", "connector", "extract-job", "load-job", "pipe", "sync", "batch-job", "stream-ingest", "cdc-capture", "replication"],
+      store: ["", "bucket", "stage", "queue", "topic", "volume", "object-store", "data-lake", "warehouse-storage", "external-stage"],
+      compute: ["", "function", "job", "cluster", "notebook-job", "stream-processor", "warehouse-task", "serverless-function"],
+      orchestrate: ["", "dag", "task", "sensor", "task-group", "schedule", "dependency-gate"],
+      transform: ["", "sql-transform", "dbt-build", "spark-job", "stream-transform", "materialization", "snapshot-build"],
+      quality: ["", "test-suite", "freshness-check", "schema-check", "volume-check", "anomaly-check", "reconciliation", "publish-gate", "contract-check"],
+      table: ["", "table", "view", "model", "snapshot", "seed", "source-table", "fact", "dimension", "mart", "external-table"],
+      metric: ["", "metric", "measure", "dimension", "semantic-model", "kpi", "feature"],
+      catalog: ["", "catalog", "lineage", "policy", "glossary", "ownership", "access-control", "classification", "data-product"],
+      serve: ["", "dashboard", "report", "notebook", "api", "reverse-etl", "data-share", "embedded-analytics"],
+      monitor: ["", "alert", "sla-monitor", "freshness-monitor", "volume-monitor", "incident-policy", "lineage-monitor", "cost-monitor"],
+      area: areaScopeOptions
+    };
+    const objectKindOptionsByPlatform = {
+      airflow: ["dag", "task-group", "task", "sensor"],
+      dbt: ["project", "model", "snapshot", "seed", "source", "test", "metric"],
+      snowflake: ["account", "database", "schema", "warehouse", "table", "view", "task", "stream", "snowpipe", "stage"],
+      postgres: ["database", "schema", "table", "view", "replica"],
+      mysql: ["database", "schema", "table", "replica"],
+      "sql-server": ["database", "schema", "table", "replica"],
+      oracle: ["database", "schema", "table", "replica"],
+      mongodb: ["cluster", "database", "collection"],
+      aws: ["s3-bucket", "lambda-function", "glue-job", "athena-workgroup", "kinesis-stream", "sqs-queue", "eventbridge-bus", "rds-database", "redshift-cluster"],
+      s3: ["bucket", "prefix", "event-notification"],
+      glue: ["catalog", "database", "crawler", "job"],
+      athena: ["workgroup", "query", "view"],
+      emr: ["cluster", "spark-job", "notebook-job"],
+      starburst: ["catalog", "schema", "table"],
+      trino: ["catalog", "schema", "table", "query"],
+      gcp: ["bigquery-dataset", "bigquery-table", "cloud-storage-bucket", "pubsub-topic", "dataflow-job", "cloud-function"],
+      azure: ["adls-container", "synapse-workspace", "event-hub", "data-factory-pipeline", "function"],
+      kafka: ["topic", "consumer-group", "connector", "schema-registry-subject"],
+      confluent: ["topic", "connector", "schema-registry-subject", "ksql-query"],
+      redpanda: ["topic", "consumer-group", "connector"],
+      kinesis: ["stream", "firehose-delivery-stream"],
+      debezium: ["connector", "topic", "snapshot"],
+      dms: ["replication-task", "endpoint"],
+      fivetran: ["connector", "sync"],
+      airbyte: ["connection", "connector", "sync"],
+      stitch: ["integration", "sync"],
+      dagster: ["asset", "job", "sensor", "schedule"],
+      prefect: ["flow", "task", "deployment"],
+      spark: ["job", "cluster", "notebook"],
+      flink: ["job", "stream-processor"],
+      iceberg: ["catalog", "table", "snapshot", "partition-spec"],
+      "delta-lake": ["table", "checkpoint", "change-feed"],
+      hudi: ["table", "copy-on-write", "merge-on-read"],
+      "great-expectations": ["suite", "checkpoint", "expectation"],
+      soda: ["scan", "check"],
+      "monte-carlo": ["monitor", "alert"],
+      datahub: ["dataset", "lineage", "glossary", "policy"],
+      openmetadata: ["dataset", "lineage", "glossary", "policy"],
+      collibra: ["asset", "policy", "classification"],
+      "unity-catalog": ["catalog", "schema", "volume", "external-location", "policy"],
+      "lake-formation": ["data-location", "policy", "tag", "catalog-permission"],
+      salesforce: ["object", "report", "bulk-api"],
+      hubspot: ["object", "api"],
+      stripe: ["api", "event", "balance-transaction"],
+      segment: ["source", "destination", "event-stream"],
+      snowplow: ["collector", "enriched-events", "schema"],
+      amplitude: ["event", "cohort", "export"],
+      "google-analytics": ["property", "event", "export"],
+      tableau: ["dashboard", "workbook", "data-source"],
+      looker: ["explore", "dashboard", "model"],
+      "power-bi": ["dashboard", "semantic-model", "report"],
+      metabase: ["dashboard", "question", "collection"],
+      superset: ["dashboard", "chart", "dataset"],
+      "looker-studio": ["report", "data-source"],
+      mode: ["report", "dataset"],
+      hex: ["project", "notebook"],
+      cube: ["semantic-model", "metric", "pre-aggregation"],
+      census: ["sync", "destination"],
+      hightouch: ["sync", "destination"]
+    };
     const boardSize = { width: 4200, height: 2400 };
     const checklistItems = [
       ["sources", "Sources and access patterns"],
@@ -65,9 +220,15 @@
     const nodeEditor = document.getElementById("nodeEditor");
     const exportText = document.getElementById("exportText");
     const statusEl = document.getElementById("status");
+    const toastEl = document.getElementById("toast");
+    const importErrorsEl = document.getElementById("importErrors");
     const canvas = document.getElementById("canvas");
     const starterBoards = window.WHITEBOARD_STARTERS || {};
+    const embeddedBoardScriptId = "pipeflow-embedded-board";
+    const starterScriptId = "pipeflow-starters-script";
+    const appScriptId = "pipeflow-app-script";
     const starterLabels = {
+      "sample-elt-industry-pattern": "ELT Industry Pattern",
       "sample-elt-pipeline": "Sample ELT Pipeline",
       "sample-etl-lakehouse": "Sample ETL Pipeline (Lakehouse)",
       "sample-streaming-snowflake": "Sample Streaming Pipeline Snowflake",
@@ -113,6 +274,15 @@
         ["partitioning", "Partitioning"],
         ["retention", "Retention"],
         ["freshness", "Freshness"]
+      ],
+      compute: [
+        ["runtime", "Runtime"],
+        ["trigger", "Trigger"],
+        ["schedule", "Schedule"],
+        ["retryPolicy", "Retry policy"],
+        ["owner", "Owner"],
+        ["sla", "SLA"],
+        ["criticality", "Criticality"]
       ],
       transform: [
         ["framework", "Framework"],
@@ -171,14 +341,17 @@
         ["channel", "Channel"]
       ],
       area: [
-        ["areaKind", "Area kind"],
+        ["boundaryKind", "Boundary kind"],
+        ["platform", "Platform"],
+        ["scope", "Scope"],
         ["owner", "Owner"],
         ["freshness", "Freshness"],
         ["sla", "SLA"],
         ["status", "Status"]
       ]
     };
-    const subtypeDetailFields = {
+    const identityDetailKeys = new Set(["boundaryKind", "platform", "scope", "objectKind"]);
+    const classificationDetailFields = {
       "airflow.dag": [
         ["dagId", "DAG id"],
         ["schedule", "Schedule"],
@@ -211,6 +384,100 @@
         ["timeout", "Timeout"],
         ["mode", "Mode"],
         ["triggerRule", "Trigger rule"]
+      ],
+      "aws.s3": [
+        ["bucketName", "Bucket name"],
+        ["storageClass", "Storage class"],
+        ["eventNotifications", "Event notifications"],
+        ["retention", "Retention"],
+        ["encryption", "Encryption"],
+        ["owner", "Owner"]
+      ],
+      "aws.lambda": [
+        ["functionName", "Function name"],
+        ["runtime", "Runtime"],
+        ["trigger", "Trigger"],
+        ["timeout", "Timeout"],
+        ["retryPolicy", "Retry policy"],
+        ["owner", "Owner"]
+      ],
+      "aws.glue": [
+        ["jobName", "Job name"],
+        ["catalog", "Catalog"],
+        ["trigger", "Trigger"],
+        ["runtime", "Runtime"],
+        ["owner", "Owner"]
+      ],
+      "aws.athena": [
+        ["workgroup", "Workgroup"],
+        ["catalog", "Catalog"],
+        ["queryPattern", "Query pattern"],
+        ["owner", "Owner"]
+      ],
+      "aws.kinesis": [
+        ["streamName", "Stream name"],
+        ["shardCount", "Shard count"],
+        ["retention", "Retention"],
+        ["partitionKey", "Partition key"],
+        ["owner", "Owner"]
+      ],
+      "aws.sqs": [
+        ["queueName", "Queue name"],
+        ["deliverySemantics", "Delivery semantics"],
+        ["retention", "Retention"],
+        ["deadLetterQueue", "DLQ"],
+        ["owner", "Owner"]
+      ],
+      "aws.eventbridge": [
+        ["busName", "Bus name"],
+        ["rulePattern", "Rule pattern"],
+        ["targets", "Targets"],
+        ["owner", "Owner"]
+      ],
+      "aws.rds": [
+        ["engine", "Engine"],
+        ["database", "Database"],
+        ["replication", "Replication"],
+        ["owner", "Owner"]
+      ],
+      "aws.redshift": [
+        ["cluster", "Cluster"],
+        ["database", "Database"],
+        ["schema", "Schema"],
+        ["distribution", "Distribution"],
+        ["owner", "Owner"]
+      ],
+      "catalog.glue": [
+        ["system", "System"],
+        ["coverage", "Coverage"],
+        ["lineage", "Lineage"],
+        ["classification", "Classification"],
+        ["accessPolicy", "Access policy"],
+        ["owner", "Owner"]
+      ],
+      "catalog.unity": [
+        ["system", "System"],
+        ["coverage", "Coverage"],
+        ["lineage", "Lineage"],
+        ["classification", "Classification"],
+        ["accessPolicy", "Access policy"],
+        ["owner", "Owner"]
+      ],
+      "catalog.datahub": [
+        ["system", "System"],
+        ["coverage", "Coverage"],
+        ["lineage", "Lineage"],
+        ["classification", "Classification"],
+        ["accessPolicy", "Access policy"],
+        ["owner", "Owner"]
+      ],
+      "catalog.openmetadata": [
+        ["system", "System"],
+        ["coverage", "Coverage"],
+        ["lineage", "Lineage"],
+        ["classification", "Classification"],
+        ["accessPolicy", "Access policy"],
+        ["owner", "Owner"]
       ],
       "dbt.project": [
         ["projectName", "Project name"],
@@ -267,6 +534,112 @@
         ["dimensions", "Dimensions"],
         ["filters", "Filters"],
         ["owner", "Owner"]
+      ],
+      "governance.policy": [
+        ["policyName", "Policy name"],
+        ["policyType", "Policy type"],
+        ["scope", "Scope"],
+        ["accessPolicy", "Access policy"],
+        ["owner", "Owner"]
+      ],
+      "governance.access": [
+        ["policyName", "Policy name"],
+        ["scope", "Scope"],
+        ["accessPolicy", "Access policy"],
+        ["classification", "Classification"],
+        ["owner", "Owner"]
+      ],
+      "lakehouse.iceberg": [
+        ["tableName", "Table name"],
+        ["catalog", "Catalog"],
+        ["partitionSpec", "Partition spec"],
+        ["snapshotRetention", "Snapshot retention"],
+        ["fileFormat", "File format"],
+        ["owner", "Owner"]
+      ],
+      "lakehouse.delta": [
+        ["tableName", "Table name"],
+        ["catalog", "Catalog"],
+        ["partitionSpec", "Partition spec"],
+        ["retention", "Retention"],
+        ["fileFormat", "File format"],
+        ["owner", "Owner"]
+      ],
+      "lakehouse.hudi": [
+        ["tableName", "Table name"],
+        ["catalog", "Catalog"],
+        ["recordKey", "Record key"],
+        ["partitionSpec", "Partition spec"],
+        ["tableType", "Table type"],
+        ["owner", "Owner"]
+      ],
+      "quality.contract": [
+        ["checks", "Checks"],
+        ["gate", "Gate"],
+        ["severity", "Severity"],
+        ["targetScope", "Target scope"],
+        ["owner", "Owner"]
+      ],
+      "quality.freshness": [
+        ["condition", "Condition"],
+        ["freshness", "Freshness"],
+        ["severity", "Severity"],
+        ["action", "Action"],
+        ["owner", "Owner"]
+      ],
+      "quality.volume": [
+        ["condition", "Condition"],
+        ["volume", "Volume"],
+        ["severity", "Severity"],
+        ["action", "Action"],
+        ["owner", "Owner"]
+      ],
+      "quality.schema": [
+        ["schemaPolicy", "Schema policy"],
+        ["changePolicy", "Change policy"],
+        ["severity", "Severity"],
+        ["targetScope", "Target scope"],
+        ["owner", "Owner"]
+      ],
+      "snowflake.database": [
+        ["database", "Database"],
+        ["owner", "Owner"],
+        ["retention", "Retention"],
+        ["classification", "Classification"]
+      ],
+      "snowflake.schema": [
+        ["database", "Database"],
+        ["schema", "Schema"],
+        ["owner", "Owner"],
+        ["retention", "Retention"]
+      ],
+      "snowflake.table": [
+        ["database", "Database"],
+        ["schema", "Schema"],
+        ["tableName", "Table name"],
+        ["clustering", "Clustering"],
+        ["retention", "Retention"],
+        ["owner", "Owner"]
+      ],
+      "snowflake.task": [
+        ["taskName", "Task name"],
+        ["schedule", "Schedule"],
+        ["warehouse", "Warehouse"],
+        ["after", "After"],
+        ["owner", "Owner"]
+      ],
+      "snowflake.stream": [
+        ["streamName", "Stream name"],
+        ["sourceTable", "Source table"],
+        ["mode", "Mode"],
+        ["owner", "Owner"]
+      ],
+      "snowflake.snowpipe": [
+        ["pipeName", "Pipe name"],
+        ["stage", "Stage"],
+        ["fileFormat", "File format"],
+        ["autoIngest", "Auto ingest"],
+        ["owner", "Owner"]
       ]
     };
     const commandActions = [
@@ -274,19 +647,25 @@
       { id: "add-source", label: "Add source card", hint: "Source metadata template", run: () => addTemplateNode("source") },
       { id: "add-contract", label: "Add data contract card", hint: "Schema/change policy and producer/consumer contract", run: () => addTemplateNode("contract") },
       { id: "add-ingest", label: "Add ingest card", hint: "Schedule, retry, replay", run: () => addTemplateNode("ingest") },
+      { id: "add-compute", label: "Add compute card", hint: "Runtime, trigger, retries, owner", run: () => addTemplateNode("compute") },
       { id: "add-orchestrate", label: "Add orchestration card", hint: "Schedule, dependencies, backfill, SLA", run: () => addTemplateNode("orchestrate") },
       { id: "add-table", label: "Add table card", hint: "Grain, keys, columns, tests", run: () => addTemplateNode("table") },
       { id: "add-quality", label: "Add quality gate card", hint: "Checks, gate policy, target scope", run: () => addTemplateNode("quality") },
       { id: "add-metric", label: "Add metric card", hint: "Definition, numerator, denominator", run: () => addTemplateNode("metric") },
       { id: "add-catalog", label: "Add catalog/governance card", hint: "Lineage, classification, access policy", run: () => addTemplateNode("catalog") },
       { id: "add-monitor", label: "Add monitor card", hint: "Condition, severity, action", run: () => addTemplateNode("monitor") },
+      { id: "add-aws-s3", label: "Add AWS S3 bucket", hint: "Object storage, retention, events", run: () => addSpecialTemplateNode("aws-s3") },
+      { id: "add-aws-lambda", label: "Add AWS Lambda", hint: "Function runtime, trigger, retry policy", run: () => addSpecialTemplateNode("aws-lambda") },
+      { id: "add-iceberg-table", label: "Add Iceberg table", hint: "Lakehouse table format, catalog, partition spec", run: () => addSpecialTemplateNode("iceberg-table") },
+      { id: "add-snowflake-table", label: "Add Snowflake table", hint: "Database, schema, clustering, retention", run: () => addSpecialTemplateNode("snowflake-table") },
+      { id: "add-snowpipe", label: "Add Snowpipe", hint: "Stage, file format, auto ingest", run: () => addSpecialTemplateNode("snowpipe") },
       { id: "add-dbt-model", label: "Add dbt model", hint: "Model materialization, layer, unique key, watermark", run: () => addSpecialTemplateNode("dbt-model") },
       { id: "add-dbt-project", label: "Add dbt project area", hint: "Area container for dbt-owned models, tests, snapshots, metrics", run: () => addSpecialTemplateNode("dbt-project") },
       { id: "add-dbt-snapshot", label: "Add dbt snapshot", hint: "Snapshot strategy, unique key, updated_at/check cols", run: () => addSpecialTemplateNode("dbt-snapshot") },
       { id: "add-dbt-metric", label: "Add dbt metric", hint: "Metric definition, measure, grain, dimensions", run: () => addSpecialTemplateNode("dbt-metric") },
       { id: "add-metrics-area", label: "Add Metrics area", hint: "Area container for metric definitions and exposures", run: () => addSpecialTemplateNode("metrics-area") },
       { id: "add-dbt-tests", label: "Add dbt tests area", hint: "Reusable test suite area for model coverage", run: () => addSpecialTemplateNode("dbt-tests") },
-      { id: "add-airflow-dag", label: "Add Airflow DAG", hint: "DAG area with schedule, retries, task groups", run: () => addSpecialTemplateNode("airflow-dag") },
+      { id: "add-airflow-dag", label: "Add Airflow DAG", hint: "DAG card with schedule, retries, and detail board", run: () => addSpecialTemplateNode("airflow-dag") },
       { id: "add-airflow-task-group", label: "Add Airflow task group", hint: "Container for related Airflow tasks", run: () => addSpecialTemplateNode("airflow-task-group") },
       { id: "add-airflow-task", label: "Add Airflow task", hint: "Operator, trigger rule, retries, pool, SLA", run: () => addSpecialTemplateNode("airflow-task") },
       { id: "add-airflow-sensor", label: "Add Airflow sensor", hint: "Sensor type, interval, timeout, mode", run: () => addSpecialTemplateNode("airflow-sensor") },
@@ -321,7 +700,7 @@
       { id: "coaching-full", label: "Coaching: Full", hint: "Show all design nudges", run: () => setCoachingMode("full") },
       { id: "coaching-off", label: "Coaching: Off", hint: "Hide design nudges while sketching", run: () => setCoachingMode("off") },
       { id: "layout-star", label: "Snap star view", hint: "Center fact and arrange dimensions", run: layoutStarModel },
-      { id: "go-overview", label: "Go to overview", hint: "Return from an area detail board", run: exitToOverview },
+      { id: "go-overview", label: "Go to overview", hint: "Return from a detail board", run: exitToOverview },
       { id: "mode-interview", label: "Switch to interview mode", hint: "Fast sketching display", run: () => setMode("interview") },
       { id: "mode-docs", label: "Switch to docs mode", hint: "Show richer metadata", run: () => setMode("docs") },
       { id: "export-docs", label: "Export docs markdown", hint: "Documentation-ready markdown", run: () => setExportMode("docs") }
@@ -333,7 +712,65 @@
     let historyPaused = false;
     let saveTimer = null;
     let minimapFrame = null;
+    let edgeFrame = null;
+    let exportTimer = null;
     let savedBoardsDirty = true;
+    let customPatternsDirty = true;
+    let savedBoardsCache = null;
+    let customPatternsCache = null;
+    let pendingImportReview = null;
+    let lastHistorySnapshot = "";
+    const nodeBoundsCache = new Map();
+    const labelMeasureCache = new Map();
+    let batchDepth = 0;
+    let pendingBatchRender = false;
+    let pendingBatchSave = false;
+    const maxHistoryEntries = 20;
+    const maxHistoryBytes = 2 * 1024 * 1024;
+    const perfDebug = Boolean(window.PIPEFLOW_DEBUG_PERF || localStorage.getItem("pipeflowDebugPerf") === "1");
+
+    function perfTime(label, fn) {
+      if (!perfDebug) return fn();
+      const started = performance.now();
+      try {
+        return fn();
+      } finally {
+        console.debug(`[PipeFlow perf] ${label}: ${Math.round((performance.now() - started) * 10) / 10}ms`);
+      }
+    }
+
+    function isPortableMode() {
+      return document.documentElement.dataset.pipeflowPortable === "true";
+    }
+
+    function embeddedBoardJsonText() {
+      const script = document.getElementById(embeddedBoardScriptId);
+      return script?.textContent?.trim() || "";
+    }
+
+    function escapeEmbeddedJson(text) {
+      return String(text).replace(/<\/script/gi, "<\\/script");
+    }
+
+    function resetDisplayState() {
+      state.ui.density = "full";
+      state.ui.labelDisplay = "all";
+      state.ui.showSemanticEdges = true;
+      state.ui.showAreaTint = true;
+      state.ui.focusNeighborhood = false;
+    }
+
+    function normalizeDensity(value) {
+      return ["full", "balanced", "presentation"].includes(value) ? value : "full";
+    }
+
+    function normalizeLabelDisplay(value) {
+      return ["all", "important", "selected", "hidden"].includes(value) ? value : "all";
+    }
+
+    function normalizeEdgeLabelPriority(value) {
+      return edgeLabelPriorities.includes(value) ? value : "normal";
+    }
 
     function activeBoardKey() {
       return state.activeAreaId || "__overview__";
@@ -342,7 +779,7 @@
     function activeBoard() {
       const key = activeBoardKey();
       if (!state.boards[key]) {
-        state.boards[key] = { title: "Detail Board", nodes: [], edges: [] };
+        state.boards[key] = { title: "Detail Board", nodes: [], edges: [], relationships: [] };
       }
       return state.boards[key];
     }
@@ -363,10 +800,22 @@
 
     function pushHistory(label) {
       if (historyPaused) return;
-      state.history.push({ label, snapshot: boardSnapshot() });
-      if (state.history.length > 30) state.history.shift();
+      const snapshot = boardSnapshot();
+      if (snapshot === lastHistorySnapshot) return;
+      state.history.push({ label, snapshot, bytes: snapshot.length });
+      lastHistorySnapshot = snapshot;
+      trimHistory();
       state.lastHistoryLabel = label;
       updateUndoUi();
+    }
+
+    function trimHistory() {
+      while (state.history.length > maxHistoryEntries) state.history.shift();
+      let bytes = state.history.reduce((total, item) => total + (item.bytes || item.snapshot.length), 0);
+      while (state.history.length > 1 && bytes > maxHistoryBytes) {
+        const removed = state.history.shift();
+        bytes -= removed.bytes || removed.snapshot.length;
+      }
     }
 
     function restoreSnapshot(snapshot) {
@@ -378,17 +827,27 @@
         __overview__: {
           title: "Pipeline Overview",
           nodes: [],
-          edges: []
+          edges: [],
+          relationships: []
         }
       };
-      state.relationships = Array.isArray(parsed.relationships) ? parsed.relationships : [];
+      Object.values(state.boards).forEach(boardData => {
+        if (!Array.isArray(boardData.relationships)) boardData.relationships = [];
+      });
+      if (!state.boards.__overview__) state.boards.__overview__ = { title: "Pipeline Overview", nodes: [], edges: [], relationships: [] };
+      if (!state.boards.__overview__.relationships?.length && Array.isArray(parsed.relationships)) {
+        state.boards.__overview__.relationships = parsed.relationships;
+      }
       const active = activeBoard();
       state.nodes = active.nodes || [];
       state.edges = active.edges || [];
+      state.relationships = normalizeRelationships(active.relationships || []);
+      active.relationships = state.relationships;
       state.selectedNodeId = parsed.selectedNodeId || null;
       state.selectedEdgeId = parsed.selectedEdgeId || null;
       state.pendingLinkFrom = null;
       state.zoom = Number.isFinite(parsed.zoom) ? parsed.zoom : state.zoom;
+      lastHistorySnapshot = boardSnapshot();
     }
 
     function undoLastAction() {
@@ -417,51 +876,83 @@
     function withHistory(label, action) {
       pushHistory(label);
       historyPaused = true;
+      batchDepth += 1;
       try {
         return action();
       } finally {
+        batchDepth -= 1;
         historyPaused = false;
+        flushMutationBatch();
       }
+    }
+
+    function commitMutation(renderNeeded = true, saveNeeded = true) {
+      if (batchDepth) {
+        pendingBatchRender = pendingBatchRender || renderNeeded;
+        pendingBatchSave = pendingBatchSave || saveNeeded;
+        return;
+      }
+      if (renderNeeded) render();
+      if (saveNeeded) save();
+    }
+
+    function flushMutationBatch() {
+      if (batchDepth) return;
+      const shouldRender = pendingBatchRender;
+      const shouldSave = pendingBatchSave;
+      pendingBatchRender = false;
+      pendingBatchSave = false;
+      if (shouldRender) render();
+      if (shouldSave) save();
     }
 
     function persistActiveBoard() {
       const boardData = activeBoard();
       boardData.nodes = state.nodes;
       boardData.edges = state.edges;
+      boardData.relationships = state.relationships;
     }
 
     function overviewBoard() {
       if (!state.boards.__overview__) {
-        state.boards.__overview__ = { title: "Pipeline Overview", nodes: [], edges: [] };
+        state.boards.__overview__ = { title: "Pipeline Overview", nodes: [], edges: [], relationships: [] };
       }
+      if (!Array.isArray(state.boards.__overview__.relationships)) state.boards.__overview__.relationships = [];
       return state.boards.__overview__;
     }
 
-    function overviewNode(areaId) {
-      return overviewBoard().nodes.find(node => node.id === areaId);
+    function overviewNode(ownerId) {
+      return overviewBoard().nodes.find(node => node.id === ownerId);
     }
 
-    function boardForArea(area) {
-      if (!state.boards[area.id]) {
-        state.boards[area.id] = {
-          title: area.label,
+    function boardForDetailOwner(owner) {
+      if (!state.boards[owner.id]) {
+        state.boards[owner.id] = {
+          title: owner.label,
           nodes: [],
-          edges: []
+          edges: [],
+          relationships: []
         };
       }
-      return state.boards[area.id];
+      if (!Array.isArray(state.boards[owner.id].relationships)) state.boards[owner.id].relationships = [];
+      return state.boards[owner.id];
     }
 
-    function enterArea(areaId) {
-      const area = state.nodes.find(node => node.id === areaId && node.type === "area") || overviewNode(areaId);
-      if (!area) return;
+    function enterArea(ownerId) {
+      enterDetailBoard(ownerId);
+    }
+
+    function enterDetailBoard(ownerId) {
+      const owner = state.nodes.find(node => node.id === ownerId) || overviewNode(ownerId);
+      if (!isDetailCapableNode(owner)) return;
       persistActiveBoard();
-      const detail = boardForArea(area);
-      detail.title = detail.title || area.label;
-      scaffoldAreaDetail(area, detail);
-      state.activeAreaId = area.id;
+      const detail = boardForDetailOwner(owner);
+      detail.title = detail.title || owner.label;
+      state.activeAreaId = owner.id;
       state.nodes = detail.nodes;
       state.edges = detail.edges;
+      state.relationships = normalizeRelationships(detail.relationships || []);
+      detail.relationships = state.relationships;
       state.selectedNodeId = null;
       state.selectedEdgeId = null;
       state.pendingLinkFrom = null;
@@ -471,63 +962,113 @@
       save();
     }
 
-    function scaffoldAreaDetail(area, detail) {
+    function isDetailCapableNode(node) {
+      if (!node || !nodeTypes.includes(node.type)) return false;
+      return node.type !== "table" || Boolean(state.boards[node.id]);
+    }
+
+    function scaffoldAreaDetail(owner, detail) {
       if ((detail.nodes || []).length || (detail.edges || []).length) return;
-      const kind = area.subtype === "airflow.dag" || area.details?.areaKind === "orchestration"
-        ? "airflow"
-        : area.subtype === "dbt.project"
-          ? "warehouse"
-          : area.subtype === "dbt.metric"
-            ? "semantic"
-            : area.details?.areaKind || "generic";
-      const templates = areaDetailTemplate(area.id, kind);
+      const kind = detailTemplateKind(owner);
+      const templates = areaDetailTemplate(owner.id, kind);
       if (!templates) return;
       detail.nodes = templates.nodes;
       detail.edges = templates.edges;
+      detail.relationships = normalizeRelationships(templates.relationships || []);
+    }
+
+    function detailTemplateKind(owner) {
+      const boundaryKind = owner.details?.boundaryKind || "";
+      const platform = owner.details?.platform || "";
+      const objectKind = owner.details?.objectKind || owner.details?.scope || "";
+      const key = specificDetailKey(owner);
+      if (platform === "airflow" || key.startsWith("airflow.") || boundaryKind === "orchestration") return "airflow";
+      if (platform === "dbt" && objectKind === "project") return "warehouse";
+      if (objectKind.includes("test") || objectKind.includes("check") || owner.type === "quality" || boundaryKind === "quality") return "quality";
+      if (owner.type === "metric" || boundaryKind === "semantic") return "semantic";
+      if (owner.type === "contract") return "contract";
+      if (owner.type === "catalog" || ["datahub", "openmetadata", "collibra", "unity-catalog"].includes(platform) || boundaryKind === "governance") return "governance";
+      if (owner.type === "ingest" || boundaryKind === "ingestion") return "ingestion";
+      if (boundaryKind) return boundaryKind;
+      return "generic";
     }
 
     function areaDetailTemplate(areaId, kind) {
-      const node = (suffix, label, type, notes, x, y, extra = {}) => ({
-        id: `${areaId}_${suffix}`,
-        label,
-        type,
-        subtype: extra.subtype || "",
-        parentId: extra.parentId || "",
-        notes,
-        x,
-        y,
-        width: extra.width,
-        height: extra.height,
-        columns: extra.columns || "",
-        grain: extra.grain || "",
-        primaryKey: extra.primaryKey || "",
-        foreignKeys: extra.foreignKeys || "",
-        timestamps: extra.timestamps || "",
-        tests: extra.tests || "",
-        details: normalizeDetails(type, {
-          ...extra.details,
-          subtype: extra.subtype || extra.details?.subtype || ""
-        })
-      });
+      const node = (suffix, label, type, notes, x, y, extra = {}) => {
+        const item = {
+          id: `${areaId}_${suffix}`,
+          label,
+          type,
+          subtype: "",
+          parentId: extra.parentId || "",
+          notes,
+          x,
+          y,
+          width: extra.width,
+          height: extra.height,
+          columns: extra.columns || "",
+          grain: extra.grain || "",
+          primaryKey: extra.primaryKey || "",
+          foreignKeys: extra.foreignKeys || "",
+          timestamps: extra.timestamps || "",
+          tests: extra.tests || "",
+          details: normalizeDetails(type, extra.details)
+        };
+        syncDerivedSubtype(item);
+        return item;
+      };
       const edge = (suffix, from, to, label = "", kind = "flow") => ({ id: `${areaId}_edge_${suffix}`, from: `${areaId}_${from}`, to: `${areaId}_${to}`, label, kind });
+
+      if (kind === "contract") {
+        return {
+          nodes: [
+            node("producer", "Producer Obligations", "contract", "what the source team must provide", 80, 140, { width: 320, height: 190, details: { schemaPolicy: "required keys, watermarks, schema version", changePolicy: "breaking changes require review", producer: "source owner", consumer: "data platform", sla: "" } }),
+            node("schema", "Schema + Keys", "table", "required contract shape", 470, 120, { width: 360, height: 260, grain: "one row per source event/entity", primaryKey: "source primary key", timestamps: "created_at, updated_at or event_ts", tests: "not_null keys; freshness", columns: "id string\nupdated_at timestamp\npayload variant", details: { layer: "contract", sensitivity: "", owner: "" } }),
+            node("freshness", "Freshness SLA", "monitor", "expected delivery cadence", 470, 430, { width: 300, height: 170, details: { objectKind: "freshness-monitor", condition: "late or missing delivery", freshness: "define expected cadence", severity: "warn/fail", action: "notify producer and data platform", owner: "" } }),
+            node("consumer", "Consumer Guarantees", "contract", "how downstream users can rely on the feed", 900, 210, { width: 320, height: 190, details: { schemaPolicy: "additive fields or reviewed version changes", changePolicy: "versioned changes", producer: "data platform", consumer: "analytics / warehouse", sla: "" } })
+          ],
+          edges: [
+            edge("producer_schema", "producer", "schema", "defines", "contracts"),
+            edge("schema_freshness", "schema", "freshness", "checked by", "tests"),
+            edge("schema_consumer", "schema", "consumer", "guarantees", "documents")
+          ]
+        };
+      }
+
+      if (kind === "governance") {
+        return {
+          nodes: [
+            node("catalog", "Catalog Coverage", "catalog", "asset discovery, owners, lineage", 90, 150, { width: 330, height: 190, details: { platform: "datahub", objectKind: "catalog", system: "catalog", coverage: "tables, metrics, dashboards", lineage: "table and job lineage", classification: "", accessPolicy: "", owner: "" } }),
+            node("policy", "Access Policy", "catalog", "permissions, masking, retention", 500, 120, { width: 330, height: 190, details: { platform: "datahub", objectKind: "policy", policyName: "role-based access", accessPolicy: "least privilege + owner approval", classification: "public/internal/restricted", owner: "" } }),
+            node("quality", "Quality + Freshness", "quality", "publish gates and freshness checks", 500, 380, { width: 330, height: 190, details: { objectKind: "freshness-check", checks: "freshness, uniqueness, volume", gate: "warn/fail by criticality", severity: "warn/fail", targetScope: "governed datasets", owner: "" } }),
+            node("lineage", "Curated Lineage", "catalog", "business-facing lineage and docs", 900, 250, { width: 320, height: 180, details: { platform: "datahub", objectKind: "lineage", system: "catalog", coverage: "published assets", lineage: "curated lineage", classification: "", owner: "" } })
+          ],
+          edges: [
+            edge("catalog_policy", "catalog", "policy", "governs", "governs"),
+            edge("catalog_quality", "catalog", "quality", "covers", "monitors"),
+            edge("policy_lineage", "policy", "lineage", "documents", "documents"),
+            edge("quality_lineage", "quality", "lineage", "certifies", "tests")
+          ]
+        };
+      }
 
       if (kind === "warehouse") {
         return {
           nodes: [
-            node("area_raw", "Raw", "area", "Source records as loaded.", 60, 80, { width: 360, height: 680, details: { areaKind: "warehouse" } }),
-            node("area_dbt", "dbt Project", "area", "dbt owns models, snapshots, tests, and metrics inside this boundary.", 430, 55, { width: 1760, height: 760, subtype: "dbt.project", details: { areaKind: "transformation", projectName: "analytics", targetSchema: "analytics", owner: "data-platform" } }),
-            node("area_stg", "Staging", "area", "Rename, cast, dedup.", 470, 110, { width: 340, height: 620, details: { areaKind: "transformation" } }),
-            node("area_int", "Intermediate", "area", "Reusable business logic.", 850, 110, { width: 340, height: 620, details: { areaKind: "transformation" } }),
-            node("area_dim", "Dimensional Model", "area", "Facts, dimensions, and snapshots.", 1230, 110, { width: 430, height: 620, details: { areaKind: "warehouse" } }),
-            node("area_marts", "Metrics + Marts", "area", "Business-facing outputs.", 1700, 110, { width: 430, height: 620, details: { areaKind: "semantic" } }),
+            node("area_raw", "Raw", "area", "Source records as loaded.", 60, 80, { width: 360, height: 680, details: { boundaryKind: "warehouse", platform: "snowflake", scope: "schema" } }),
+            node("area_dbt", "dbt Project", "area", "dbt owns models, snapshots, tests, and metrics inside this boundary.", 430, 55, { width: 1760, height: 760, details: { boundaryKind: "transformation", platform: "dbt", scope: "project", projectName: "analytics", targetSchema: "analytics", owner: "data-platform" } }),
+            node("area_stg", "Staging", "area", "Rename, cast, dedup.", 470, 110, { width: 340, height: 620, details: { boundaryKind: "transformation", platform: "dbt", scope: "layer" } }),
+            node("area_int", "Intermediate", "area", "Reusable business logic.", 850, 110, { width: 340, height: 620, details: { boundaryKind: "transformation", platform: "dbt", scope: "layer" } }),
+            node("area_dim", "Dimensional Model", "area", "Facts, dimensions, and snapshots.", 1230, 110, { width: 430, height: 620, details: { boundaryKind: "warehouse", platform: "snowflake", scope: "schema" } }),
+            node("area_marts", "Metrics + Marts", "area", "Business-facing outputs.", 1700, 110, { width: 430, height: 620, details: { boundaryKind: "semantic", platform: "dbt", scope: "project" } }),
             node("raw_orders", "raw_orders", "table", "append-only source records", 100, 180, { width: 300, height: 230, grain: "one row per source record loaded", primaryKey: "", timestamps: "_ingested_at", tests: "not_null: _ingested_at", columns: "order_id string\npayload variant\n_ingested_at timestamp", details: { layer: "raw", loadPattern: "append" } }),
-            node("stg_orders", "stg_orders", "table", "clean latest order state", 500, 180, { width: 290, height: 240, subtype: "dbt.model", grain: "one row per order", primaryKey: "order_id", timestamps: "created_at, updated_at", tests: "not_null: order_id; unique: order_id", columns: "order_id string\ncustomer_id string\norder_total number\ncreated_at timestamp\nupdated_at timestamp", details: { layer: "staging", loadPattern: "incremental", materialization: "incremental", modelLayer: "staging", uniqueKey: "order_id", incrementalStrategy: "merge", watermark: "updated_at" } }),
-            node("int_orders", "int_orders_enriched", "table", "reusable order business logic", 880, 250, { width: 290, height: 230, subtype: "dbt.model", grain: "one row per order", primaryKey: "order_id", timestamps: "created_at, updated_at", tests: "not_null: order_id; unique: order_id; relationships: customer_id", columns: "order_id string\ncustomer_id string\norder_total number\norder_status string", details: { layer: "intermediate", materialization: "table", modelLayer: "intermediate" } }),
-            node("snapshot", "snapshot_customer", "table", "customer history without CDC", 1260, 140, { width: 360, height: 220, subtype: "dbt.snapshot", grain: "one row per customer version", primaryKey: "customer_id, dbt_valid_from", timestamps: "dbt_valid_from, dbt_valid_to", tests: "not_null: customer_id; not_null: dbt_valid_from", columns: "customer_id string\ncustomer_segment string\ndbt_valid_from timestamp\ndbt_valid_to timestamp", details: { layer: "snapshot", loadPattern: "snapshot", snapshotName: "snapshot_customer", strategy: "timestamp", uniqueKey: "customer_id", updatedAt: "updated_at", checkCols: "all" } }),
-            node("fact", "fct_orders", "table", "order fact", 1260, 390, { width: 360, height: 260, subtype: "dbt.model", grain: "one row per order", primaryKey: "order_id", foreignKeys: "date_key, customer_key", timestamps: "created_at, updated_at", tests: "not_null: order_id; unique: order_id", columns: "order_id string\ndate_key date\ncustomer_key string\norder_total number", details: { layer: "fact", loadPattern: "incremental", materialization: "incremental", modelLayer: "mart", uniqueKey: "order_id", incrementalStrategy: "merge" } }),
-            node("mart", "mart_daily_sales", "table", "daily sales mart", 1730, 210, { width: 340, height: 230, subtype: "dbt.model", grain: "one row per day", primaryKey: "date_key", tests: "not_null: date_key; unique: date_key", columns: "date_key date\norder_count number\ngross_revenue number", details: { layer: "mart", materialization: "table", modelLayer: "mart" } }),
-            node("metric", "Gross Revenue", "metric", "sum of order revenue", 1730, 500, { width: 320, height: 170, subtype: "dbt.metric", details: { definition: "Sum of order_total.", metricName: "gross_revenue", measure: "order_total", calculationMethod: "sum", timeGrain: "day", dimensions: "date, customer", filters: "is_cancelled = false" } }),
-            node("monitor", "dbt Tests + Freshness", "quality", "freshness, unique, relationships", 520, 540, { width: 290, height: 160, subtype: "dbt.test", details: { checks: "freshness, unique, relationships", testKind: "generic + source freshness", gate: "warn or fail by criticality", severity: "warn/fail", targetScope: "dbt Project", targetModel: "stg_orders, int_orders_enriched, fct_orders", action: "investigate load or model", storeFailures: "true" } })
+            node("stg_orders", "stg_orders", "table", "clean latest order state", 500, 180, { width: 290, height: 240, grain: "one row per order", primaryKey: "order_id", timestamps: "created_at, updated_at", tests: "not_null: order_id; unique: order_id", columns: "order_id string\ncustomer_id string\norder_total number\ncreated_at timestamp\nupdated_at timestamp", details: { platform: "dbt", objectKind: "model", layer: "staging", loadPattern: "incremental", materialization: "incremental", modelLayer: "staging", uniqueKey: "order_id", incrementalStrategy: "merge", watermark: "updated_at" } }),
+            node("int_orders", "int_orders_enriched", "table", "reusable order business logic", 880, 250, { width: 290, height: 230, grain: "one row per order", primaryKey: "order_id", timestamps: "created_at, updated_at", tests: "not_null: order_id; unique: order_id; relationships: customer_id", columns: "order_id string\ncustomer_id string\norder_total number\norder_status string", details: { platform: "dbt", objectKind: "model", layer: "intermediate", materialization: "table", modelLayer: "intermediate" } }),
+            node("snapshot", "snapshot_customer", "table", "customer history without CDC", 1260, 140, { width: 360, height: 220, grain: "one row per customer version", primaryKey: "customer_id, dbt_valid_from", timestamps: "dbt_valid_from, dbt_valid_to", tests: "not_null: customer_id; not_null: dbt_valid_from", columns: "customer_id string\ncustomer_segment string\ndbt_valid_from timestamp\ndbt_valid_to timestamp", details: { platform: "dbt", objectKind: "snapshot", layer: "snapshot", loadPattern: "snapshot", snapshotName: "snapshot_customer", strategy: "timestamp", uniqueKey: "customer_id", updatedAt: "updated_at", checkCols: "all" } }),
+            node("fact", "fct_orders", "table", "order fact", 1260, 390, { width: 360, height: 260, grain: "one row per order", primaryKey: "order_id", foreignKeys: "date_key, customer_key", timestamps: "created_at, updated_at", tests: "not_null: order_id; unique: order_id", columns: "order_id string\ndate_key date\ncustomer_key string\norder_total number", details: { platform: "dbt", objectKind: "model", layer: "fact", loadPattern: "incremental", materialization: "incremental", modelLayer: "mart", uniqueKey: "order_id", incrementalStrategy: "merge" } }),
+            node("mart", "mart_daily_sales", "table", "daily sales mart", 1730, 210, { width: 340, height: 230, grain: "one row per day", primaryKey: "date_key", tests: "not_null: date_key; unique: date_key", columns: "date_key date\norder_count number\ngross_revenue number", details: { platform: "dbt", objectKind: "model", layer: "mart", materialization: "table", modelLayer: "mart" } }),
+            node("metric", "Gross Revenue", "metric", "sum of order revenue", 1730, 500, { width: 320, height: 170, details: { platform: "dbt", objectKind: "metric", definition: "Sum of order_total.", metricName: "gross_revenue", measure: "order_total", calculationMethod: "sum", timeGrain: "day", dimensions: "date, customer", filters: "is_cancelled = false" } }),
+            node("monitor", "dbt Tests + Freshness", "quality", "freshness, unique, relationships", 520, 540, { width: 290, height: 160, details: { platform: "dbt", objectKind: "test", checks: "freshness, unique, relationships", testKind: "generic + source freshness", gate: "warn or fail by criticality", severity: "warn/fail", targetScope: "dbt Project", targetModel: "stg_orders, int_orders_enriched, fct_orders", action: "investigate load or model", storeFailures: "true" } })
           ],
           edges: [
             edge("raw_stg", "raw_orders", "stg_orders", "dedup/cast", "batch"),
@@ -544,10 +1085,10 @@
       if (kind === "source") {
         return {
           nodes: [
-            node("tables", "Source Tables", "area", "Operational entities.", 70, 90, { width: 520, height: 560, details: { areaKind: "source" } }),
+            node("tables", "Source Tables", "area", "Operational entities.", 70, 90, { width: 520, height: 560, details: { boundaryKind: "source", scope: "domain" } }),
             node("orders", "Orders", "table", "source order table", 110, 170, { width: 320, height: 220, grain: "one row per order", primaryKey: "order_id", columns: "order_id string\ncustomer_id string\ncreated_at timestamp\nupdated_at timestamp", details: { layer: "source" } }),
             node("products", "Products", "table", "source product table", 110, 430, { width: 320, height: 210, grain: "one row per product", primaryKey: "product_id", columns: "product_id string\nproduct_name string\nupdated_at timestamp", details: { layer: "source" } }),
-            node("access", "Access Pattern", "source", "read replica, CDC, file export, API, or queue", 670, 250, { details: { areaKind: "", access: "define source access", owner: "", volume: "", freshness: "", schemaDrift: "", sensitivity: "" } }),
+            node("access", "Access Pattern", "source", "read replica, CDC, file export, API, or queue", 670, 250, { details: { objectKind: "replica", access: "define source access", owner: "", volume: "", freshness: "", schemaDrift: "", sensitivity: "" } }),
             node("contract", "Extract Contract", "contract", "watermark, keys, schema drift, replay", 970, 250, { details: { schemaPolicy: "keys, watermarks, required fields", changePolicy: "breaking changes require review", producer: "source owner", consumer: "data platform", sla: "" } })
           ],
           edges: [edge("orders_access", "orders", "access", "", "flow"), edge("products_access", "products", "access", "", "flow"), edge("access_contract", "access", "contract", "", "flow")]
@@ -577,12 +1118,12 @@
       if (kind === "quality") {
         return {
           nodes: [
-            node("area_generic", "Generic Tests", "area", "schema and model tests", 80, 90, { width: 460, height: 520, subtype: "dbt.test", details: { areaKind: "quality", testKind: "generic" } }),
-            node("area_singular", "Singular Tests", "area", "custom SQL assertions", 590, 90, { width: 460, height: 520, subtype: "dbt.test", details: { areaKind: "quality", testKind: "singular" } }),
-            node("not_null", "not_null / unique", "quality", "primary-key and required-column tests", 120, 190, { width: 300, height: 170, subtype: "dbt.test", details: { checks: "not_null, unique", testKind: "generic", targetModel: "selected models", severity: "error", storeFailures: "true", gate: "block critical models" } }),
-            node("relationships", "relationships", "quality", "foreign-key relationships", 120, 410, { width: 300, height: 170, subtype: "dbt.test", details: { checks: "relationships", testKind: "generic", targetModel: "facts and dimensions", targetColumn: "foreign keys", severity: "error", storeFailures: "true" } }),
-            node("freshness", "source freshness", "quality", "source freshness checks", 630, 190, { width: 300, height: 170, subtype: "dbt.test", details: { checks: "source freshness", testKind: "source freshness", targetModel: "dbt sources", severity: "warn/fail", storeFailures: "false" } }),
-            node("business_rule", "business rule SQL", "quality", "custom SQL assertion", 630, 410, { width: 300, height: 170, subtype: "dbt.test", details: { checks: "singular SQL test", testKind: "singular", targetModel: "mart/fact models", severity: "warn", storeFailures: "true" } })
+            node("area_generic", "Generic Tests", "area", "schema and model tests", 80, 90, { width: 460, height: 520, details: { boundaryKind: "quality", platform: "dbt", scope: "project", testKind: "generic" } }),
+            node("area_singular", "Singular Tests", "area", "custom SQL assertions", 590, 90, { width: 460, height: 520, details: { boundaryKind: "quality", platform: "dbt", scope: "project", testKind: "singular" } }),
+            node("not_null", "not_null / unique", "quality", "primary-key and required-column tests", 120, 190, { width: 300, height: 170, details: { platform: "dbt", objectKind: "test", checks: "not_null, unique", testKind: "generic", targetModel: "selected models", severity: "error", storeFailures: "true", gate: "block critical models" } }),
+            node("relationships", "relationships", "quality", "foreign-key relationships", 120, 410, { width: 300, height: 170, details: { platform: "dbt", objectKind: "test", checks: "relationships", testKind: "generic", targetModel: "facts and dimensions", targetColumn: "foreign keys", severity: "error", storeFailures: "true" } }),
+            node("freshness", "source freshness", "quality", "source freshness checks", 630, 190, { width: 300, height: 170, details: { platform: "dbt", objectKind: "test", checks: "source freshness", testKind: "source freshness", targetModel: "dbt sources", severity: "warn/fail", storeFailures: "false" } }),
+            node("business_rule", "business rule SQL", "quality", "custom SQL assertion", 630, 410, { width: 300, height: 170, details: { platform: "dbt", objectKind: "test", checks: "singular SQL test", testKind: "singular", targetModel: "mart/fact models", severity: "warn", storeFailures: "true" } })
           ],
           edges: []
         };
@@ -590,10 +1131,10 @@
       if (kind === "semantic") {
         return {
           nodes: [
-            node("area_metrics", "Metrics", "area", "business-approved metric definitions", 70, 90, { width: 560, height: 560, subtype: "dbt.metric", details: { areaKind: "semantic" } }),
-            node("area_consumers", "Exposures", "area", "BI, dashboards, notebooks, and downstream consumers", 700, 90, { width: 520, height: 560, details: { areaKind: "serving" } }),
-            node("gross_revenue", "Gross Revenue", "metric", "sum of order revenue", 120, 190, { width: 320, height: 180, subtype: "dbt.metric", details: { definition: "Sum of order_total for included orders.", metricName: "gross_revenue", measure: "order_total", calculationMethod: "sum", timeGrain: "day", dimensions: "date, customer, product" } }),
-            node("order_count", "Order Count", "metric", "count of accepted orders", 120, 420, { width: 320, height: 170, subtype: "dbt.metric", details: { definition: "Count of accepted orders.", metricName: "order_count", measure: "order_id", calculationMethod: "count_distinct", timeGrain: "day", dimensions: "date, channel" } }),
+            node("area_metrics", "Metrics", "area", "business-approved metric definitions", 70, 90, { width: 560, height: 560, details: { boundaryKind: "semantic", platform: "dbt", scope: "project" } }),
+            node("area_consumers", "Exposures", "area", "BI, dashboards, notebooks, and downstream consumers", 700, 90, { width: 520, height: 560, details: { boundaryKind: "serving", scope: "workspace" } }),
+            node("gross_revenue", "Gross Revenue", "metric", "sum of order revenue", 120, 190, { width: 320, height: 180, details: { platform: "dbt", objectKind: "metric", definition: "Sum of order_total for included orders.", metricName: "gross_revenue", measure: "order_total", calculationMethod: "sum", timeGrain: "day", dimensions: "date, customer, product" } }),
+            node("order_count", "Order Count", "metric", "count of accepted orders", 120, 420, { width: 320, height: 170, details: { platform: "dbt", objectKind: "metric", definition: "Count of accepted orders.", metricName: "order_count", measure: "order_id", calculationMethod: "count_distinct", timeGrain: "day", dimensions: "date, channel" } }),
             node("dashboard", "Executive Dashboard", "serve", "metric consumer", 760, 260, { width: 320, height: 170, details: { audience: "business stakeholders", access: "BI", refreshSla: "daily", criticality: "high" } })
           ],
           edges: [
@@ -605,16 +1146,15 @@
       if (kind === "ingestion" || kind === "airflow") {
         return {
           nodes: [
-            node("dag", "Airflow DAG", "area", "DAG owns task groups and task dependency shape.", 240, 70, { width: 1260, height: 760, subtype: "airflow.dag", details: { areaKind: "orchestration", dagId: "daily_extract_load", schedule: "0 6 * * *", catchup: "false", maxActiveRuns: "1", defaultRetries: "2", owner: "data-platform" } }),
-            node("group_extract", "Extract Task Group", "area", "source-specific extract tasks", 290, 160, { width: 520, height: 460, subtype: "airflow.task_group", details: { areaKind: "orchestration", taskGroupId: "extract", purpose: "read sources and stage records", triggerRule: "all_success" } }),
-            node("group_load", "Load Task Group", "area", "load and publish raw tables", 880, 160, { width: 560, height: 460, subtype: "airflow.task_group", details: { areaKind: "orchestration", taskGroupId: "load", purpose: "copy staged records into warehouse raw tables", triggerRule: "all_success" } }),
-            node("source", "Source Tables", "source", "tables, API, files, CDC, or replica", 70, 280, { width: 220, height: 120, details: { access: "", owner: "", volume: "", freshness: "" } }),
-            node("sensor", "wait_for_source", "orchestrate", "source readiness sensor", 330, 250, { width: 220, height: 150, subtype: "airflow.sensor", details: { taskId: "wait_for_source", sensorType: "ExternalTaskSensor", pokeInterval: "300s", timeout: "2h", mode: "reschedule", triggerRule: "all_success" } }),
-            node("extract", "extract_source", "orchestrate", "extract with watermark/lookback", 580, 250, { width: 220, height: 160, subtype: "airflow.task", details: { taskId: "extract_source", operator: "PythonOperator", taskGroup: "extract", triggerRule: "all_success", retries: "2", pool: "source_extracts", dependsOnPast: "false" } }),
-            node("stage", "S3 Landing", "store", "durable staged files", 620, 470, { width: 180, height: 110, details: { layer: "raw landing", retention: "", loadPattern: "append files" } }),
-            node("load", "load_raw_table", "orchestrate", "copy/merge into raw table", 930, 300, { width: 230, height: 160, subtype: "airflow.task", details: { taskId: "load_raw_table", operator: "SnowflakeOperator", taskGroup: "load", triggerRule: "all_success", retries: "2", pool: "warehouse_loads", dependsOnPast: "false" } }),
-            node("success", "Task Success", "orchestrate", "gate for downstream dbt build", 1210, 320, { width: 190, height: 120, subtype: "airflow.task", details: { taskId: "all_extracts_loaded", operator: "EmptyOperator", taskGroup: "load", triggerRule: "all_success" } }),
-            node("raw", "Raw Table", "table", "loaded records", 1580, 300, { width: 320, height: 220, grain: "one row per source record loaded", primaryKey: "", columns: "source_pk string\npayload variant\n_ingested_at timestamp", details: { layer: "raw", loadPattern: "append or merge" } })
+            node("group_extract", "Extract Task Group", "area", "source-specific extract tasks", 250, 120, { width: 520, height: 460, details: { boundaryKind: "orchestration", platform: "airflow", scope: "task-group", taskGroupId: "extract", purpose: "read sources and stage records", triggerRule: "all_success" } }),
+            node("group_load", "Load Task Group", "area", "load and publish raw tables", 840, 120, { width: 560, height: 460, details: { boundaryKind: "orchestration", platform: "airflow", scope: "task-group", taskGroupId: "load", purpose: "copy staged records into warehouse raw tables", triggerRule: "all_success" } }),
+            node("source", "Source Tables", "source", "tables, API, files, CDC, or replica", 40, 280, { width: 220, height: 120, details: { access: "", owner: "", volume: "", freshness: "" } }),
+            node("sensor", "wait_for_source", "orchestrate", "source readiness sensor", 300, 250, { width: 220, height: 150, details: { platform: "airflow", objectKind: "sensor", taskId: "wait_for_source", sensorType: "ExternalTaskSensor", pokeInterval: "300s", timeout: "2h", mode: "reschedule", triggerRule: "all_success" } }),
+            node("extract", "extract_source", "orchestrate", "extract with watermark/lookback", 550, 250, { width: 220, height: 160, details: { platform: "airflow", objectKind: "task", taskId: "extract_source", operator: "PythonOperator", taskGroup: "extract", triggerRule: "all_success", retries: "2", pool: "source_extracts", dependsOnPast: "false" } }),
+            node("stage", "S3 Landing", "store", "durable staged files", 590, 470, { width: 180, height: 110, details: { platform: "aws", objectKind: "s3-bucket", layer: "raw landing", retention: "", loadPattern: "append files", bucketName: "s3://landing", eventNotifications: "S3 event", encryption: "SSE-KMS" } }),
+            node("load", "load_raw_table", "orchestrate", "copy/merge into raw table", 890, 300, { width: 230, height: 160, details: { platform: "airflow", objectKind: "task", taskId: "load_raw_table", operator: "SnowflakeOperator", taskGroup: "load", triggerRule: "all_success", retries: "2", pool: "warehouse_loads", dependsOnPast: "false" } }),
+            node("success", "Task Success", "orchestrate", "gate for downstream dbt build", 1170, 320, { width: 190, height: 120, details: { platform: "airflow", objectKind: "task", taskId: "all_extracts_loaded", operator: "EmptyOperator", taskGroup: "load", triggerRule: "all_success" } }),
+            node("raw", "Raw Table", "table", "loaded records", 1540, 300, { width: 320, height: 220, grain: "one row per source record loaded", primaryKey: "", columns: "source_pk string\npayload variant\n_ingested_at timestamp", details: { platform: "snowflake", objectKind: "table", layer: "raw", loadPattern: "append or merge", database: "RAW", schema: "PUBLIC", tableName: "RAW_TABLE" } })
           ],
           edges: [
             edge("source_sensor", "source", "sensor", "ready", "flow"),
@@ -635,6 +1175,8 @@
       const overview = overviewBoard();
       state.nodes = overview.nodes;
       state.edges = overview.edges;
+      state.relationships = normalizeRelationships(overview.relationships || []);
+      overview.relationships = state.relationships;
       state.selectedNodeId = null;
       state.selectedEdgeId = null;
       state.pendingLinkFrom = null;
@@ -651,10 +1193,122 @@
     function setStatus(message) {
       statusEl.textContent = message;
       if (message) {
+        showToast(message);
         window.setTimeout(() => {
           if (statusEl.textContent === message) statusEl.textContent = "";
         }, 2400);
       }
+    }
+
+    function showToast(message) {
+      if (!toastEl || !message) return;
+      toastEl.textContent = message;
+      toastEl.classList.add("visible");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toastEl.classList.remove("visible"), 2200);
+    }
+
+    function clearImportErrors() {
+      if (!importErrorsEl) return;
+      importErrorsEl.hidden = true;
+      importErrorsEl.classList.remove("review");
+      importErrorsEl.textContent = "";
+      document.getElementById("importJson").textContent = "Review Import";
+    }
+
+    function showImportErrors(error) {
+      if (!importErrorsEl) return;
+      pendingImportReview = null;
+      const issues = error?.issues;
+      importErrorsEl.classList.remove("review");
+      const text = issues?.length
+        ? (schema.formatImportErrors ? schema.formatImportErrors(issues) : issues.map(item => item.message).join("\n"))
+        : String(error?.message || error || "Import validation failed.");
+      importErrorsEl.textContent = text;
+      importErrorsEl.hidden = !text;
+      document.getElementById("importJson").textContent = "Review Import";
+    }
+
+    function showImportReview(summary) {
+      if (!importErrorsEl) return;
+      importErrorsEl.innerHTML = `
+        <strong>Validated import: ${escapeHtml(summary.title)}</strong>
+        <span>${summary.overviewNodes} overview nodes / ${summary.nodes} total nodes</span>
+        <span>${summary.edges} edges</span>
+        <span>${summary.relationships} relationships</span>
+        <span>${summary.detailBoards} detail boards</span>
+        <em>Import will replace the current board. Click Import Reviewed to continue.</em>
+      `;
+      importErrorsEl.classList.add("review");
+      importErrorsEl.hidden = false;
+      document.getElementById("importJson").textContent = "Import Reviewed";
+    }
+
+    function applyTheme(themeId) {
+      const theme = themeOptions.some(item => item.id === themeId) ? themeId : "campus-paper";
+      state.ui.theme = theme;
+      document.documentElement.dataset.theme = theme;
+      const selector = document.getElementById("themeSelect");
+      if (selector && selector.value !== theme) selector.value = theme;
+      renderCardLegend();
+      sizeLabelHalos();
+      saveUiState();
+    }
+
+    function renderCardLegend() {
+      const container = document.getElementById("cardLegend");
+      if (!container) return;
+      const items = [
+        ["source", "var(--rail-source)"],
+        ["ingest", "var(--rail-ingest)"],
+        ["store", "var(--rail-store)"],
+        ["transform", "var(--rail-transform)"],
+        ["contract", "var(--rail-contract)"]
+      ];
+      container.innerHTML = items.map(([type, color]) => `
+        <div class="card-legend-item">
+          <span class="card-legend-swatch" style="background:${color}"></span>
+          <span>${type}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderInterviewTemplates() {
+      const container = document.getElementById("interviewTemplates");
+      const bundle = window.PIPEFLOW_INTERVIEW_TEMPLATES || {};
+      if (!container) return;
+      const entries = Object.entries(bundle);
+      if (!entries.length) {
+        container.innerHTML = '<p class="hint">Interview templates not loaded.</p>';
+        return;
+      }
+      container.innerHTML = entries.map(([id, item]) => `
+        <button class="starter-card" data-load-template="${id}">
+          <strong>${escapeHtml(item.label)}</strong>
+          <span>${escapeHtml(item.hint || "")}</span>
+        </button>
+      `).join("");
+      container.querySelectorAll("[data-load-template]").forEach(button => {
+        button.addEventListener("click", () => {
+          const template = bundle[button.dataset.loadTemplate];
+          if (!template?.board) return;
+          importBoardJson(JSON.stringify(template.board));
+          setStatus(`Loaded ${template.label} template.`);
+        });
+      });
+    }
+
+    function renderEdgeKindOptions(selected) {
+      const groups = [
+        ["Movement", edgeKindGroups.movement || []],
+        ["Control", edgeKindGroups.control || []],
+        ["Semantic", edgeKindGroups.semantic || []]
+      ];
+      return groups.map(([label, kinds]) => `
+        <optgroup label="${label}">
+          ${kinds.map(kind => `<option value="${kind}" ${selected === kind ? "selected" : ""}>${kind}</option>`).join("")}
+        </optgroup>
+      `).join("");
     }
 
     function inferType(label, index) {
@@ -665,9 +1319,10 @@
       if (/quality gate|test suite|dq|validation|accepted_values/.test(text)) return "quality";
       if (/postgres|api|csv|s3|source|database|processor/.test(text)) return "source";
       if (/airflow|snowpipe|fivetran|connector|extract|load|ingest/.test(text)) return "ingest";
+      if (/lambda|spark|flink|glue job|compute|function|worker/.test(text)) return "compute";
       if (/schema|fact|dim_|dimension|columns/.test(text)) return "table";
       if (/metric|rate|revenue|conversion|retention|count/.test(text)) return "metric";
-      if (/snowflake|warehouse|raw|silver|gold|bucket/.test(text)) return "store";
+      if (/snowflake|warehouse|lakehouse|iceberg|delta|hudi|raw|silver|gold|bucket/.test(text)) return "store";
       if (/dbt|transform|model|dedup|test/.test(text)) return "transform";
       if (/dashboard|analyst|consumer|report|sql/.test(text)) return "serve";
       if (/freshness|alert|monitor|quality|observ/.test(text)) return "monitor";
@@ -684,51 +1339,57 @@
 
     function defaultDetails(type) {
       if (type === "area") {
-        return { areaKind: "generic", owner: "", freshness: "", sla: "", status: "" };
+        return { boundaryKind: "generic", platform: "", scope: "", owner: "", freshness: "", sla: "", status: "" };
       }
+      const identity = { platform: "", objectKind: "" };
       if (type === "source") {
-        return { owner: "", access: "", volume: "", freshness: "", schemaDrift: "", sensitivity: "" };
+        return { ...identity, owner: "", access: "", volume: "", freshness: "", schemaDrift: "", sensitivity: "" };
       }
       if (type === "contract") {
-        return { owner: "", schemaPolicy: "", changePolicy: "", producer: "", consumer: "", sensitivity: "", sla: "" };
+        return { ...identity, owner: "", schemaPolicy: "", changePolicy: "", producer: "", consumer: "", sensitivity: "", sla: "" };
       }
       if (type === "ingest") {
-        return { schedule: "", retryPolicy: "", replay: "", idempotencyKey: "", failureMode: "" };
+        return { ...identity, schedule: "", retryPolicy: "", replay: "", idempotencyKey: "", failureMode: "" };
       }
       if (type === "orchestrate") {
-        return { schedule: "", dependencies: "", retryPolicy: "", backfill: "", sla: "", owner: "", criticality: "" };
+        return { ...identity, schedule: "", dependencies: "", retryPolicy: "", backfill: "", sla: "", owner: "", criticality: "" };
       }
       if (type === "store") {
-        return { layer: "", loadPattern: "", partitioning: "", retention: "", freshness: "" };
+        return { ...identity, layer: "", loadPattern: "", partitioning: "", retention: "", freshness: "" };
+      }
+      if (type === "compute") {
+        return { ...identity, runtime: "", trigger: "", schedule: "", retryPolicy: "", owner: "", sla: "", criticality: "" };
       }
       if (type === "transform") {
-        return { framework: "", buildMode: "", dependencies: "", freshness: "", owner: "" };
+        return { ...identity, framework: "", buildMode: "", dependencies: "", freshness: "", owner: "" };
       }
       if (type === "quality") {
-        return { checks: "", gate: "", severity: "", targetScope: "", owner: "", action: "", channel: "" };
+        return { ...identity, checks: "", gate: "", severity: "", targetScope: "", owner: "", action: "", channel: "" };
       }
       if (type === "table") {
-        return { owner: "", layer: "", loadPattern: "", freshness: "", partitioning: "", volume: "", sensitivity: "", sla: "" };
+        return { ...identity, owner: "", layer: "", loadPattern: "", freshness: "", partitioning: "", volume: "", sensitivity: "", sla: "" };
       }
       if (type === "metric") {
-        return { definition: "", numerator: "", denominator: "", dimensions: "", owner: "" };
+        return { ...identity, definition: "", numerator: "", denominator: "", dimensions: "", owner: "" };
       }
       if (type === "catalog") {
-        return { owner: "", system: "", coverage: "", lineage: "", classification: "", retention: "", accessPolicy: "" };
+        return { ...identity, owner: "", system: "", coverage: "", lineage: "", classification: "", retention: "", accessPolicy: "" };
       }
       if (type === "serve") {
-        return { audience: "", access: "", refreshSla: "", criticality: "", owner: "" };
+        return { ...identity, audience: "", access: "", refreshSla: "", criticality: "", owner: "" };
       }
       if (type === "monitor") {
-        return { condition: "", severity: "", owner: "", action: "", channel: "" };
+        return { ...identity, condition: "", severity: "", owner: "", action: "", channel: "" };
       }
       return {};
     }
 
     function normalizeDetails(type, details = {}) {
       const normalized = { ...defaultDetails(type), ...(details && typeof details === "object" ? details : {}) };
+      delete normalized.areaKind;
+      delete normalized.subtype;
       if (type !== "area" && typeof normalized.promotedToOverview !== "boolean") normalized.promotedToOverview = false;
-      if (type === "area" && !normalized.areaKind) normalized.areaKind = "generic";
+      if (type === "area" && !normalized.boundaryKind) normalized.boundaryKind = "generic";
       return normalized;
     }
 
@@ -789,6 +1450,13 @@
           notes: "extract/load boundary",
           details: { schedule: "", retryPolicy: "retry with backoff", replay: "", idempotencyKey: "", failureMode: "" }
         },
+        compute: {
+          label: "Compute Job",
+          notes: "runtime, trigger, retry, and ownership",
+          width: 300,
+          height: 180,
+          details: { runtime: "", trigger: "", schedule: "", retryPolicy: "retry with backoff", owner: "", sla: "", criticality: "" }
+        },
         orchestrate: {
           label: "Orchestration DAG",
           notes: "schedule, dependencies, backfill, SLA",
@@ -846,7 +1514,7 @@
         id: uid("node"),
         label,
         type,
-        subtype: extra.subtype || "",
+        subtype: "",
         parentId: extra.parentId || "",
         notes,
         x,
@@ -861,6 +1529,7 @@
         tests: extra.tests || tableMeta.tests || "",
         details: normalizeDetails(type, extra.details)
       };
+      syncDerivedSubtype(node);
       if (type === "table" && !node.columns) node.columns = defaultColumns(label);
       if (type === "area") {
         node.width = extra.width || 320;
@@ -869,8 +1538,7 @@
       state.nodes.push(node);
       state.selectedNodeId = node.id;
       state.selectedEdgeId = null;
-      render();
-      save();
+      commitMutation();
       return node;
     }
 
@@ -881,22 +1549,121 @@
       return addNode(template.label, type, template.notes, x, y, {
         width: template.width,
         height: template.height,
-        subtype: template.subtype,
         details: template.details
       });
     }
 
     function specialTemplateDefaults(kind) {
       const templates = {
+        "aws-s3": {
+          label: "S3 Bucket",
+          type: "store",
+          notes: "object storage landing or lakehouse files",
+          width: 300,
+          height: 180,
+          details: {
+            platform: "aws",
+            objectKind: "s3-bucket",
+            layer: "landing",
+            loadPattern: "append files",
+            bucketName: "s3://bucket/path",
+            storageClass: "standard",
+            eventNotifications: "S3 event to queue or pipe",
+            retention: "",
+            encryption: "SSE-KMS",
+            owner: ""
+          }
+        },
+        "aws-lambda": {
+          label: "Lambda Function",
+          type: "compute",
+          notes: "event-triggered compute",
+          width: 300,
+          height: 180,
+          details: {
+            platform: "aws",
+            objectKind: "lambda-function",
+            functionName: "process_event",
+            runtime: "python/node",
+            trigger: "S3, EventBridge, SQS, or API",
+            timeout: "",
+            retryPolicy: "source-defined retries",
+            owner: ""
+          }
+        },
+        "iceberg-table": {
+          label: "Iceberg Table",
+          type: "table",
+          notes: "lakehouse table with snapshots and partition spec",
+          width: 380,
+          height: 300,
+          grain: "one row per business entity or event",
+          primaryKey: "id",
+          timestamps: "created_at, updated_at",
+          tests: "not_null: id",
+          columns: "id string\ncreated_at timestamp\nupdated_at timestamp",
+          details: {
+            platform: "iceberg",
+            objectKind: "table",
+            layer: "silver or gold",
+            loadPattern: "merge or append",
+            tableName: "catalog.db.table",
+            catalog: "Glue, REST, Nessie, or Polaris",
+            partitionSpec: "days(event_date)",
+            snapshotRetention: "",
+            fileFormat: "parquet"
+          }
+        },
+        "snowflake-table": {
+          label: "Snowflake Table",
+          type: "table",
+          notes: "warehouse table or model output",
+          width: 380,
+          height: 300,
+          grain: "one row per ...",
+          primaryKey: "id",
+          timestamps: "created_at, updated_at",
+          tests: "not_null, unique",
+          columns: "id string\ncreated_at timestamp\nupdated_at timestamp",
+          details: {
+            platform: "snowflake",
+            objectKind: "table",
+            layer: "raw, stg, int, mart",
+            database: "ANALYTICS",
+            schema: "PUBLIC",
+            tableName: "TABLE_NAME",
+            clustering: "",
+            retention: "",
+            owner: ""
+          }
+        },
+        snowpipe: {
+          label: "Snowpipe",
+          type: "ingest",
+          notes: "event-driven file ingestion into Snowflake",
+          width: 300,
+          height: 180,
+          details: {
+            platform: "snowflake",
+            objectKind: "snowpipe",
+            pipeName: "LOAD_RAW_PIPE",
+            stage: "@raw_stage",
+            fileFormat: "json/csv/parquet",
+            autoIngest: "true",
+            retryPolicy: "Snowpipe retry + file replay",
+            owner: ""
+          }
+        },
         "dbt-project": {
           label: "dbt Project",
           type: "area",
-          subtype: "dbt.project",
           notes: "dbt-owned models, tests, snapshots, and metrics",
           width: 880,
           height: 540,
           details: {
-            areaKind: "transformation",
+            boundaryKind: "transformation",
+            platform: "dbt",
+            scope: "project",
             projectName: "analytics",
             targetSchema: "analytics",
             owner: "data-platform"
@@ -905,7 +1672,6 @@
         "dbt-model": {
           label: "stg_orders",
           type: "table",
-          subtype: "dbt.model",
           notes: "dbt model with materialization and tests",
           width: 380,
           height: 300,
@@ -915,6 +1681,8 @@
           tests: "not_null: order_id; unique: order_id",
           columns: "order_id string\ncustomer_id string\nupdated_at timestamp",
           details: {
+            platform: "dbt",
+            objectKind: "model",
             layer: "staging",
             loadPattern: "incremental or full refresh",
             materialization: "incremental",
@@ -928,7 +1696,6 @@
         "dbt-snapshot": {
           label: "snapshot_customer",
           type: "table",
-          subtype: "dbt.snapshot",
           notes: "dbt snapshot for slowly changing source state",
           width: 380,
           height: 300,
@@ -938,6 +1705,8 @@
           tests: "not_null: customer_id; not_null: dbt_valid_from",
           columns: "customer_id string\nstatus string\ndbt_valid_from timestamp\ndbt_valid_to timestamp",
           details: {
+            platform: "dbt",
+            objectKind: "snapshot",
             layer: "snapshot",
             loadPattern: "snapshot",
             snapshotName: "snapshot_customer",
@@ -950,11 +1719,12 @@
         "dbt-metric": {
           label: "Gross Revenue",
           type: "metric",
-          subtype: "dbt.metric",
           notes: "business-approved dbt metric",
           width: 300,
           height: 190,
           details: {
+            platform: "dbt",
+            objectKind: "metric",
             definition: "Sum of order revenue.",
             metricName: "gross_revenue",
             measure: "order_total",
@@ -967,12 +1737,13 @@
         "metrics-area": {
           label: "Metrics",
           type: "area",
-          subtype: "dbt.metric",
           notes: "metric definitions and downstream exposures",
           width: 460,
           height: 300,
           details: {
-            areaKind: "semantic",
+            boundaryKind: "semantic",
+            platform: "dbt",
+            scope: "project",
             owner: "",
             status: "definitions in detail board"
           }
@@ -980,12 +1751,13 @@
         "dbt-tests": {
           label: "dbt Tests",
           type: "area",
-          subtype: "dbt.test",
           notes: "test groups and publish gates",
           width: 460,
           height: 300,
           details: {
-            areaKind: "quality",
+            boundaryKind: "quality",
+            platform: "dbt",
+            scope: "project",
             owner: "",
             status: "warn/fail by criticality",
             testKind: "generic + singular",
@@ -996,13 +1768,13 @@
         },
         "airflow-dag": {
           label: "Airflow DAG",
-          type: "area",
-          subtype: "airflow.dag",
-          notes: "DAG boundary for task groups and tasks",
-          width: 760,
-          height: 540,
+          type: "orchestrate",
+          notes: "DAG schedule, retries, task groups, and downstream gates",
+          width: 340,
+          height: 210,
           details: {
-            areaKind: "orchestration",
+            platform: "airflow",
+            objectKind: "dag",
             dagId: "daily_pipeline",
             schedule: "0 6 * * *",
             catchup: "false",
@@ -1014,12 +1786,13 @@
         "airflow-task-group": {
           label: "Task Group",
           type: "area",
-          subtype: "airflow.task_group",
           notes: "related Airflow tasks",
           width: 480,
           height: 300,
           details: {
-            areaKind: "orchestration",
+            boundaryKind: "orchestration",
+            platform: "airflow",
+            scope: "task-group",
             taskGroupId: "extract_group",
             purpose: "group extract/load tasks",
             triggerRule: "all_success"
@@ -1028,11 +1801,12 @@
         "airflow-task": {
           label: "load_raw_orders",
           type: "orchestrate",
-          subtype: "airflow.task",
           notes: "Airflow task/operator",
           width: 300,
           height: 190,
           details: {
+            platform: "airflow",
+            objectKind: "task",
             taskId: "load_raw_orders",
             operator: "PythonOperator",
             taskGroup: "extract_group",
@@ -1046,11 +1820,12 @@
         "airflow-sensor": {
           label: "wait_for_source",
           type: "orchestrate",
-          subtype: "airflow.sensor",
           notes: "Airflow sensor for upstream readiness",
           width: 300,
           height: 190,
           details: {
+            platform: "airflow",
+            objectKind: "sensor",
             taskId: "wait_for_source",
             sensorType: "ExternalTaskSensor",
             pokeInterval: "300s",
@@ -1070,7 +1845,6 @@
       return addNode(template.label, template.type, template.notes, 180 + count * 24, 170 + count * 18, {
         width: template.width,
         height: template.height,
-        subtype: template.subtype,
         columns: template.columns,
         grain: template.grain,
         primaryKey: template.primaryKey,
@@ -1085,7 +1859,7 @@
       if (Number.isFinite(node.width)) return node.width;
       if (node.type === "table") return 320;
       if (node.type === "metric") return 240;
-      if (["contract", "quality", "catalog", "orchestrate"].includes(node.type)) return 260;
+      if (["contract", "quality", "catalog", "compute", "orchestrate"].includes(node.type)) return 260;
       return 184;
     }
 
@@ -1094,7 +1868,7 @@
       if (node.type === "area") return 220;
       if (node.type === "table") return 220;
       if (node.type === "metric") return 110;
-      if (["contract", "quality", "catalog", "orchestrate"].includes(node.type)) return 130;
+      if (["contract", "quality", "catalog", "compute", "orchestrate"].includes(node.type)) return 130;
       return 82;
     }
 
@@ -1102,7 +1876,7 @@
       if (node.type === "area") return 180;
       if (node.type === "table") return 260;
       if (node.type === "metric") return 220;
-      if (["contract", "quality", "catalog", "orchestrate"].includes(node.type)) return 220;
+      if (["contract", "quality", "catalog", "compute", "orchestrate"].includes(node.type)) return 220;
       return 160;
     }
 
@@ -1110,26 +1884,47 @@
       if (node.type === "area") return 140;
       if (node.type === "table") return 180;
       if (node.type === "metric") return 100;
-      if (["contract", "quality", "catalog", "orchestrate"].includes(node.type)) return 110;
+      if (["contract", "quality", "catalog", "compute", "orchestrate"].includes(node.type)) return 110;
       return 82;
     }
 
     function isResizableNode(node) {
-      return ["area", "table", "metric", "contract", "quality", "catalog", "orchestrate"].includes(node.type);
+      return ["area", "table", "metric", "contract", "quality", "catalog", "compute", "orchestrate"].includes(node.type);
     }
 
-    function addEdge(from, to, label = "", kind = "flow") {
-      pushHistory("Link");
-      persistActiveBoard();
+    function addEdge(from, to, label = "", kind = "flow", options = {}) {
       if (!from || !to || from === to) return null;
       const exists = state.edges.some(edge => edge.from === from && edge.to === to);
       if (exists) return null;
+      if (kind && typeof kind === "object") {
+        options = kind;
+        kind = options.kind || "flow";
+      }
+      pushHistory("Link");
+      persistActiveBoard();
       const inferred = inferSmartEdge(from, to, label, kind);
-      const edge = { id: uid("edge"), from, to, label: inferred.label, kind: inferred.kind };
+      const edge = {
+        id: uid("edge"),
+        from,
+        to,
+        label: inferred.label,
+        kind: inferred.kind,
+        labelPriority: normalizeEdgeLabelPriority(options.labelPriority),
+        direction: normalizeEdgeDirection(options.direction),
+        fromSide: normalizeEdgeSide(options.fromSide),
+        toSide: normalizeEdgeSide(options.toSide)
+      };
       state.edges.push(edge);
-      render();
-      save();
+      commitMutation();
       return edge;
+    }
+
+    function normalizeEdgeDirection(direction) {
+      return edgeDirections.includes(direction) ? direction : "forward";
+    }
+
+    function normalizeEdgeSide(side) {
+      return edgeSides.includes(side) && side !== "auto" ? side : "";
     }
 
     function inferSmartEdge(fromId, toId, label = "", kind = "flow") {
@@ -1148,8 +1943,9 @@
 
       if (from.type === "area" && to.type === "area") return { kind: "owns", label: "" };
       if (from.type === "area") {
-        if (/airflow|dag/.test(fromText) || from.subtype?.startsWith("airflow")) return { kind: "runs", label: "" };
-        if (/dbt|transform/.test(fromText) || from.subtype?.startsWith("dbt")) return { kind: "builds", label: "" };
+        const fromKey = specificDetailKey(from);
+        if (/airflow|dag/.test(fromText) || fromKey.startsWith("airflow.")) return { kind: "runs", label: "" };
+        if (/dbt|transform/.test(fromText) || fromKey.startsWith("dbt.")) return { kind: "builds", label: "" };
         if (/test|quality/.test(fromText)) return { kind: "tests", label: "" };
         return { kind: "owns", label: "" };
       }
@@ -1213,11 +2009,16 @@
       pushHistory("Delete");
       persistActiveBoard();
       if (state.selectedNodeId) {
+        const deletedId = state.selectedNodeId;
         if (!state.activeAreaId) {
-          delete state.boards[state.selectedNodeId];
+          delete state.boards[deletedId];
         }
-        state.nodes = state.nodes.filter(node => node.id !== state.selectedNodeId);
-        state.edges = state.edges.filter(edge => edge.from !== state.selectedNodeId && edge.to !== state.selectedNodeId);
+        state.nodes = state.nodes.filter(node => node.id !== deletedId);
+        state.edges = state.edges.filter(edge => edge.from !== deletedId && edge.to !== deletedId);
+        state.nodes.forEach(node => {
+          if (node.parentId === deletedId) node.parentId = "";
+        });
+        pruneRelationshipsForIds(new Set([deletedId]));
         state.selectedNodeId = null;
       } else if (state.selectedEdgeId) {
         state.edges = state.edges.filter(edge => edge.id !== state.selectedEdgeId);
@@ -1227,35 +2028,87 @@
       save();
     }
 
-    function render() {
-      persistActiveBoard();
-      document.getElementById("boardTitle").value = state.title;
-      board.style.width = `${boardSize.width}px`;
-      board.style.height = `${boardSize.height}px`;
-      board.style.transform = `scale(${state.zoom})`;
-      edgesSvg.setAttribute("width", boardSize.width);
-      edgesSvg.setAttribute("height", boardSize.height);
-      edgesSvg.setAttribute("viewBox", `0 0 ${boardSize.width} ${boardSize.height}`);
-      emptyState.style.display = state.nodes.length ? "none" : "grid";
+    function pruneRelationshipsForIds(deletedIds) {
+      const prune = relationships => normalizeRelationships(relationships || [])
+        .map(relationship => ({
+          ...relationship,
+          targets: relationship.targets.filter(target => !deletedIds.has(target.nodeId) && !deletedIds.has(target.areaId))
+        }))
+        .filter(relationship => !deletedIds.has(relationship.from) && relationship.targets.length);
+      Object.values(state.boards).forEach(boardData => {
+        boardData.relationships = prune(boardData.relationships);
+      });
+      state.relationships = activeBoard().relationships || [];
+    }
 
-      board.querySelectorAll(".node").forEach(el => el.remove());
-      renderEdges();
-      state.nodes.filter(node => node.type === "area").forEach(renderNode);
-      state.nodes.filter(node => node.type !== "area").forEach(renderNode);
-      renderEditor();
-      if (savedBoardsDirty) renderSavedBoards();
-      renderCustomPatterns();
-      renderChecklist();
-      renderNudges();
-      updateModeUi();
-      updateBreadcrumb();
-      updateChromeUi();
-      updateUndoUi();
-      updateStarterStatus();
-      scheduleMinimapRender();
-      document.getElementById("linkMode").classList.toggle("primary", state.linkMode);
-      document.getElementById("linkMode").textContent = state.linkMode ? "Linking" : "Link Mode";
-      document.getElementById("resetView").textContent = `${Math.round(state.zoom * 100)}%`;
+    function render() {
+      return perfTime("render", () => {
+        persistActiveBoard();
+        document.getElementById("boardTitle").value = state.title;
+        board.style.width = `${boardSize.width}px`;
+        board.style.height = `${boardSize.height}px`;
+        board.style.transform = `scale(${state.zoom})`;
+        edgesSvg.setAttribute("width", boardSize.width);
+        edgesSvg.setAttribute("height", boardSize.height);
+        edgesSvg.setAttribute("viewBox", `0 0 ${boardSize.width} ${boardSize.height}`);
+        renderEmptyState();
+
+        board.querySelectorAll(".node").forEach(el => el.remove());
+        renderEdges();
+        state.nodes.filter(node => node.type === "area").forEach(renderNode);
+        state.nodes.filter(node => node.type !== "area").forEach(renderNode);
+        renderEditor();
+        renderInspectorContext();
+        renderConnectionsPanel();
+        syncTabUi();
+        if (savedBoardsDirty) renderSavedBoards();
+        if (customPatternsDirty) renderCustomPatterns();
+        renderChecklist();
+        renderNudges();
+        updateModeUi();
+        updateBreadcrumb();
+        updateChromeUi();
+        updateUndoUi();
+        updateStarterStatus();
+        scheduleMinimapRender();
+        sizeLabelHalos();
+        document.getElementById("linkMode").classList.toggle("primary", state.linkMode);
+        document.getElementById("linkMode").textContent = state.linkMode ? "Linking" : "Link Mode";
+        document.getElementById("resetView").textContent = `${Math.round(state.zoom * 100)}%`;
+      });
+    }
+
+    function renderEmptyState() {
+      emptyState.style.display = state.nodes.length ? "none" : "grid";
+      if (!state.activeAreaId) {
+        emptyState.innerHTML = `
+          <div>
+            <h1>Mock interview whiteboard</h1>
+            <p>Add nodes as you talk, export the board, and ask Codex to clean it up or extend it without losing your original design intent.</p>
+          </div>
+        `;
+        return;
+      }
+      const owner = activeDetailOwner();
+      emptyState.innerHTML = `
+        <div>
+          <h1>${escapeHtml(owner?.label || "Detail board")}</h1>
+          <p>Start empty, or add an explicit detail pattern for this object.</p>
+          <div class="empty-actions">
+            <button data-empty-detail-pattern="warehouse-detail">Warehouse Detail</button>
+            <button data-empty-detail-pattern="source-detail">Source Detail</button>
+            <button data-empty-detail-pattern="observability-detail">Observability Detail</button>
+            <button data-empty-detail-pattern="orchestration-control-plane">Airflow DAG</button>
+            <button data-empty-detail-pattern="quality-gate">Quality Gate</button>
+          </div>
+        </div>
+      `;
+      emptyState.querySelectorAll("[data-empty-detail-pattern]").forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          addPattern(button.dataset.emptyDetailPattern);
+        });
+      });
     }
 
     function updateChromeUi() {
@@ -1263,11 +2116,34 @@
       app.classList.toggle("left-collapsed", state.ui.leftCollapsed);
       app.classList.toggle("right-collapsed", state.ui.rightCollapsed);
       app.classList.toggle("focus-canvas", state.ui.focusCanvas);
+      app.classList.toggle("hide-semantic-edges", !state.ui.showSemanticEdges);
+      app.classList.toggle("hide-area-tint", !state.ui.showAreaTint);
+      app.classList.toggle("focus-neighborhood", Boolean(state.ui.focusNeighborhood && (state.selectedNodeId || state.selectedEdgeId)));
+      app.dataset.density = normalizeDensity(state.ui.density);
+      app.dataset.labelDisplay = normalizeLabelDisplay(state.ui.labelDisplay);
       document.getElementById("toggleLeftPanel").textContent = state.ui.leftCollapsed || state.ui.focusCanvas ? "Tools" : "Hide Tools";
       document.getElementById("toggleRightPanel").textContent = state.ui.rightCollapsed || state.ui.focusCanvas ? "Inspector" : "Hide Inspector";
       document.getElementById("focusCanvas").classList.toggle("active", state.ui.focusCanvas);
       document.getElementById("focusCanvas").textContent = state.ui.focusCanvas ? "Exit Focus" : "Focus";
-      if (!state.ui.rightCollapsed && !state.ui.focusCanvas) updateExports();
+      updateDisplayControls();
+      if (shouldUpdateExports()) updateExports();
+    }
+
+    function updateDisplayControls() {
+      const density = document.getElementById("densitySelect");
+      if (density) density.value = normalizeDensity(state.ui.density);
+      const labels = document.getElementById("labelDisplaySelect");
+      if (labels) labels.value = normalizeLabelDisplay(state.ui.labelDisplay);
+      const semantic = document.getElementById("toggleSemanticEdges");
+      if (semantic) semantic.classList.toggle("active", state.ui.showSemanticEdges);
+      const areas = document.getElementById("toggleAreaTint");
+      if (areas) areas.classList.toggle("active", state.ui.showAreaTint);
+      const focus = document.getElementById("toggleFocusNeighborhood");
+      if (focus) focus.classList.toggle("active", state.ui.focusNeighborhood);
+    }
+
+    function shouldUpdateExports() {
+      return state.ui.inspectorTab === "export" && !state.ui.rightCollapsed && !state.ui.focusCanvas;
     }
 
     function updateStarterStatus() {
@@ -1275,13 +2151,20 @@
       if (!el) return;
       const bundle = window.WHITEBOARD_STARTERS || starterBoards || {};
       const count = Object.keys(bundle).length;
+      if (isPortableMode() && !count) {
+        el.textContent = "Portable board loaded. Starter samples were omitted from this export.";
+        return;
+      }
       el.textContent = count ? `${count} starter boards loaded.` : "Starter boards not loaded. Refresh this file if sample buttons do nothing.";
     }
 
     function updateBreadcrumb() {
-      const area = state.activeAreaId ? overviewNode(state.activeAreaId) : null;
-      document.getElementById("activeScopeLabel").textContent = area ? `Pipeline Overview / ${area.label}` : "Pipeline Overview";
+      const owner = activeDetailOwner();
+      const scopeLabel = owner ? `Pipeline Overview / ${owner.label}` : (state.title || "Pipeline Overview");
+      document.getElementById("activeScopeLabel").textContent = scopeLabel;
       document.getElementById("goOverview").disabled = !state.activeAreaId;
+      const minimapLabel = document.getElementById("minimapBoardLabel");
+      if (minimapLabel) minimapLabel.textContent = owner ? owner.label : "Overview";
     }
 
     function updateModeUi() {
@@ -1325,12 +2208,17 @@
       container.innerHTML = nudges.map(text => `<div class="nudge">${escapeHtml(text)}</div>`).join("");
     }
 
-    function activeArea() {
+    function activeDetailOwner() {
       return state.activeAreaId ? overviewNode(state.activeAreaId) : null;
     }
 
+    function activeArea() {
+      return activeDetailOwner();
+    }
+
     function activeAreaKind() {
-      return activeArea()?.details?.areaKind || "generic";
+      const owner = activeDetailOwner();
+      return owner ? detailTemplateKind(owner) : "generic";
     }
 
     function designNudges() {
@@ -1365,9 +2253,9 @@
         .slice(0, 2)
         .forEach(node => nudges.push(`Source ${node.label} has no access notes. Add API, CDC, file export, read replica, or queue.`));
       state.nodes
-        .filter(node => node.type === "area" && (!node.details?.areaKind || node.details.areaKind === "generic"))
+        .filter(node => node.type === "area" && (!node.details?.boundaryKind || node.details.boundaryKind === "generic"))
         .slice(0, 2)
-        .forEach(node => nudges.push(`Area ${node.label} has generic area kind. Set source, ingestion, warehouse, serving, or observability for better drilldown nudges.`));
+        .forEach(node => nudges.push(`Area ${node.label} has a generic boundary kind. Set source, ingestion, warehouse, serving, or observability for better drilldown nudges.`));
       return nudges;
     }
 
@@ -1419,87 +2307,154 @@
         nodes.filter(node => node.type === "monitor" && !node.details?.action).slice(0, 3).forEach(node => nudges.push(`${node.label} needs response action.`));
         nodes.filter(node => node.type === "monitor" && !node.details?.channel).slice(0, 3).forEach(node => nudges.push(`${node.label} needs notification channel.`));
         nodes.filter(node => node.type === "quality" && !node.details?.gate).slice(0, 3).forEach(node => nudges.push(`${node.label} needs a gate policy, such as warn, block, or publish with label.`));
+      } else if (kind === "contract") {
+        if (!nodes.some(node => node.type === "contract")) nudges.push("Contract detail has no contract cards for producer or consumer obligations.");
+        if (!tables.length) nudges.push("Contract detail has no schema/table card. Add required keys, watermarks, and fields.");
+        if (!nodes.some(node => node.type === "monitor" || node.type === "quality")) nudges.push("Contract detail has no freshness or validation policy.");
+      } else if (kind === "governance") {
+        if (!nodes.some(node => node.type === "catalog")) nudges.push("Governance detail has no catalog/policy cards.");
+        if (!nodes.some(node => node.type === "quality" || node.type === "monitor")) nudges.push("Governance detail has no quality, freshness, or certification coverage.");
+        nodes.filter(node => node.type === "catalog" && !node.details?.accessPolicy).slice(0, 3).forEach(node => nudges.push(`${node.label} needs access policy notes.`));
+        nodes.filter(node => node.type === "catalog" && !node.details?.lineage).slice(0, 3).forEach(node => nudges.push(`${node.label} needs lineage coverage notes.`));
       } else {
-        if (!nodes.some(node => node.type === "table" || node.type === "source" || node.type === "serve")) nudges.push("Detail board is sparse. Add the internal entities this area owns.");
+        if (!nodes.some(node => node.type === "table" || node.type === "source" || node.type === "serve")) nudges.push("Detail board is sparse. Add the internal entities this object owns or summarizes.");
       }
 
       return nudges;
     }
 
+    function areaZoneClass(node) {
+      const details = normalizeDetails(node.type || "area", node.details);
+      const hint = `${details.boundaryKind || ""} ${details.layer || ""} ${details.scope || ""}`.toLowerCase();
+      if (/gov|contract|quality|catalog|policy|govern/.test(hint)) return "zone-gov";
+      if (/mart|gold|semantic|serve|silver|analytics/.test(hint)) return "zone-mart";
+      return "zone-raw";
+    }
+
+    function parentAreaForNode(node) {
+      if (node.parentId) {
+        const parent = state.nodes.find(item => item.id === node.parentId);
+        if (parent?.type === "area") return parent;
+      }
+      return state.nodes.find(area => {
+        if (area.type !== "area" || area.id === node.id) return false;
+        const centerX = node.x + nodeWidth(node) / 2;
+        const centerY = node.y + nodeHeight(node) / 2;
+        return centerX >= area.x && centerX <= area.x + nodeWidth(area) && centerY >= area.y && centerY <= area.y + nodeHeight(area);
+      }) || null;
+    }
+
+    function selectedNeighborhood() {
+      const nodes = new Set();
+      const edges = new Set();
+      const addNodeWithAreas = nodeId => {
+        const node = state.nodes.find(item => item.id === nodeId);
+        if (!node) return;
+        nodes.add(node.id);
+        if (node.parentId) nodes.add(node.parentId);
+        if (node.type !== "area") {
+          const parent = parentAreaForNode(node);
+          if (parent) nodes.add(parent.id);
+        }
+      };
+
+      if (state.selectedEdgeId) {
+        const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+        if (edge) {
+          edges.add(edge.id);
+          addNodeWithAreas(edge.from);
+          addNodeWithAreas(edge.to);
+        }
+      }
+
+      if (state.selectedNodeId) {
+        addNodeWithAreas(state.selectedNodeId);
+        state.edges.forEach(edge => {
+          if (edge.from !== state.selectedNodeId && edge.to !== state.selectedNodeId) return;
+          edges.add(edge.id);
+          addNodeWithAreas(edge.from);
+          addNodeWithAreas(edge.to);
+        });
+      }
+
+      return { nodes, edges };
+    }
+
+    function nodeClassList(node) {
+      const type = node.type || "store";
+      const classes = ["node", type];
+      const neighborhood = selectedNeighborhood();
+      if (node.id === state.selectedNodeId) classes.push("selected");
+      classes.push(neighborhood.nodes.has(node.id) ? "is-related" : "is-unrelated");
+      if (type === "area") {
+        classes.push(areaZoneClass(node));
+        return classes.join(" ");
+      }
+      const parent = parentAreaForNode(node);
+      if (parent) classes.push("in-group", areaZoneClass(parent));
+      return classes.join(" ");
+    }
+
+    function shortKindLabel(node) {
+      const type = node.type || "store";
+      if (type === "orchestrate") return "dag";
+      return type;
+    }
+
+    function areaDescText(area) {
+      if (area.notes) return escapeHtml(area.notes);
+      const stats = areaStats(area.id);
+      if (!stats.nodes && !stats.edges) return "Double-click to open detail board";
+      const parts = [`${stats.nodes} nodes`, `${stats.edges} links`];
+      if (stats.tables) parts.push(`${stats.tables} tables`);
+      return escapeHtml(parts.join(" · "));
+    }
+
     function renderNode(node) {
       const el = document.createElement("div");
-      el.className = `node ${node.type || "store"}${node.id === state.selectedNodeId ? " selected" : ""}`;
+      el.className = nodeClassList(node);
       el.style.left = `${node.x}px`;
       el.style.top = `${node.y}px`;
       el.style.width = `${nodeWidth(node)}px`;
       if (isResizableNode(node)) el.style.height = `${nodeHeight(node)}px`;
       el.dataset.id = node.id;
+
+      if (node.type === "area") {
+        const details = normalizeDetails("area", node.details);
+        const scopeLabel = optionLabel(details.boundaryKind || "generic");
+        el.innerHTML = `
+          <div class="area-label">${escapeHtml(node.label)} <span>${escapeHtml(scopeLabel)}</span></div>
+          <div class="area-desc">${areaDescText(node)}</div>
+          <div class="resize-handle" title="Resize"></div>
+        `;
+        board.appendChild(el);
+        return;
+      }
+
       const body = node.type === "table" ? renderSchemaBody(node) : renderNodeBody(node);
       el.innerHTML = `
         <div class="node-head">
           <div class="node-title">${escapeHtml(node.label)}</div>
-          <div class="node-type">${escapeHtml(nodeKindLabel(node))}</div>
+          <div class="node-type">${escapeHtml(shortKindLabel(node))}</div>
         </div>
         <div class="node-body">${body}</div>
         <div class="connect-handle" title="Drag to connect"></div>
         ${isResizableNode(node) ? '<div class="resize-handle" title="Resize"></div>' : ""}
       `;
-      const connectHandle = el.querySelector(".connect-handle");
-      if (connectHandle) {
-        connectHandle.addEventListener("mousedown", event => {
-          event.preventDefault();
-          event.stopPropagation();
-          state.selectedNodeId = node.id;
-          state.selectedEdgeId = null;
-          connectDrag = { from: node.id };
-          render();
-        });
-      }
-      const handle = el.querySelector(".resize-handle");
-      if (handle) {
-        handle.addEventListener("mousedown", event => {
-          event.preventDefault();
-          event.stopPropagation();
-          state.selectedNodeId = node.id;
-          state.selectedEdgeId = null;
-          resize = {
-            id: node.id,
-            startX: event.clientX,
-            startY: event.clientY,
-            width: nodeWidth(node),
-            height: nodeHeight(node)
-          };
-          render();
-        });
-      }
-      el.addEventListener("mousedown", event => {
-        if (event.button !== 0) return;
-        if (event.target.closest(".resize-handle")) return;
-        if (event.target.closest(".connect-handle")) return;
-        selectNode(node.id);
-        drag = {
-          id: node.id,
-          startX: event.clientX,
-          startY: event.clientY,
-          nodeX: node.x,
-          nodeY: node.y,
-          contained: node.type === "area" ? containedNodes(node).map(item => ({ id: item.id, x: item.x, y: item.y })) : []
-        };
-      });
-      if (node.type === "area" && !state.activeAreaId) {
-        el.addEventListener("dblclick", event => {
-          event.preventDefault();
-          event.stopPropagation();
-          enterArea(node.id);
-        });
-      }
       board.appendChild(el);
     }
 
     function nodeKindLabel(node) {
       const type = node.type || "store";
-      if (!node.subtype) return type;
-      return `${type}:${node.subtype.split(".").pop()}`;
+      const details = normalizeDetails(type, node.details);
+      if (type === "area") {
+        return [optionLabel(details.boundaryKind || "generic"), details.platform ? optionLabel(details.platform) : "", details.scope ? optionLabel(details.scope) : ""]
+          .filter(Boolean)
+          .join(" / ");
+      }
+      return [optionLabel(type), details.platform ? optionLabel(details.platform) : "", details.objectKind ? optionLabel(details.objectKind) : ""]
+        .filter(Boolean)
+        .join(" / ");
     }
 
     function renderNodeBody(node) {
@@ -1507,7 +2462,8 @@
       if (node.type === "area" && !state.activeAreaId) {
         return `${summary}${renderAreaRollup(node)}`;
       }
-      return `${summary}${renderBadges(node)}${renderDetails(node)}${renderSpecialBody(node)}`;
+      const detailRollup = shouldShowDetailRollup(node) ? renderDetailRollup(node) : "";
+      return `${summary}${renderBadges(node)}${renderDetails(node)}${renderSpecialBody(node)}${detailRollup}`;
     }
 
     function areaStats(areaId) {
@@ -1545,6 +2501,29 @@
       `;
     }
 
+    function shouldShowDetailRollup(node) {
+      if (state.activeAreaId || node.type === "area" || !isDetailCapableNode(node)) return false;
+      if (node.type === "table" && !state.boards[node.id]) return false;
+      const stats = areaStats(node.id);
+      return Boolean(stats.nodes || stats.edges || node.id === state.selectedNodeId);
+    }
+
+    function renderDetailRollup(node) {
+      const stats = areaStats(node.id);
+      if (!stats.nodes && !stats.edges) {
+        return '<div class="detail-rollup"><span>detail board</span><span>dbl-click open</span></div>';
+      }
+      return `
+        <div class="detail-rollup">
+          <span>${stats.nodes} nodes</span>
+          <span>${stats.edges} links</span>
+          ${stats.tables ? `<span>${stats.tables} tables</span>` : ""}
+          ${stats.metrics ? `<span>${stats.metrics} metrics</span>` : ""}
+          <span>dbl-click open</span>
+        </div>
+      `;
+    }
+
     function syncAllPromotedOverviewNodes() {
       persistActiveBoard();
       Object.keys(state.boards)
@@ -1560,7 +2539,7 @@
 
     function syncPromotedOverviewNodesForArea(areaId) {
       const overview = overviewBoard();
-      const area = overview.nodes.find(node => node.id === areaId && node.type === "area");
+      const area = overview.nodes.find(node => node.id === areaId);
       const detail = state.boards[areaId];
       if (!area || !detail) return;
 
@@ -1592,6 +2571,7 @@
           promotedFromArea: areaId,
           promotedFromNode: detailNode.id
         };
+        syncDerivedSubtype(summaryNode);
         if (!existing) overview.nodes.push(summaryNode);
       });
 
@@ -1610,6 +2590,7 @@
     function containedNodes(area) {
       return state.nodes.filter(node => {
         if (node.id === area.id) return false;
+        if (node.parentId === area.id) return true;
         const centerX = node.x + nodeWidth(node) / 2;
         const centerY = node.y + nodeHeight(node) / 2;
         return centerX >= area.x && centerX <= area.x + nodeWidth(area) && centerY >= area.y && centerY <= area.y + nodeHeight(area);
@@ -1633,14 +2614,17 @@
         .join("");
       const metaList = meta ? `<ul class="schema-list">${meta}</ul>` : "";
       const columnList = columns ? `<ul class="schema-list">${columns}</ul>` : "";
-      return `${notes}${renderBadges(node)}${metaList}${renderDetails(node)}${columnList}`;
+      const detailRollup = shouldShowDetailRollup(node) ? renderDetailRollup(node) : "";
+      return `${notes}${renderBadges(node)}${metaList}${renderDetails(node)}${columnList}${detailRollup}`;
     }
 
     function renderBadges(node) {
       const details = normalizeDetails(node.type, node.details);
       const candidates = [
-        ["kind", details.subtype || node.subtype],
-        ["layer", details.layer || details.areaKind],
+        ["platform", details.platform],
+        [node.type === "area" ? "scope" : "kind", node.type === "area" ? details.scope : details.objectKind],
+        ["boundary", details.boundaryKind],
+        ["layer", details.layer],
         ["mat", details.materialization],
         ["trig", details.triggerRule],
         ["fresh", details.freshness || details.sla || details.refreshSla],
@@ -1655,7 +2639,14 @@
         .filter(([, value]) => value)
         .slice(0, state.mode === "docs" ? 6 : 3);
       if (!candidates.length) return "";
-      return `<div class="node-badges">${candidates.map(([label, value]) => `<span class="badge ${badgeClass(label, value)}"><strong>${escapeHtml(label)}</strong>${escapeHtml(value)}</span>`).join("")}</div>`;
+      return `<div class="node-badges">${candidates.map(([label, value]) => {
+        const chip = badgeChipClass(label, value);
+        const compact = label === "platform" || label === "layer";
+        const inner = compact
+          ? `<em>${escapeHtml(value)}</em>`
+          : `<strong>${escapeHtml(label)}</strong>${escapeHtml(value)}`;
+        return `<span class="badge ${chip}">${inner}</span>`;
+      }).join("")}</div>`;
     }
 
     function badgeClass(label, value) {
@@ -1668,25 +2659,49 @@
       return "badge-neutral";
     }
 
+    function badgeChipClass(label, value) {
+      const text = `${label} ${value}`.toLowerCase();
+      const classes = [badgeClass(label, value), "c-chip"];
+      if (label === "layer" || label === "platform") classes.push("is-layer");
+      if (/mart|gold|semantic|serve|store|sage|silver/.test(text)) classes.push("is-sage");
+      return classes.join(" ");
+    }
+
     function renderSpecialBody(node) {
       const details = normalizeDetails(node.type, node.details);
-      if (node.subtype === "dbt.model" && (details.materialization || details.uniqueKey || details.watermark)) {
+      const key = specificDetailKey(node);
+      if (key === "dbt.model" && (details.materialization || details.uniqueKey || details.watermark)) {
         return `<div class="mini-fact"><strong>mat</strong><span>${escapeHtml(details.materialization || "model")}</span><strong>key</strong><span>${escapeHtml(details.uniqueKey || node.primaryKey || "define")}</span></div>`;
       }
-      if (node.subtype === "dbt.snapshot" && (details.strategy || details.updatedAt || details.checkCols)) {
+      if (key === "dbt.snapshot" && (details.strategy || details.updatedAt || details.checkCols)) {
         return `<div class="mini-fact"><strong>strategy</strong><span>${escapeHtml(details.strategy || "snapshot")}</span><strong>key</strong><span>${escapeHtml(details.uniqueKey || node.primaryKey || "define")}</span></div>`;
       }
-      if (node.subtype === "dbt.test" && (details.testKind || details.targetModel || details.severity)) {
+      if (key === "dbt.test" && (details.testKind || details.targetModel || details.severity)) {
         return `<div class="mini-fact"><strong>tests</strong><span>${escapeHtml(details.testKind || details.checks || "dbt tests")}</span><strong>target</strong><span>${escapeHtml(details.targetModel || details.targetScope || "selected models")}</span></div>`;
       }
-      if (node.subtype === "dbt.metric" && (details.metricName || details.measure || details.timeGrain)) {
+      if (key === "dbt.metric" && (details.metricName || details.measure || details.timeGrain)) {
         return `<div class="mini-fact"><strong>measure</strong><span>${escapeHtml(details.measure || details.numerator || "define")}</span><strong>grain</strong><span>${escapeHtml(details.timeGrain || "define")}</span></div>`;
       }
-      if (node.subtype === "airflow.dag" && (details.dagId || details.schedule || details.maxActiveRuns)) {
+      if (key === "airflow.dag" && (details.dagId || details.schedule || details.maxActiveRuns)) {
         return `<div class="mini-fact"><strong>dag</strong><span>${escapeHtml(details.dagId || node.label)}</span><strong>schedule</strong><span>${escapeHtml(details.schedule || "define")}</span></div>`;
       }
-      if ((node.subtype === "airflow.task" || node.subtype === "airflow.sensor") && (details.taskId || details.operator || details.sensorType)) {
+      if ((key === "airflow.task" || key === "airflow.sensor") && (details.taskId || details.operator || details.sensorType)) {
         return `<div class="mini-fact"><strong>task</strong><span>${escapeHtml(details.taskId || node.label)}</span><strong>operator</strong><span>${escapeHtml(details.operator || details.sensorType || "define")}</span></div>`;
+      }
+      if ((key === "aws.s3" || key === "s3.bucket") && (details.bucketName || details.eventNotifications || details.retention)) {
+        return `<div class="mini-fact"><strong>bucket</strong><span>${escapeHtml(details.bucketName || node.label)}</span><strong>events</strong><span>${escapeHtml(details.eventNotifications || "define")}</span></div>`;
+      }
+      if (key === "aws.lambda" && (details.functionName || details.runtime || details.trigger)) {
+        return `<div class="mini-fact"><strong>fn</strong><span>${escapeHtml(details.functionName || node.label)}</span><strong>trigger</strong><span>${escapeHtml(details.trigger || "define")}</span></div>`;
+      }
+      if ((key.startsWith("lakehouse.") || key === "iceberg.table" || key === "delta-lake.table" || key === "hudi.table") && (details.tableName || details.catalog || details.partitionSpec)) {
+        return `<div class="mini-fact"><strong>table</strong><span>${escapeHtml(details.tableName || node.label)}</span><strong>catalog</strong><span>${escapeHtml(details.catalog || "define")}</span></div>`;
+      }
+      if (key.startsWith("snowflake.") && (details.database || details.schema || details.pipeName || details.taskName || details.tableName)) {
+        return `<div class="mini-fact"><strong>sf</strong><span>${escapeHtml(details.tableName || details.pipeName || details.taskName || details.database || node.label)}</span><strong>schema</strong><span>${escapeHtml(details.schema || details.stage || details.warehouse || "define")}</span></div>`;
+      }
+      if (node.type === "compute" && (details.runtime || details.trigger || details.schedule)) {
+        return `<div class="mini-fact"><strong>runtime</strong><span>${escapeHtml(details.runtime || "define")}</span><strong>trigger</strong><span>${escapeHtml(details.trigger || details.schedule || "define")}</span></div>`;
       }
       if (node.type === "quality" && (details.checks || details.targetScope)) {
         return `<div class="mini-fact"><strong>checks</strong><span>${escapeHtml(details.checks || "quality checks")}</span><strong>scope</strong><span>${escapeHtml(details.targetScope || "selected models")}</span></div>`;
@@ -1716,7 +2731,7 @@
 
     function detailFieldsForNode(node) {
       const seen = new Set();
-      return [...(detailFields[node.type] || []), ...(subtypeDetailFields[node.subtype] || [])]
+      return [...(detailFields[node.type] || []), ...(classificationDetailFields[specificDetailKey(node)] || [])]
         .filter(([key]) => {
           if (seen.has(key)) return false;
           seen.add(key);
@@ -1736,6 +2751,80 @@
         .toLowerCase();
     }
 
+    function optionLabel(value) {
+      if (!value) return "generic";
+      const overrides = {
+        aws: "AWS",
+        gcp: "GCP",
+        dbt: "dbt",
+        api: "API",
+        sla: "SLA",
+        kpi: "KPI",
+        rds: "RDS",
+        adls: "ADLS",
+        sqs: "SQS",
+        vpc: "VPC"
+      };
+      return String(value)
+        .split("-")
+        .map(part => overrides[part] || part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" ");
+    }
+
+    function selectOptions(options, selected, emptyLabel = "generic") {
+      const values = [...new Set(options)];
+      const effective = values.includes(selected) ? selected : "";
+      return values.map(value => `<option value="${value}" ${effective === value ? "selected" : ""}>${value ? optionLabel(value) : emptyLabel}</option>`).join("");
+    }
+
+    function objectKindOptionsForNode(node) {
+      if (node.type === "area") return areaScopeOptions;
+      const platform = node.details?.platform || "";
+      const platformKinds = objectKindOptionsByPlatform[platform] || [];
+      const roleKinds = objectKindOptionsByRole[node.type] || [""];
+      return ["", ...platformKinds, ...roleKinds];
+    }
+
+    function classificationKey(node) {
+      const platform = node.details?.platform || "";
+      const objectKind = node.type === "area" ? node.details?.scope || "" : node.details?.objectKind || "";
+      return platform && objectKind ? `${platform}.${objectKind}` : "";
+    }
+
+    function specificDetailKey(node) {
+      const aliases = {
+        "aws.s3-bucket": "aws.s3",
+        "aws.lambda-function": "aws.lambda",
+        "aws.glue-job": "aws.glue",
+        "aws.athena-workgroup": "aws.athena",
+        "aws.kinesis-stream": "aws.kinesis",
+        "aws.sqs-queue": "aws.sqs",
+        "aws.eventbridge-bus": "aws.eventbridge",
+        "aws.rds-database": "aws.rds",
+        "aws.redshift-cluster": "aws.redshift",
+        "s3.bucket": "aws.s3",
+        "glue.job": "aws.glue",
+        "athena.workgroup": "aws.athena",
+        "airflow.task-group": "airflow.task_group",
+        "iceberg.table": "lakehouse.iceberg",
+        "delta-lake.table": "lakehouse.delta",
+        "hudi.table": "lakehouse.hudi",
+        "datahub.dataset": "catalog.datahub",
+        "datahub.catalog": "catalog.datahub",
+        "openmetadata.dataset": "catalog.openmetadata",
+        "openmetadata.catalog": "catalog.openmetadata",
+        "glue.catalog": "catalog.glue",
+        "unity-catalog.catalog": "catalog.unity"
+      };
+      const key = classificationKey(node);
+      return aliases[key] || key;
+    }
+
+    function syncDerivedSubtype(node) {
+      node.subtype = classificationKey(node);
+      node.details = normalizeDetails(node.type, node.details);
+    }
+
     function parseColumns(text) {
       return String(text || "")
         .split(/\n+/)
@@ -1750,72 +2839,393 @@
         });
     }
 
-    function renderEdges() {
-      const defs = edgesSvg.querySelector("defs");
-      edgesSvg.innerHTML = "";
-      edgesSvg.appendChild(defs);
+    const EDGE_STUB = 14;
 
-      state.edges.forEach(edge => {
-        const from = state.nodes.find(node => node.id === edge.from);
-        const to = state.nodes.find(node => node.id === edge.to);
+    function isSemanticEdgeKind(kind) {
+      return edgeKindGroups.semantic.includes(kind) || edgeKindGroups.control.includes(kind);
+    }
+
+    function exitStub(start, fromSide, distance = EDGE_STUB) {
+      if (fromSide === "left") return { x: start.x - distance, y: start.y };
+      if (fromSide === "right") return { x: start.x + distance, y: start.y };
+      if (fromSide === "top") return { x: start.x, y: start.y - distance };
+      if (fromSide === "bottom") return { x: start.x, y: start.y + distance };
+      return { x: start.x, y: start.y };
+    }
+
+    function entryStub(end, toSide, distance = EDGE_STUB) {
+      if (toSide === "left") return { x: end.x - distance, y: end.y };
+      if (toSide === "right") return { x: end.x + distance, y: end.y };
+      if (toSide === "top") return { x: end.x, y: end.y - distance };
+      if (toSide === "bottom") return { x: end.x, y: end.y + distance };
+      return { x: end.x, y: end.y };
+    }
+
+    function movementRoutePoints(start, end, fromSide, toSide) {
+      const out = exitStub(start, fromSide);
+      const inStub = entryStub(end, toSide);
+      if ((fromSide === "right" && toSide === "left") || (fromSide === "left" && toSide === "right")) {
+        const busY = Math.min(out.y, inStub.y) - 20;
+        return [start, out, { x: out.x, y: busY }, { x: inStub.x, y: busY }, inStub, end];
+      }
+      if ((fromSide === "bottom" && toSide === "top") || (fromSide === "top" && toSide === "bottom")) {
+        const busX = (out.x + inStub.x) / 2;
+        return [start, out, { x: busX, y: out.y }, { x: busX, y: inStub.y }, inStub, end];
+      }
+      if (fromSide === "right" || fromSide === "left") {
+        return [start, out, { x: inStub.x, y: out.y }, inStub, end];
+      }
+      return [start, out, { x: out.x, y: inStub.y }, inStub, end];
+    }
+
+    function semanticRoutePoints(start, end, fromSide, toSide) {
+      const laneOffset = 48;
+      const out = exitStub(start, fromSide);
+      const inStub = entryStub(end, toSide);
+      if (fromSide === "bottom") {
+        const laneY = start.y + laneOffset;
+        return [start, out, { x: out.x, y: laneY }, { x: inStub.x, y: laneY }, inStub, end];
+      }
+      if (fromSide === "top") {
+        const laneY = start.y - laneOffset;
+        return [start, out, { x: out.x, y: laneY }, { x: inStub.x, y: laneY }, inStub, end];
+      }
+      const laneY = out.y + laneOffset;
+      return [start, out, { x: out.x, y: laneY }, { x: inStub.x, y: laneY }, inStub, end];
+    }
+
+    function orthogonalSegments(points) {
+      const segments = [];
+      let cursor = points[0];
+      for (let i = 1; i < points.length; i += 1) {
+        const next = points[i];
+        if (cursor.x === next.x && cursor.y === next.y) continue;
+        const horizontal = cursor.y === next.y;
+        const d = horizontal
+          ? `M ${cursor.x} ${cursor.y} H ${next.x}`
+          : `M ${cursor.x} ${cursor.y} V ${next.y}`;
+        segments.push({
+          d,
+          horizontal,
+          x1: Math.min(cursor.x, next.x),
+          x2: Math.max(cursor.x, next.x),
+          y: horizontal ? cursor.y : null,
+          from: { x: cursor.x, y: cursor.y },
+          to: { x: next.x, y: next.y }
+        });
+        cursor = next;
+      }
+      return segments;
+    }
+
+    function splitHorizontalSegment(segment, labelX, gapWidth) {
+      if (!segment.horizontal) return [segment];
+      const halfGap = gapWidth / 2;
+      const gapStart = labelX - halfGap;
+      const gapEnd = labelX + halfGap;
+      const parts = [];
+      if (gapStart > segment.x1 + 4) {
+        parts.push({
+          ...segment,
+          d: `M ${segment.x1} ${segment.y} H ${gapStart}`,
+          x2: gapStart
+        });
+      }
+      if (gapEnd < segment.x2 - 4) {
+        parts.push({
+          ...segment,
+          d: `M ${gapEnd} ${segment.y} H ${segment.x2}`,
+          x1: gapEnd
+        });
+      }
+      return parts.length ? parts : [segment];
+    }
+
+    function edgeRoute(from, to, edge) {
+      const sides = autoAnchorSides(from, to);
+      const fromSide = normalizeEdgeSide(edge.fromSide) || sides.from;
+      const toSide = normalizeEdgeSide(edge.toSide) || sides.to;
+      const start = anchorPoint(from, fromSide);
+      const end = anchorPoint(to, toSide);
+      const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
+      const semantic = isSemanticEdgeKind(kind);
+      const points = semantic
+        ? semanticRoutePoints(start, end, fromSide, toSide)
+        : movementRoutePoints(start, end, fromSide, toSide);
+      const segments = orthogonalSegments(points);
+      const horizontals = segments.filter(segment => segment.horizontal);
+      const labelSegment = horizontals.sort((a, b) => (b.x2 - b.x1) - (a.x2 - a.x1))[0]
+        || segments[Math.floor(segments.length / 2)]
+        || null;
+      const labelX = labelSegment ? (labelSegment.x1 + labelSegment.x2) / 2 : (start.x + end.x) / 2;
+      const labelY = labelSegment ? labelSegment.y - 6 : (start.y + end.y) / 2 - 6;
+      return {
+        segments,
+        labelSegment,
+        labelX,
+        labelY,
+        end,
+        start,
+        semantic,
+        lastSegment: segments[segments.length - 1] || null
+      };
+    }
+
+    function edgeArrowPoints(end, lastSegment) {
+      if (!lastSegment) return "";
+      const from = lastSegment.from;
+      const dx = end.x - from.x;
+      const dy = end.y - from.y;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        if (dx >= 0) return `${end.x},${end.y - 4} ${end.x + 8},${end.y} ${end.x},${end.y + 4}`;
+        return `${end.x},${end.y - 4} ${end.x - 8},${end.y} ${end.x},${end.y + 4}`;
+      }
+      if (dy >= 0) return `${end.x - 4},${end.y} ${end.x},${end.y + 8} ${end.x + 4},${end.y}`;
+      return `${end.x - 4},${end.y} ${end.x},${end.y - 8} ${end.x + 4},${end.y}`;
+    }
+
+    function visibleEdgeLabel(edge, selected = false) {
+      const label = String(edge.label || "").trim();
+      if (!label) return "";
+      if (selected) return label;
+      const priority = normalizeEdgeLabelPriority(edge.labelPriority);
+      const mode = normalizeLabelDisplay(state.ui.labelDisplay);
+      if (priority === "none") return "";
+      if (mode === "hidden" || mode === "selected") return "";
+      if (mode === "important" && priority !== "important") return "";
+      if (state.ui.density === "presentation" && priority !== "important") return "";
+      if (state.ui.density === "balanced" && mode !== "all" && priority !== "important") return "";
+      return label;
+    }
+
+    function labelWidth(label, isMeta = false) {
+      const key = `${isMeta ? "meta" : "flow"}:${label}`;
+      const cached = labelMeasureCache.get(key);
+      if (cached) return cached;
+      const width = Math.max(label.length * (isMeta ? 6.2 : 6.5) + 22, isMeta ? 44 : 36);
+      labelMeasureCache.set(key, width);
+      return width;
+    }
+
+    function sizeLabelHalos(root = edgesSvg) {
+      root.querySelectorAll(".e-lbl-wrap").forEach(wrap => {
+        const isMeta = wrap.getAttribute("data-lbl") === "meta";
+        const PAD_X = isMeta ? 11 : 9;
+        const HEIGHT = isMeta ? 22 : 18;
+        const text = wrap.querySelector("text");
+        const halo = wrap.querySelector(".e-lbl-halo");
+        if (!text || !halo) return;
+        const cacheKey = `${isMeta ? "meta" : "flow"}:${text.textContent || ""}`;
+        let width = labelMeasureCache.get(cacheKey) || HEIGHT + PAD_X * 2;
+        try {
+          const bbox = text.getBBox();
+          width = Math.max(Math.ceil(bbox.width) + PAD_X * 2, HEIGHT + 4);
+          labelMeasureCache.set(cacheKey, width);
+        } catch {
+          const fallback = parseFloat(wrap.getAttribute("data-w"));
+          if (!Number.isNaN(fallback)) width = fallback;
+        }
+        const height = HEIGHT;
+        const rx = height / 2;
+        halo.setAttribute("x", String(-(width / 2)));
+        halo.setAttribute("y", String(-(height / 2)));
+        halo.setAttribute("width", String(width));
+        halo.setAttribute("height", String(height));
+        halo.setAttribute("rx", String(rx));
+        halo.setAttribute("ry", String(rx));
+      });
+    }
+
+    function appendEdgePath(svg, piece, className, edgeId) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", piece.d);
+      path.setAttribute("class", className);
+      path.dataset.edgeId = edgeId;
+      path.style.pointerEvents = "stroke";
+      svg.appendChild(path);
+    }
+
+    function renderEdges() {
+      return perfTime("renderEdges", () => {
+        const defs = edgesSvg.querySelector("defs");
+        edgesSvg.innerHTML = "";
+        if (defs) edgesSvg.appendChild(defs);
+        const selectedEdge = state.edges.find(item => item.id === state.selectedEdgeId);
+        const selectedSemantic = selectedEdge && isSemanticEdgeKind(selectedEdge.kind || "flow");
+        const neighborhood = selectedNeighborhood();
+        edgesSvg.classList.toggle("has-sel", Boolean(state.selectedEdgeId));
+        edgesSvg.classList.toggle("has-sel-semantic", Boolean(selectedSemantic));
+        const nodeById = new Map(state.nodes.map(node => [node.id, node]));
+
+        state.edges.forEach(edge => {
+        const from = nodeById.get(edge.from);
+        const to = nodeById.get(edge.to);
         if (!from || !to) return;
 
-        const fromX = from.x + nodeWidth(from);
-        const fromY = from.y + nodeHeight(from) / 2;
-        const toX = to.x;
-        const toY = to.y + nodeHeight(to) / 2;
-        const curve = Math.max(70, Math.abs(toX - fromX) / 2);
-        const d = `M ${fromX} ${fromY} C ${fromX + curve} ${fromY}, ${toX - curve} ${toY}, ${toX} ${toY}`;
-
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", d);
         const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
-        path.setAttribute("class", `edge-path ${kind}${edge.id === state.selectedEdgeId ? " selected" : ""}`);
-        path.style.pointerEvents = "stroke";
-        path.addEventListener("click", () => {
-          state.selectedEdgeId = edge.id;
-          state.selectedNodeId = null;
-          render();
-        });
-        edgesSvg.appendChild(path);
+        const direction = normalizeEdgeDirection(edge.direction);
+        const selected = edge.id === state.selectedEdgeId;
+        const related = neighborhood.edges.has(edge.id);
+        const displayLabel = visibleEdgeLabel(edge, selected);
+        const route = edgeRoute(from, to, edge);
+        const pathClass = route.semantic ? "e-ortho-meta" : "e-ortho";
+        const stateClass = `${selected ? " is-sel" : ""}${related ? " is-related" : " is-unrelated"}`;
+        const gapWidth = displayLabel ? labelWidth(displayLabel, route.semantic) : 0;
+        const segmentPieces = [];
 
-        const displayLabel = edge.label || (kind !== "flow" ? kind : "");
-        if (displayLabel) {
-          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          text.setAttribute("x", (fromX + toX) / 2);
-          text.setAttribute("y", (fromY + toY) / 2 - 8);
-          text.setAttribute("class", "edge-label");
-          text.textContent = displayLabel;
-          edgesSvg.appendChild(text);
+        route.segments.forEach(segment => {
+          const pieces = displayLabel && segment === route.labelSegment
+            ? splitHorizontalSegment(segment, route.labelX, gapWidth)
+            : [segment];
+          pieces.forEach(piece => segmentPieces.push(piece));
+        });
+
+        if (selected && route.semantic) {
+          segmentPieces.forEach(piece => {
+            appendEdgePath(edgesSvg, piece, "e-trace-glow-outer", edge.id);
+            appendEdgePath(edgesSvg, piece, "e-trace-glow", edge.id);
+          });
         }
+
+        segmentPieces.forEach(piece => {
+          appendEdgePath(edgesSvg, piece, `${pathClass}${stateClass}`, edge.id);
+        });
+
+        if (!route.semantic && direction !== "none") {
+          const arrow = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          arrow.setAttribute("points", edgeArrowPoints(route.end, route.lastSegment));
+          arrow.setAttribute("class", `e-ortho-arrow${stateClass}`);
+          arrow.dataset.edgeId = edge.id;
+          arrow.style.pointerEvents = "stroke";
+          edgesSvg.appendChild(arrow);
+        } else if (route.semantic) {
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", route.end.x);
+          dot.setAttribute("cy", route.end.y);
+          dot.setAttribute("r", "5.5");
+          dot.setAttribute("class", `e-dot-meta${stateClass}`);
+          dot.dataset.edgeId = edge.id;
+          dot.style.pointerEvents = "stroke";
+          edgesSvg.appendChild(dot);
+        }
+
+        if (displayLabel) {
+          const wrap = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          wrap.setAttribute("class", `e-lbl-wrap${stateClass}`);
+          wrap.setAttribute("data-lbl", route.semantic ? "meta" : "flow");
+          wrap.setAttribute("data-priority", normalizeEdgeLabelPriority(edge.labelPriority));
+          wrap.setAttribute("transform", `translate(${route.labelX}, ${route.labelY})`);
+          const halo = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          halo.setAttribute("class", "e-lbl-halo");
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          text.setAttribute("class", `e-lbl ${route.semantic ? "e-lbl-meta" : "e-lbl-flow"}`);
+          text.textContent = displayLabel;
+          wrap.appendChild(halo);
+          wrap.appendChild(text);
+          edgesSvg.appendChild(wrap);
+        }
+      });
+        sizeLabelHalos();
+      });
+    }
+
+    function autoAnchorSides(from, to) {
+      const fromBounds = nodeBounds(from);
+      const toBounds = nodeBounds(to);
+      const dx = toBounds.cx - fromBounds.cx;
+      const dy = toBounds.cy - fromBounds.cy;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        return dx >= 0 ? { from: "right", to: "left" } : { from: "left", to: "right" };
+      }
+      return dy >= 0 ? { from: "bottom", to: "top" } : { from: "top", to: "bottom" };
+    }
+
+    function nodeBounds(node) {
+      const key = `${node.id}:${node.x}:${node.y}:${nodeWidth(node)}:${nodeHeight(node)}`;
+      const cached = nodeBoundsCache.get(key);
+      if (cached) return cached;
+      const width = nodeWidth(node);
+      const height = nodeHeight(node);
+      const bounds = {
+        left: node.x,
+        right: node.x + width,
+        top: node.y,
+        bottom: node.y + height,
+        cx: node.x + width / 2,
+        cy: node.y + height / 2
+      };
+      nodeBoundsCache.set(key, bounds);
+      if (nodeBoundsCache.size > 2000) nodeBoundsCache.clear();
+      return bounds;
+    }
+
+    function anchorPoint(node, side) {
+      const bounds = nodeBounds(node);
+      if (side === "left") return { x: bounds.left, y: bounds.cy };
+      if (side === "right") return { x: bounds.right, y: bounds.cy };
+      if (side === "top") return { x: bounds.cx, y: bounds.top };
+      if (side === "bottom") return { x: bounds.cx, y: bounds.bottom };
+      return { x: bounds.cx, y: bounds.cy };
+    }
+
+    function edgeControlPoint(point, side, distance) {
+      if (side === "left") return { x: point.x - distance, y: point.y };
+      if (side === "right") return { x: point.x + distance, y: point.y };
+      if (side === "top") return { x: point.x, y: point.y - distance };
+      if (side === "bottom") return { x: point.x, y: point.y + distance };
+      return { ...point };
+    }
+
+    function applyEdgeMarkers(path, direction) {
+      path.removeAttribute("marker-start");
+      path.removeAttribute("marker-end");
+      if (direction === "both") {
+        path.setAttribute("marker-start", "url(#arrow)");
+        path.setAttribute("marker-end", "url(#arrow)");
+        return;
+      }
+      if (direction === "forward") {
+        path.setAttribute("marker-end", "url(#arrow)");
+      }
+    }
+
+    function scheduleEdgesRender() {
+      if (edgeFrame) return;
+      edgeFrame = window.requestAnimationFrame(() => {
+        edgeFrame = null;
+        renderEdges();
+        sizeLabelHalos();
+        scheduleMinimapRender();
       });
     }
 
     function renderMinimap() {
-      minimapFrame = null;
-      const svg = document.getElementById("minimapSvg");
-      const stats = document.getElementById("minimapStats");
-      if (!svg || !stats) return;
-      svg.setAttribute("viewBox", `0 0 ${boardSize.width} ${boardSize.height}`);
-      const areaRects = state.nodes
-        .filter(node => node.type === "area")
-        .map(node => `<rect class="minimap-area" x="${node.x}" y="${node.y}" width="${nodeWidth(node)}" height="${nodeHeight(node)}"></rect>`)
-        .join("");
-      const nodeRects = state.nodes
-        .filter(node => node.type !== "area")
-        .map(node => `<rect class="minimap-node" x="${node.x}" y="${node.y}" width="${nodeWidth(node)}" height="${nodeHeight(node)}" rx="18"></rect>`)
-        .join("");
-      const viewport = {
-        x: canvas.scrollLeft / state.zoom,
-        y: canvas.scrollTop / state.zoom,
-        width: canvas.clientWidth / state.zoom,
-        height: canvas.clientHeight / state.zoom
-      };
-      const viewportRect = `<rect class="minimap-viewport" x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${viewport.height}" rx="18"></rect>`;
-      svg.innerHTML = `${areaRects}${nodeRects}${viewportRect}`;
-      const cards = state.nodes.filter(node => node.type !== "area").length;
-      const areas = state.nodes.filter(node => node.type === "area").length;
-      stats.textContent = `${cards} cards / ${areas} areas`;
+      return perfTime("minimap", () => {
+        minimapFrame = null;
+        const svg = document.getElementById("minimapSvg");
+        const stats = document.getElementById("minimapStats");
+        if (!svg || !stats) return;
+        svg.setAttribute("viewBox", `0 0 ${boardSize.width} ${boardSize.height}`);
+        const areaRects = state.nodes
+          .filter(node => node.type === "area")
+          .map(node => `<rect class="minimap-area" x="${node.x}" y="${node.y}" width="${nodeWidth(node)}" height="${nodeHeight(node)}"></rect>`)
+          .join("");
+        const nodeRects = state.nodes
+          .filter(node => node.type !== "area")
+          .map(node => `<rect class="minimap-node" x="${node.x}" y="${node.y}" width="${nodeWidth(node)}" height="${nodeHeight(node)}" rx="18"></rect>`)
+          .join("");
+        const viewport = {
+          x: canvas.scrollLeft / state.zoom,
+          y: canvas.scrollTop / state.zoom,
+          width: canvas.clientWidth / state.zoom,
+          height: canvas.clientHeight / state.zoom
+        };
+        const viewportRect = `<rect class="minimap-viewport" x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${viewport.height}" rx="18"></rect>`;
+        svg.innerHTML = `${areaRects}${nodeRects}${viewportRect}`;
+        const cards = state.nodes.filter(node => node.type !== "area").length;
+        const areas = state.nodes.filter(node => node.type === "area").length;
+        stats.textContent = `${cards} cards / ${areas} areas`;
+      });
     }
 
     function scheduleMinimapRender() {
@@ -1871,6 +3281,154 @@
       setStatus("Fit selected card.");
     }
 
+    function applySidebarTab(tabId) {
+      const tab = ["build", "library", "session"].includes(tabId) ? tabId : "build";
+      state.ui.sidebarTab = tab;
+      saveUiState();
+      syncTabUi();
+    }
+
+    function applyInspectorTab(tabId) {
+      const tab = ["props", "conn", "export"].includes(tabId) ? tabId : "props";
+      state.ui.inspectorTab = tab;
+      saveUiState();
+      syncTabUi();
+      if (tab === "export" && !state.ui.rightCollapsed && !state.ui.focusCanvas) updateExports();
+    }
+
+    function syncTabUi() {
+      document.querySelectorAll("[data-sidebar-tab]").forEach(button => {
+        const active = button.dataset.sidebarTab === state.ui.sidebarTab;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll(".sidebar .tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `sidebar-tab-${state.ui.sidebarTab}`);
+      });
+      document.querySelectorAll("[data-inspector-tab]").forEach(button => {
+        const active = button.dataset.inspectorTab === state.ui.inspectorTab;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll(".inspector .itab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `inspector-tab-${state.ui.inspectorTab}`);
+      });
+    }
+
+    function renderInspectorContext() {
+      const container = document.getElementById("inspectorContext");
+      if (!container) return;
+      const node = state.nodes.find(item => item.id === state.selectedNodeId);
+      const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+      if (node) {
+        const kind = shortKindLabel(node);
+        const iconClass = node.type === "area" ? "area" : (node.type || "store");
+        container.innerHTML = `
+          <div class="context-icon ${escapeAttr(iconClass)}">${escapeHtml(kind.slice(0, 2))}</div>
+          <div class="context-meta">
+            <h3>${escapeHtml(node.label)}</h3>
+            <p>${escapeHtml(kind)} · ${node.id === state.selectedNodeId ? "selected" : "card"}</p>
+          </div>
+        `;
+        return;
+      }
+      if (edge) {
+        const from = state.nodes.find(item => item.id === edge.from);
+        const to = state.nodes.find(item => item.id === edge.to);
+        const kind = edge.kind || "flow";
+        container.innerHTML = `
+          <div class="context-icon edge">↗</div>
+          <div class="context-meta">
+            <h3>${escapeHtml(edge.label || kind)}</h3>
+            <p>${escapeHtml(from?.label || edge.from)} → ${escapeHtml(to?.label || edge.to)}</p>
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = `
+        <div class="context-icon empty">—</div>
+        <div class="context-meta">
+          <h3>Nothing selected</h3>
+          <p>Select a card or edge on the canvas</p>
+        </div>
+      `;
+    }
+
+    function edgeKindBadgeClass(kind) {
+      return isSemanticEdgeKind(kind) ? "semantic" : "movement";
+    }
+
+    function renderConnectionItem(direction, edge, peerLabel) {
+      const kind = edge.kind || "flow";
+      const label = edge.label || kind;
+      return `
+        <button type="button" class="conn-item" data-select-edge="${escapeAttr(edge.id)}">
+          <span class="conn-dir">${direction}</span>
+          <span>${escapeHtml(peerLabel)} <span class="conn-kind ${edgeKindBadgeClass(kind)}">${escapeHtml(label)}</span></span>
+          <span class="hint">→</span>
+        </button>
+      `;
+    }
+
+    function renderConnectionsPanel() {
+      const panel = document.getElementById("connectionsPanel");
+      if (!panel) return;
+      const node = state.nodes.find(item => item.id === state.selectedNodeId);
+      const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+      if (edge) {
+        const from = state.nodes.find(item => item.id === edge.from);
+        const to = state.nodes.find(item => item.id === edge.to);
+        const kind = edge.kind || "flow";
+        panel.innerHTML = `
+          <p class="tool-group-title">Selected edge</p>
+          <div class="conn-list">
+            ${renderConnectionItem("edge", edge, `${from?.label || edge.from} → ${to?.label || edge.to}`)}
+          </div>
+          <p class="hint" style="margin-top:10px">Edge kind: <span class="conn-kind ${edgeKindBadgeClass(kind)}">${escapeHtml(kind)}</span>. Edit in Properties.</p>
+        `;
+        panel.querySelectorAll("[data-select-edge]").forEach(button => {
+          button.addEventListener("click", () => {
+            state.selectedEdgeId = button.dataset.selectEdge;
+            state.selectedNodeId = null;
+            render();
+          });
+        });
+        return;
+      }
+      if (node) {
+        const inbound = state.edges.filter(item => item.to === node.id);
+        const outbound = state.edges.filter(item => item.from === node.id);
+        const inboundHtml = inbound.length
+          ? inbound.map(item => {
+            const peer = state.nodes.find(n => n.id === item.from);
+            return renderConnectionItem("in", item, peer?.label || item.from);
+          }).join("")
+          : '<p class="hint">No inbound edges.</p>';
+        const outboundHtml = outbound.length
+          ? outbound.map(item => {
+            const peer = state.nodes.find(n => n.id === item.to);
+            return renderConnectionItem("out", item, peer?.label || item.to);
+          }).join("")
+          : '<p class="hint">No outbound edges.</p>';
+        panel.innerHTML = `
+          <p class="tool-group-title">Inbound</p>
+          <div class="conn-list">${inboundHtml}</div>
+          <p class="tool-group-title" style="margin-top:12px">Outbound</p>
+          <div class="conn-list">${outboundHtml}</div>
+        `;
+        panel.querySelectorAll("[data-select-edge]").forEach(button => {
+          button.addEventListener("click", () => {
+            state.selectedEdgeId = button.dataset.selectEdge;
+            state.selectedNodeId = null;
+            applyInspectorTab("props");
+            render();
+          });
+        });
+        return;
+      }
+      panel.innerHTML = '<p class="hint">Select a card or edge to see connections.</p>';
+    }
+
     function renderEditor() {
       const node = state.nodes.find(item => item.id === state.selectedNodeId);
       const edge = state.edges.find(item => item.id === state.selectedEdgeId);
@@ -1878,16 +3436,12 @@
       if (node) {
         nodeEditor.innerHTML = `
           <label class="stack">Label<input id="editLabel" value="${escapeAttr(node.label)}"></label>
-          <label class="stack">Type
+          <label class="stack">${node.type === "area" ? "Object" : "Card role"}
             <select id="editType">
-              ${nodeTypes.map(type => `<option value="${type}" ${node.type === type ? "selected" : ""}>${type}</option>`).join("")}
+              ${nodeTypes.map(type => `<option value="${type}" ${node.type === type ? "selected" : ""}>${optionLabel(type)}</option>`).join("")}
             </select>
           </label>
-          <label class="stack">Subtype
-            <select id="editSubtype">
-              ${subtypeOptions.map(subtype => `<option value="${subtype}" ${node.subtype === subtype ? "selected" : ""}>${subtype || "none"}</option>`).join("")}
-            </select>
-          </label>
+          ${renderIdentityEditor(node)}
           <label class="stack">Notes<textarea id="editNotes">${escapeHtml(node.notes || "")}</textarea></label>
           <div class="object-actions">
             <button data-object-action="duplicate">Duplicate</button>
@@ -1903,7 +3457,7 @@
           ${node.type === "table" ? `<label class="stack">Columns<textarea id="editColumns" placeholder="event_id string&#10;user_id string&#10;event_ts timestamp">${escapeHtml(node.columns || "")}</textarea></label>` : ""}
           ${node.type === "table" ? `<div class="preset-row"><button data-size-preset="compact">Compact</button><button data-size-preset="wide">Wide</button><button data-size-preset="tall">Tall</button></div>` : ""}
           ${node.type === "table" ? `<div class="preset-row"><button data-table-action="add-dim">Add Dim</button><button data-table-action="snap-star">Snap Star</button><button data-table-action="mark-fact">Mark Fact</button></div>` : ""}
-          ${node.type === "area" && !state.activeAreaId ? renderAreaSummaryEditor(node) : ""}
+          ${shouldShowDetailEditor(node) ? renderDetailSummaryEditor(node) : ""}
           ${renderDetailsEditor(node)}
           ${isResizableNode(node) ? `<div class="row"><label class="stack grow">Width<input id="editWidth" type="number" min="${minNodeWidth(node)}" value="${nodeWidth(node)}"></label><label class="stack grow">Height<input id="editHeight" type="number" min="${minNodeHeight(node)}" value="${nodeHeight(node)}"></label></div>` : ""}
           <p class="hint">Selected node id: <span class="kbd">${node.id}</span></p>
@@ -1917,6 +3471,13 @@
         document.getElementById("editType").addEventListener("change", event => {
           node.type = event.target.value;
           node.details = normalizeDetails(node.type, node.details);
+          if (node.type === "area") {
+            node.details.boundaryKind = node.details.boundaryKind || "generic";
+            node.details.scope = node.details.scope || "";
+          } else {
+            node.details.objectKind = node.details.objectKind || "";
+          }
+          syncDerivedSubtype(node);
           if (node.type === "table") {
             const tableMeta = defaultTableMeta(node.label);
             if (!node.columns) node.columns = defaultColumns(node.label);
@@ -1934,23 +3495,14 @@
             node.width = node.width || 280;
             node.height = node.height || 170;
           }
-          if (["contract", "quality", "catalog", "orchestrate"].includes(node.type)) {
+          if (["contract", "quality", "catalog", "compute", "orchestrate"].includes(node.type)) {
             node.width = node.width || 300;
             node.height = node.height || 190;
           }
           render();
           save();
         });
-        document.getElementById("editSubtype").addEventListener("change", event => {
-          node.subtype = event.target.value;
-          node.details = normalizeDetails(node.type, {
-            ...node.details,
-            subtype: node.subtype
-          });
-          applySubtypeDefaults(node);
-          render();
-          save();
-        });
+        bindIdentityEditor(node);
         document.getElementById("editNotes").addEventListener("input", event => {
           node.notes = event.target.value;
           updateNodeDom(node);
@@ -2060,21 +3612,51 @@
             if (button.dataset.objectAction === "copy-component-json") copySelectedComponentJson();
           });
         });
-        const openAreaButton = document.getElementById("openAreaBoard");
-        if (openAreaButton) {
-          openAreaButton.addEventListener("click", () => enterArea(node.id));
+        const openDetailButton = document.getElementById("openDetailBoard");
+        if (openDetailButton) {
+          openDetailButton.addEventListener("click", () => enterDetailBoard(node.id));
         }
         return;
       }
 
       if (edge) {
+        const fromNode = state.nodes.find(item => item.id === edge.from);
+        const toNode = state.nodes.find(item => item.id === edge.to);
         nodeEditor.innerHTML = `
+          <div class="summary-panel edge-summary">
+            <div class="summary-row"><span>From</span><strong>${escapeHtml(fromNode?.label || edge.from)}</strong></div>
+            <div class="summary-row"><span>To</span><strong>${escapeHtml(toNode?.label || edge.to)}</strong></div>
+          </div>
           <label class="stack">Edge type
             <select id="editEdgeKind">
-              ${edgeKinds.map(kind => `<option value="${kind}" ${edge.kind === kind ? "selected" : ""}>${kind}</option>`).join("")}
+              ${renderEdgeKindOptions(edge.kind)}
             </select>
           </label>
-          <label class="stack">Edge label<input id="editEdgeLabel" value="${escapeAttr(edge.label || "")}"></label>
+          <label class="stack">Direction
+            <select id="editEdgeDirection">
+              <option value="forward" ${normalizeEdgeDirection(edge.direction) === "forward" ? "selected" : ""}>one direction</option>
+              <option value="both" ${normalizeEdgeDirection(edge.direction) === "both" ? "selected" : ""}>bidirectional</option>
+              <option value="none" ${normalizeEdgeDirection(edge.direction) === "none" ? "selected" : ""}>no arrow</option>
+            </select>
+          </label>
+          <div class="row">
+            <label class="stack grow">From side
+              <select id="editEdgeFromSide">
+                ${edgeSides.map(side => `<option value="${side}" ${(edge.fromSide || "auto") === side ? "selected" : ""}>${side}</option>`).join("")}
+              </select>
+            </label>
+            <label class="stack grow">To side
+              <select id="editEdgeToSide">
+                ${edgeSides.map(side => `<option value="${side}" ${(edge.toSide || "auto") === side ? "selected" : ""}>${side}</option>`).join("")}
+              </select>
+            </label>
+          </div>
+          <label class="stack">Optional label<input id="editEdgeLabel" value="${escapeAttr(edge.label || "")}" placeholder="Annotation only"></label>
+          <label class="stack">Label priority
+            <select id="editEdgeLabelPriority">
+              ${edgeLabelPriorities.map(priority => `<option value="${priority}" ${normalizeEdgeLabelPriority(edge.labelPriority) === priority ? "selected" : ""}>${optionLabel(priority)}</option>`).join("")}
+            </select>
+          </label>
           <div class="object-actions">
             <button data-edge-action="duplicate">Duplicate</button>
             <button data-edge-action="copy-json">Copy JSON</button>
@@ -2088,8 +3670,32 @@
           updateExports();
           save();
         });
+        document.getElementById("editEdgeDirection").addEventListener("change", event => {
+          edge.direction = normalizeEdgeDirection(event.target.value);
+          renderEdges();
+          updateExports();
+          save();
+        });
+        document.getElementById("editEdgeFromSide").addEventListener("change", event => {
+          edge.fromSide = normalizeEdgeSide(event.target.value);
+          renderEdges();
+          updateExports();
+          save();
+        });
+        document.getElementById("editEdgeToSide").addEventListener("change", event => {
+          edge.toSide = normalizeEdgeSide(event.target.value);
+          renderEdges();
+          updateExports();
+          save();
+        });
         document.getElementById("editEdgeLabel").addEventListener("input", event => {
           edge.label = event.target.value;
+          renderEdges();
+          updateExports();
+          save();
+        });
+        document.getElementById("editEdgeLabelPriority").addEventListener("change", event => {
+          edge.labelPriority = normalizeEdgeLabelPriority(event.target.value);
           renderEdges();
           updateExports();
           save();
@@ -2107,10 +3713,120 @@
       nodeEditor.innerHTML = '<p class="hint">Select a node to edit its label, type, and notes.</p>';
     }
 
-    function renderAreaSummaryEditor(area) {
-      const stats = areaStats(area.id);
+    function renderIdentityEditor(node) {
+      const details = normalizeDetails(node.type, node.details);
+      if (node.type === "area") {
+        return `
+          <div class="editor-section identity-section">
+            <div class="editor-section-title">Identity</div>
+            <div class="field-grid compact">
+              <label class="stack">Boundary
+                <select id="editBoundaryKind">
+                  ${selectOptions(boundaryKinds, details.boundaryKind || "generic")}
+                </select>
+              </label>
+              <label class="stack">Platform
+                <select id="editPlatform">
+                  ${selectOptions(platformOptions, details.platform || "", "none")}
+                </select>
+              </label>
+              <label class="stack">Scope
+                <select id="editScope">
+                  ${selectOptions(objectKindOptionsForNode({ ...node, details }), details.scope || "", "none")}
+                </select>
+              </label>
+              <label class="stack">Owner
+                <input id="editIdentityOwner" value="${escapeAttr(details.owner || "")}">
+              </label>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="editor-section identity-section">
+          <div class="editor-section-title">Identity</div>
+          <div class="field-grid compact">
+            <label class="stack">Platform
+              <select id="editPlatform">
+                ${selectOptions(platformOptions, details.platform || "", "none")}
+              </select>
+            </label>
+            <label class="stack">Object kind
+              <select id="editObjectKind">
+                ${selectOptions(objectKindOptionsForNode({ ...node, details }), details.objectKind || "", "none")}
+              </select>
+            </label>
+            <label class="stack">Owner
+              <input id="editIdentityOwner" value="${escapeAttr(details.owner || "")}">
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindIdentityEditor(node) {
+      const boundaryInput = document.getElementById("editBoundaryKind");
+      if (boundaryInput) {
+        boundaryInput.addEventListener("change", event => {
+          node.details = normalizeDetails(node.type, node.details);
+          node.details.boundaryKind = event.target.value;
+          syncDerivedSubtype(node);
+          render();
+          save();
+        });
+      }
+      const platformInput = document.getElementById("editPlatform");
+      if (platformInput) {
+        platformInput.addEventListener("change", event => {
+          node.details = normalizeDetails(node.type, node.details);
+          node.details.platform = event.target.value;
+          if (node.type === "area" && node.details.scope && !objectKindOptionsForNode(node).includes(node.details.scope)) node.details.scope = "";
+          if (node.type !== "area" && node.details.objectKind && !objectKindOptionsForNode(node).includes(node.details.objectKind)) node.details.objectKind = "";
+          syncDerivedSubtype(node);
+          applyClassificationDefaults(node);
+          render();
+          save();
+        });
+      }
+      const scopeInput = document.getElementById("editScope");
+      if (scopeInput) {
+        scopeInput.addEventListener("change", event => {
+          node.details = normalizeDetails(node.type, node.details);
+          node.details.scope = event.target.value;
+          syncDerivedSubtype(node);
+          applyClassificationDefaults(node);
+          render();
+          save();
+        });
+      }
+      const objectKindInput = document.getElementById("editObjectKind");
+      if (objectKindInput) {
+        objectKindInput.addEventListener("change", event => {
+          node.details = normalizeDetails(node.type, node.details);
+          node.details.objectKind = event.target.value;
+          syncDerivedSubtype(node);
+          applyClassificationDefaults(node);
+          render();
+          save();
+        });
+      }
+      const ownerInput = document.getElementById("editIdentityOwner");
+      if (ownerInput) {
+        ownerInput.addEventListener("input", event => {
+          node.details = normalizeDetails(node.type, node.details);
+          node.details.owner = event.target.value;
+          updateNodeDom(node);
+          updateExports();
+          save();
+        });
+      }
+    }
+
+    function renderDetailSummaryEditor(owner) {
+      const stats = areaStats(owner.id);
       return `
         <div class="summary-panel">
+          <div class="summary-row"><span>Detail board</span><strong>${owner.type === "area" ? "area" : "card"}</strong></div>
           <div class="summary-row"><span>Detail nodes</span><strong>${stats.nodes}</strong></div>
           <div class="summary-row"><span>Tables</span><strong>${stats.tables}</strong></div>
           <div class="summary-row"><span>Metrics</span><strong>${stats.metrics}</strong></div>
@@ -2119,13 +3835,18 @@
           <div class="summary-row"><span>Catalog</span><strong>${stats.catalogs}</strong></div>
           <div class="summary-row"><span>Checks</span><strong>${stats.monitors}</strong></div>
           <div class="summary-row"><span>Links</span><strong>${stats.edges}</strong></div>
-          <button id="openAreaBoard">Open Detail Board</button>
+          <button id="openDetailBoard">Open Detail Board</button>
         </div>
       `;
     }
 
+    function shouldShowDetailEditor(node) {
+      if (state.activeAreaId || !isDetailCapableNode(node)) return false;
+      return node.type !== "table" || Boolean(state.boards[node.id]);
+    }
+
     function renderDetailsEditor(node) {
-      const fields = detailFieldsForNode(node);
+      const fields = detailFieldsForNode(node).filter(([key]) => !identityDetailKeys.has(key) && key !== "owner");
       const promotion = state.activeAreaId && node.type !== "area" ? `
         <label class="checklist">
           <span>
@@ -2146,34 +3867,34 @@
     }
 
     function renderDetailInput(key, label, value) {
-      if (key === "areaKind") {
-        const options = areaKinds;
-        return `
-          <label class="stack">${escapeHtml(label)}
-            <select data-detail-key="${key}">
-              ${options.map(option => `<option value="${option}" ${value === option ? "selected" : ""}>${option}</option>`).join("")}
-            </select>
-          </label>
-        `;
+      if (key === "layer") {
+        return `<label class="stack">${escapeHtml(label)}<input data-detail-key="${key}" value="${escapeAttr(value)}" list="store-layer-options"></label>`;
       }
       return `<label class="stack">${escapeHtml(label)}<input data-detail-key="${key}" value="${escapeAttr(value)}"></label>`;
     }
 
-    function applySubtypeDefaults(node) {
-      const templateBySubtype = {
+    function applyClassificationDefaults(node) {
+      const templateByClassification = {
+        "aws.s3-bucket": "aws-s3",
+        "aws.lambda-function": "aws-lambda",
+        "s3.bucket": "aws-s3",
+        "aws.glue-job": "aws-glue",
         "dbt.project": "dbt-project",
         "dbt.model": "dbt-model",
         "dbt.snapshot": "dbt-snapshot",
         "dbt.metric": "dbt-metric",
         "dbt.test": "dbt-tests",
+        "iceberg.table": "iceberg-table",
+        "snowflake.table": "snowflake-table",
+        "snowflake.snowpipe": "snowpipe",
         "airflow.dag": "airflow-dag",
-        "airflow.task_group": "airflow-task-group",
+        "airflow.task-group": "airflow-task-group",
         "airflow.task": "airflow-task",
         "airflow.sensor": "airflow-sensor"
       };
-      const template = specialTemplateDefaults(templateBySubtype[node.subtype]);
+      const template = specialTemplateDefaults(templateByClassification[classificationKey(node)]);
       if (!template) return;
-      node.details = normalizeDetails(node.type, { ...template.details, ...node.details, subtype: node.subtype });
+      node.details = normalizeDetails(node.type, { ...template.details, ...node.details });
       if (template.type === node.type) {
         if (!node.notes) node.notes = template.notes || "";
         if (!node.width && template.width) node.width = template.width;
@@ -2191,18 +3912,27 @@
     function updateNodeDom(node) {
       const el = board.querySelector(`[data-id="${node.id}"]`);
       if (!el) return;
-      el.className = `node ${node.type || "store"}${node.id === state.selectedNodeId ? " selected" : ""}`;
+      el.className = nodeClassList(node);
       el.style.width = `${nodeWidth(node)}px`;
       if (isResizableNode(node)) {
         el.style.height = `${nodeHeight(node)}px`;
       } else {
         el.style.height = "";
       }
+      if (node.type === "area") {
+        const label = el.querySelector(".area-label");
+        const desc = el.querySelector(".area-desc");
+        const details = normalizeDetails("area", node.details);
+        const scopeLabel = optionLabel(details.boundaryKind || "generic");
+        if (label) label.innerHTML = `${escapeHtml(node.label)} <span>${escapeHtml(scopeLabel)}</span>`;
+        if (desc) desc.innerHTML = areaDescText(node);
+        return;
+      }
       const title = el.querySelector(".node-title");
       const type = el.querySelector(".node-type");
       const body = el.querySelector(".node-body");
       if (title) title.textContent = node.label;
-      if (type) type.textContent = nodeKindLabel(node);
+      if (type) type.textContent = shortKindLabel(node);
       if (body) {
         if (node.type === "table") {
           body.innerHTML = renderSchemaBody(node);
@@ -2212,16 +3942,29 @@
       }
     }
 
-    function updateExports() {
-      if (state.exportMode === "json") {
-        exportText.value = toBoardJson();
-      } else if (state.exportMode === "debrief") {
-        exportText.value = toDebriefMarkdown();
-      } else if (state.exportMode === "docs") {
-        exportText.value = toDocumentationMarkdown();
-      } else {
-        exportText.value = toMermaid();
+    function updateExports(options = {}) {
+      if (!options.force && !shouldUpdateExports()) return;
+      const run = () => {
+        perfTime("export", () => {
+          exportTimer = null;
+          if (state.exportMode === "json") {
+            exportText.value = toBoardJson();
+          } else if (state.exportMode === "debrief") {
+            exportText.value = toDebriefMarkdown();
+          } else if (state.exportMode === "docs") {
+            exportText.value = toDocumentationMarkdown();
+          } else {
+            exportText.value = toMermaid();
+          }
+        });
+      };
+      if (options.immediate) {
+        if (exportTimer) window.clearTimeout(exportTimer);
+        run();
+        return;
       }
+      if (exportTimer) window.clearTimeout(exportTimer);
+      exportTimer = window.setTimeout(run, 120);
     }
 
     function toDebriefMarkdown() {
@@ -2251,12 +3994,12 @@
         "",
         "## Edges",
         "",
-        state.edges.length ? "| From | Type | To | Label |" : "_No edges captured._",
-        state.edges.length ? "|---|---|---|---|" : "",
+        state.edges.length ? "| From | Type | Direction | To | Label |" : "_No edges captured._",
+        state.edges.length ? "|---|---|---|---|---|" : "",
         ...state.edges.map(edge => {
           const from = state.nodes.find(node => node.id === edge.from);
           const to = state.nodes.find(node => node.id === edge.to);
-          return `| ${mdCell(from?.label || edge.from)} | ${mdCell(edge.kind || "flow")} | ${mdCell(to?.label || edge.to)} | ${mdCell(edge.label || "")} |`;
+          return `| ${mdCell(from?.label || edge.from)} | ${mdCell(edge.kind || "flow")} | ${mdCell(normalizeEdgeDirection(edge.direction))} | ${mdCell(to?.label || edge.to)} | ${mdCell(edge.label || "")} |`;
         }),
         "",
         "## Table Schemas",
@@ -2293,6 +4036,7 @@
       const tables = state.nodes.filter(node => node.type === "table");
       const monitors = state.nodes.filter(node => node.type === "monitor");
       const contracts = state.nodes.filter(node => node.type === "contract");
+      const computes = state.nodes.filter(node => node.type === "compute");
       const orchestrators = state.nodes.filter(node => node.type === "orchestrate");
       const qualityGates = state.nodes.filter(node => node.type === "quality");
       const catalogs = state.nodes.filter(node => node.type === "catalog");
@@ -2303,7 +4047,14 @@
       const edgeRows = state.edges.map(edge => {
         const from = state.nodes.find(node => node.id === edge.from);
         const to = state.nodes.find(node => node.id === edge.to);
-        return { from: from?.label || edge.from, to: to?.label || edge.to, kind: edge.kind || "flow", label: edge.label || "" };
+        return {
+          from: from?.label || edge.from,
+          to: to?.label || edge.to,
+          kind: edge.kind || "flow",
+          direction: normalizeEdgeDirection(edge.direction),
+          anchors: [edge.fromSide || "auto", edge.toSide || "auto"].join(" -> "),
+          label: edge.label || ""
+        };
       });
 
       const lines = [
@@ -2311,7 +4062,7 @@
         "",
         "## Overview",
         "",
-        `This design captures ${sources.length} source${sources.length === 1 ? "" : "s"}, ${ingests.length + orchestrators.length} movement/control card${ingests.length + orchestrators.length === 1 ? "" : "s"}, ${tables.length} table/model card${tables.length === 1 ? "" : "s"}, ${qualityGates.length + monitors.length} quality/monitoring card${qualityGates.length + monitors.length === 1 ? "" : "s"}, and ${consumers.length} serving surface${consumers.length === 1 ? "" : "s"}.`,
+        `This design captures ${sources.length} source${sources.length === 1 ? "" : "s"}, ${ingests.length + computes.length + orchestrators.length} movement/control/compute card${ingests.length + computes.length + orchestrators.length === 1 ? "" : "s"}, ${tables.length} table/model card${tables.length === 1 ? "" : "s"}, ${qualityGates.length + monitors.length} quality/monitoring card${qualityGates.length + monitors.length === 1 ? "" : "s"}, and ${consumers.length} serving surface${consumers.length === 1 ? "" : "s"}.`,
         "",
         "## Architecture Diagram",
         "",
@@ -2346,6 +4097,15 @@
           return `| ${mdCell(ingest.label)} | ${mdCell(ingest.notes)} | ${mdCell(details.schedule)} | ${mdCell(details.retryPolicy)} | ${mdCell(details.replay)} | ${mdCell(details.idempotencyKey)} | ${mdCell(details.failureMode)} |`;
         }),
         "",
+        "## Compute and Processing",
+        "",
+        computes.length ? "| Compute | Notes | Runtime | Trigger | Schedule | Retry | SLA | Criticality | Owner |" : "_No compute cards captured._",
+        computes.length ? "|---|---|---|---|---|---|---|---|---|" : "",
+        ...computes.map(compute => {
+          const details = normalizeDetails(compute.type, compute.details);
+          return `| ${mdCell(compute.label)} | ${mdCell(compute.notes)} | ${mdCell(details.runtime)} | ${mdCell(details.trigger)} | ${mdCell(details.schedule)} | ${mdCell(details.retryPolicy)} | ${mdCell(details.sla)} | ${mdCell(details.criticality)} | ${mdCell(details.owner)} |`;
+        }),
+        "",
         "## Orchestration Control Plane",
         "",
         orchestrators.length ? "| DAG / Control | Notes | Schedule | Dependencies | Retry | Backfill | SLA | Criticality | Owner |" : "_No orchestration cards captured._",
@@ -2366,9 +4126,9 @@
         "",
         "## Data Movement",
         "",
-        edgeRows.length ? "| From | Movement | To | Notes |" : "_No data movement captured._",
-        edgeRows.length ? "|---|---|---|---|" : "",
-        ...edgeRows.map(edge => `| ${mdCell(edge.from)} | ${mdCell(edge.kind)} | ${mdCell(edge.to)} | ${mdCell(edge.label)} |`),
+        edgeRows.length ? "| From | Movement | Direction | Anchors | To | Notes |" : "_No data movement captured._",
+        edgeRows.length ? "|---|---|---|---|---|---|" : "",
+        ...edgeRows.map(edge => `| ${mdCell(edge.from)} | ${mdCell(edge.kind)} | ${mdCell(edge.direction)} | ${mdCell(edge.anchors)} | ${mdCell(edge.to)} | ${mdCell(edge.label)} |`),
         "",
         "## Models and Tables",
         ""
@@ -2466,26 +4226,30 @@
         lines.push("- No automatic nudges at export time.");
       }
 
-      appendAreaDetailDocs(lines);
+      appendDetailBoardDocs(lines);
 
       lines.push("", "## Board JSON", "", "```json", toBoardJson(), "```");
       return lines.filter((line, index, arr) => !(line === "" && arr[index - 1] === "" && arr[index - 2] === "")).join("\n");
     }
 
-    function appendAreaDetailDocs(lines) {
+    function appendDetailBoardDocs(lines) {
       const overview = overviewBoard();
-      const areas = overview.nodes.filter(node => node.type === "area");
-      const areasWithDetails = areas.filter(area => {
-        const detail = state.boards[area.id];
+      const ownersWithDetails = overview.nodes.filter(owner => {
+        const detail = state.boards[owner.id];
         return detail && ((detail.nodes || []).length || (detail.edges || []).length);
       });
-      if (!areasWithDetails.length) return;
+      if (!ownersWithDetails.length) return;
 
-      lines.push("", "## Area Detail Boards", "");
-      areasWithDetails.forEach(area => {
-        const detail = state.boards[area.id];
-        const stats = areaStats(area.id);
-        lines.push(`### ${area.label}`, "");
+      lines.push("", "## Detail Boards", "");
+      ownersWithDetails.forEach(owner => {
+        const detail = state.boards[owner.id];
+        const stats = areaStats(owner.id);
+        const ownerDetails = normalizeDetails(owner.type, owner.details);
+        const identity = owner.type === "area"
+          ? [ownerDetails.boundaryKind, ownerDetails.platform, ownerDetails.scope].filter(Boolean).join(" / ")
+          : [owner.type, ownerDetails.platform, ownerDetails.objectKind].filter(Boolean).join(" / ");
+        lines.push(`### ${owner.label}`, "");
+        lines.push(`Owner identity: ${identity || owner.type}.`, "");
         lines.push(`Detail board rollup: ${stats.nodes} nodes, ${stats.edges} links, ${stats.tables} tables, ${stats.metrics} metrics, ${stats.contracts} contracts, ${stats.orchestration} orchestration cards, ${stats.catalogs} catalog/governance cards, ${stats.monitors} checks.`, "");
         lines.push("```mermaid", toMermaidForBoard(detail.nodes || [], detail.edges || []), "```", "");
         const tableNodes = (detail.nodes || []).filter(node => node.type === "table");
@@ -2802,27 +4566,29 @@
 
     function cleanLayoutLanes() {
       return [
-        { label: "Sources", types: ["source", "contract"], width: 360, areaKind: "source" },
-        { label: "Extract & Load", types: ["ingest", "orchestrate"], width: 420, areaKind: "ingestion" },
-        { label: "Storage", types: ["store"], width: 360, areaKind: "warehouse" },
-        { label: "Transform", types: ["transform", "table"], width: 520, areaKind: "transformation" },
-        { label: "Quality", types: ["quality", "monitor"], width: 380, areaKind: "quality" },
-        { label: "Metrics", types: ["metric", "catalog"], width: 380, areaKind: "semantic" },
-        { label: "Serve", types: ["serve"], width: 360, areaKind: "serving" }
+        { label: "Sources", types: ["source", "contract"], width: 360, boundaryKind: "source" },
+        { label: "Extract & Load", types: ["ingest", "orchestrate"], width: 420, boundaryKind: "ingestion" },
+        { label: "Storage", types: ["store"], width: 360, boundaryKind: "warehouse" },
+        { label: "Transform", types: ["transform", "table"], width: 520, boundaryKind: "transformation" },
+        { label: "Quality", types: ["quality", "monitor"], width: 380, boundaryKind: "quality" },
+        { label: "Metrics", types: ["metric", "catalog"], width: 380, boundaryKind: "semantic" },
+        { label: "Serve", types: ["serve"], width: 360, boundaryKind: "serving" }
       ];
     }
 
     function cleanLaneForNode(node) {
       const lanes = cleanLayoutLanes();
-      if (node.subtype?.startsWith("airflow")) return lanes[1];
-      if (node.subtype?.startsWith("dbt") && node.type !== "metric" && node.type !== "quality") return lanes[3];
-      if (node.subtype === "dbt.test") return lanes[4];
-      if (node.subtype === "dbt.metric") return lanes[5];
+      const key = specificDetailKey(node);
+      if (key.startsWith("airflow.")) return lanes[1];
+      if (key.startsWith("dbt.") && node.type !== "metric" && node.type !== "quality") return lanes[3];
+      if (key === "dbt.test") return lanes[4];
+      if (key === "dbt.metric") return lanes[5];
       return lanes.find(lane => lane.types.includes(node.type)) || lanes[3];
     }
 
     function stageRank(node) {
-      const label = `${node.label} ${node.details?.areaKind || ""} ${node.subtype || ""}`.toLowerCase();
+      const details = normalizeDetails(node.type, node.details);
+      const label = `${node.label} ${details.boundaryKind || ""} ${details.platform || ""} ${details.scope || ""} ${details.objectKind || ""}`.toLowerCase();
       if (/source|producer/.test(label)) return 0;
       if (/ingest|extract|load|airflow|dag|orchestrat/.test(label)) return 1;
       if (/store|storage|raw|snowflake|warehouse/.test(label)) return 2;
@@ -2890,14 +4656,16 @@
             foreignKeys: "",
             timestamps: "",
             tests: "",
-            details: normalizeDetails("area", { areaKind: lane.areaKind, layoutManaged: "stage-lane" })
+            details: normalizeDetails("area", { boundaryKind: lane.boundaryKind, scope: "layer", layoutManaged: "stage-lane" })
           };
+          syncDerivedSubtype(area);
           state.nodes.push(area);
         }
         area.x = cursorX;
         area.y = startY;
         area.width = lane.width;
-        area.details = normalizeDetails("area", { ...area.details, areaKind: lane.areaKind, layoutManaged: "stage-lane" });
+        area.details = normalizeDetails("area", { ...area.details, boundaryKind: lane.boundaryKind, scope: area.details?.scope || "layer", layoutManaged: "stage-lane" });
+        syncDerivedSubtype(area);
         laneNodes.sort((a, b) => a.label.localeCompare(b.label)).forEach((node, index) => {
           node.x = cursorX + 36;
           node.y = startY + 82 + index * (node.type === "table" ? 250 : 150);
@@ -2928,14 +4696,15 @@
             let node = byName.get(key);
             if (!node) {
               node = addNode(part.label, part.type || inferType(part.label, partIndex), "", 120 + partIndex * 260, 160 + lineIndex * 180, {
-                subtype: part.subtype || ""
+                details: quickAddDetails(part)
               });
               byName.set(key, node);
-            } else if (part.subtype && !node.subtype) {
-              node.subtype = part.subtype;
-              node.details = normalizeDetails(node.type, { ...node.details, subtype: part.subtype });
+            } else if (part.type || part.platform || part.objectKind || part.boundaryKind || part.scope) {
+              node.type = part.type || node.type;
+              node.details = normalizeDetails(node.type, { ...node.details, ...quickAddDetails(part) });
+              syncDerivedSubtype(node);
             }
-            if (previous) addEdge(previous.id, node.id, "", parsed.edges[partIndex - 1] || "flow");
+            if (previous) addEdge(previous.id, node.id, "", parsed.edges[partIndex - 1] || { kind: "flow" });
             previous = node;
           });
         });
@@ -2947,7 +4716,8 @@
     }
 
     function parseFlowLine(line) {
-      const edgeRegex = /\s*(?:-\s*(batch|stream|cdc|api|file|event|flow|owns|runs|builds|tests|monitors|governs|belongs)\s*->|->)\s*/gi;
+      const edgeKindPattern = edgeKinds.map(escapeRegex).join("|");
+      const edgeRegex = new RegExp(`\\s*(<-\\s*(?:${edgeKindPattern})\\s*->|<->|-\\s*(?:${edgeKindPattern})\\s*->|-\\s*(?:${edgeKindPattern})\\s*-|->|--)\\s*`, "gi");
       const nodes = [];
       const edges = [];
       let lastIndex = 0;
@@ -2955,7 +4725,7 @@
       while ((match = edgeRegex.exec(line)) !== null) {
         const token = line.slice(lastIndex, match.index).trim();
         if (token) nodes.push(parseNodeToken(token));
-        edges.push((match[1] || "flow").toLowerCase());
+        edges.push(parseQuickAddEdge(match[1]));
         lastIndex = edgeRegex.lastIndex;
       }
       const finalToken = line.slice(lastIndex).trim();
@@ -2967,10 +4737,57 @@
       return { nodes, edges };
     }
 
+    function parseQuickAddEdge(token) {
+      const compact = String(token || "->").replace(/\s+/g, "").toLowerCase();
+      const kind = edgeKinds.find(item => compact.includes(item)) || "flow";
+      const direction = compact.startsWith("<-") || compact === "<->"
+        ? "both"
+        : compact === "--" || (compact.startsWith("-") && compact.endsWith("-") && !compact.endsWith("->"))
+          ? "none"
+          : "forward";
+      return { kind, direction };
+    }
+
+    function escapeRegex(text) {
+      return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
     function parseNodeToken(token) {
-      const match = token.match(/^(.*?)\s*\[(source|ingest|store|orchestrate|transform|quality|serve|monitor|metric|catalog|contract|table|area)(?::([a-z0-9_.-]+))?\]\s*$/i);
-      if (!match) return { label: token.trim(), type: null, subtype: "" };
-      return { label: match[1].trim(), type: match[2].toLowerCase(), subtype: (match[3] || "").toLowerCase() };
+      const match = token.match(/^(.*?)\s*\[([^\]]+)\]\s*$/i);
+      if (!match) return { label: token.trim(), type: null };
+      const parts = match[2].split("|").map(part => part.trim().toLowerCase());
+      const type = nodeTypes.includes(parts[0]) ? parts[0] : null;
+      if (!type) return { label: match[1].trim(), type: null };
+      if (type === "area") {
+        return {
+          label: match[1].trim(),
+          type,
+          boundaryKind: boundaryKinds.includes(parts[1]) ? parts[1] : "generic",
+          platform: platformOptions.includes(parts[2]) ? parts[2] : "",
+          scope: areaScopeOptions.includes(parts[3]) ? parts[3] : ""
+        };
+      }
+      return {
+        label: match[1].trim(),
+        type,
+        platform: platformOptions.includes(parts[1]) ? parts[1] : "",
+        objectKind: parts[2] || ""
+      };
+    }
+
+    function quickAddDetails(part) {
+      if (!part || !part.type) return {};
+      if (part.type === "area") {
+        return {
+          boundaryKind: part.boundaryKind || "generic",
+          platform: part.platform || "",
+          scope: part.scope || ""
+        };
+      }
+      return {
+        platform: part.platform || "",
+        objectKind: part.objectKind || ""
+      };
     }
 
     function addPattern(pattern) {
@@ -3175,8 +4992,7 @@
       const area = addNode("dbt Project", "area", "dbt owns staging, intermediate, mart, tests, snapshots, and metrics.", 120, 80, {
         width: 1540,
         height: 700,
-        subtype: "dbt.project",
-        details: { areaKind: "transformation", projectName: "analytics", targetSchema: "analytics", owner: "data-platform" }
+        details: { boundaryKind: "transformation", platform: "dbt", scope: "project", projectName: "analytics", targetSchema: "analytics", owner: "data-platform" }
       });
       const raw = addNode("raw_orders", "table", "source records as loaded", 170, 210, {
         width: 280,
@@ -3189,49 +5005,43 @@
       const stg = addNode("stg_orders", "table", "rename, cast, dedup", 520, 190, {
         width: 300,
         height: 230,
-        subtype: "dbt.model",
         grain: "one row per order",
         primaryKey: "order_id",
         timestamps: "updated_at",
         tests: "not_null: order_id; unique: order_id",
-        details: { layer: "staging", materialization: "view", modelLayer: "staging", uniqueKey: "order_id" }
+        details: { platform: "dbt", objectKind: "model", layer: "staging", materialization: "view", modelLayer: "staging", uniqueKey: "order_id" }
       });
       const snapshot = addNode("snapshot_customer", "table", "customer history", 860, 130, {
         width: 310,
         height: 220,
-        subtype: "dbt.snapshot",
         grain: "one row per customer version",
         primaryKey: "customer_id, dbt_valid_from",
-        details: { layer: "snapshot", strategy: "timestamp", uniqueKey: "customer_id", updatedAt: "updated_at" }
+        details: { platform: "dbt", objectKind: "snapshot", layer: "snapshot", strategy: "timestamp", uniqueKey: "customer_id", updatedAt: "updated_at" }
       });
       const intModel = addNode("int_orders_enriched", "table", "reusable business logic", 860, 420, {
         width: 310,
         height: 230,
-        subtype: "dbt.model",
         grain: "one row per order",
         primaryKey: "order_id",
-        details: { layer: "intermediate", materialization: "table", modelLayer: "intermediate" }
+        details: { platform: "dbt", objectKind: "model", layer: "intermediate", materialization: "table", modelLayer: "intermediate" }
       });
       const mart = addNode("mart_daily_sales", "table", "analytics-ready model", 1230, 250, {
         width: 320,
         height: 230,
-        subtype: "dbt.model",
         grain: "one row per day",
         primaryKey: "date_key",
         tests: "not_null: date_key; unique: date_key",
-        details: { layer: "mart", materialization: "table", modelLayer: "mart" }
+        details: { platform: "dbt", objectKind: "model", layer: "mart", materialization: "table", modelLayer: "mart" }
       });
       const tests = addNode("dbt Tests", "area", "test groups for critical models", 520, 510, {
         width: 300,
         height: 170,
-        subtype: "dbt.test",
-        details: { areaKind: "quality", testKind: "generic + source freshness", targetModel: "dbt Project", severity: "warn/fail", storeFailures: "true" }
+        details: { boundaryKind: "quality", platform: "dbt", scope: "project", testKind: "generic + source freshness", targetModel: "dbt Project", severity: "warn/fail", storeFailures: "true" }
       });
       const metric = addNode("Gross Revenue", "metric", "business metric", 1230, 535, {
         width: 300,
         height: 170,
-        subtype: "dbt.metric",
-        details: { definition: "Sum of order_total.", metricName: "gross_revenue", measure: "order_total", calculationMethod: "sum", timeGrain: "day", dimensions: "date, customer" }
+        details: { platform: "dbt", objectKind: "metric", definition: "Sum of order_total.", metricName: "gross_revenue", measure: "order_total", calculationMethod: "sum", timeGrain: "day", dimensions: "date, customer" }
       });
       [
         [raw, stg, "dedup/cast", "batch"],
@@ -3247,47 +5057,40 @@
     }
 
     function addAirflowDagPattern() {
-      const dag = addNode("Airflow DAG", "area", "DAG boundary for source readiness, extract, load, and downstream gate.", 120, 90, {
-        width: 1420,
-        height: 720,
-        subtype: "airflow.dag",
-        details: { areaKind: "orchestration", dagId: "daily_extract_load", schedule: "0 6 * * *", catchup: "false", maxActiveRuns: "1", defaultRetries: "2", owner: "data-platform" }
+      const dag = addNode("Airflow DAG", "orchestrate", "DAG schedule and task dependency owner.", 120, 90, {
+        width: 340,
+        height: 210,
+        details: { platform: "airflow", objectKind: "dag", dagId: "daily_extract_load", schedule: "0 6 * * *", catchup: "false", maxActiveRuns: "1", defaultRetries: "2", owner: "data-platform" }
       });
       const extractGroup = addNode("Extract Task Group", "area", "source-specific extraction", 180, 190, {
         width: 520,
         height: 420,
-        subtype: "airflow.task_group",
-        details: { areaKind: "orchestration", taskGroupId: "extract", triggerRule: "all_success" }
+        details: { boundaryKind: "orchestration", platform: "airflow", scope: "task-group", taskGroupId: "extract", triggerRule: "all_success" }
       });
       const loadGroup = addNode("Load Task Group", "area", "warehouse raw loading", 770, 190, {
         width: 520,
         height: 420,
-        subtype: "airflow.task_group",
-        details: { areaKind: "orchestration", taskGroupId: "load", triggerRule: "all_success" }
+        details: { boundaryKind: "orchestration", platform: "airflow", scope: "task-group", taskGroupId: "load", triggerRule: "all_success" }
       });
       const sensor = addNode("wait_for_source", "orchestrate", "source readiness sensor", 230, 300, {
         width: 220,
         height: 150,
-        subtype: "airflow.sensor",
-        details: { taskId: "wait_for_source", sensorType: "ExternalTaskSensor", pokeInterval: "300s", timeout: "2h", mode: "reschedule" }
+        details: { platform: "airflow", objectKind: "sensor", taskId: "wait_for_source", sensorType: "ExternalTaskSensor", pokeInterval: "300s", timeout: "2h", mode: "reschedule" }
       });
       const extract = addNode("extract_source", "orchestrate", "watermark plus lookback extract", 500, 300, {
         width: 220,
         height: 160,
-        subtype: "airflow.task",
-        details: { taskId: "extract_source", operator: "PythonOperator", taskGroup: "extract", retries: "2", pool: "source_extracts", triggerRule: "all_success" }
+        details: { platform: "airflow", objectKind: "task", taskId: "extract_source", operator: "PythonOperator", taskGroup: "extract", retries: "2", pool: "source_extracts", triggerRule: "all_success" }
       });
       const load = addNode("load_raw_table", "orchestrate", "load staged records", 830, 300, {
         width: 230,
         height: 160,
-        subtype: "airflow.task",
-        details: { taskId: "load_raw_table", operator: "SnowflakeOperator", taskGroup: "load", retries: "2", pool: "warehouse_loads", triggerRule: "all_success" }
+        details: { platform: "airflow", objectKind: "task", taskId: "load_raw_table", operator: "SnowflakeOperator", taskGroup: "load", retries: "2", pool: "warehouse_loads", triggerRule: "all_success" }
       });
       const gate = addNode("all_extracts_loaded", "orchestrate", "gate downstream dbt build", 1110, 320, {
         width: 220,
         height: 130,
-        subtype: "airflow.task",
-        details: { taskId: "all_extracts_loaded", operator: "EmptyOperator", taskGroup: "load", triggerRule: "all_success" }
+        details: { platform: "airflow", objectKind: "task", taskId: "all_extracts_loaded", operator: "EmptyOperator", taskGroup: "load", triggerRule: "all_success" }
       });
       const raw = addNode("raw_orders", "table", "loaded raw table", 1600, 320, {
         width: 300,
@@ -3318,17 +5121,154 @@
     }
 
     function customPatterns() {
+      if (customPatternsCache) return customPatternsCache;
       try {
-        return JSON.parse(localStorage.getItem("pipeflowCustomPatterns") || "[]");
+        customPatternsCache = JSON.parse(localStorage.getItem("pipeflowCustomPatterns") || "[]");
       } catch {
         localStorage.removeItem("pipeflowCustomPatterns");
-        return [];
+        customPatternsCache = [];
       }
+      return customPatternsCache;
     }
 
     function writeCustomPatterns(patterns) {
-      localStorage.setItem("pipeflowCustomPatterns", JSON.stringify(patterns.slice(0, 24)));
+      customPatternsCache = patterns.slice(0, 24);
+      localStorage.setItem("pipeflowCustomPatterns", JSON.stringify(customPatternsCache));
+      customPatternsDirty = true;
       renderCustomPatterns();
+    }
+
+    function publicNode(node) {
+      const clone = JSON.parse(JSON.stringify(node));
+      delete clone.subtype;
+      clone.details = normalizeDetails(clone.type, clone.details);
+      return clone;
+    }
+
+    function publicEdge(edge) {
+      const clone = { ...edge };
+      clone.labelPriority = normalizeEdgeLabelPriority(edge.labelPriority);
+      if (clone.labelPriority === "normal") delete clone.labelPriority;
+      return clone;
+    }
+
+    function publicBoardData(boardData) {
+      const nodeIds = new Set((boardData.nodes || []).map(node => node.id));
+      return {
+        title: boardData.title || "Detail Board",
+        nodes: (boardData.nodes || []).map(publicNode),
+        edges: (boardData.edges || []).map(publicEdge),
+        relationships: normalizeRelationships(boardData.relationships || [], nodeIds)
+      };
+    }
+
+    function toCompactBoardJson() {
+      syncAllPromotedOverviewNodes();
+      persistActiveBoard();
+      const overview = overviewBoard();
+      const detailBoards = {};
+      Object.entries(state.boards).forEach(([key, boardData]) => {
+        if (key === "__overview__") return;
+        detailBoards[key] = compactBoardData({
+          title: boardData.title || overviewNode(key)?.label || "Detail Board",
+          nodes: boardData.nodes || [],
+          edges: boardData.edges || [],
+          relationships: boardData.relationships || []
+        }, { includeTitle: true });
+      });
+      return JSON.stringify({
+        schemaVersion: 2,
+        title: state.title,
+        nodes: (overview.nodes || []).map(compactNode),
+        edges: (overview.edges || []).map(compactEdge),
+        relationships: compactRelationships(overview.relationships || [], new Set((overview.nodes || []).map(node => node.id))),
+        boards: detailBoards
+      });
+    }
+
+    function compactBoardData(boardData, options = {}) {
+      const nodeIds = new Set((boardData.nodes || []).map(node => node.id));
+      const compact = {
+        nodes: (boardData.nodes || []).map(compactNode),
+        edges: (boardData.edges || []).map(compactEdge),
+        relationships: compactRelationships(boardData.relationships || [], nodeIds)
+      };
+      if (options.includeTitle && boardData.title) compact.title = boardData.title;
+      if (!compact.relationships.length) delete compact.relationships;
+      return compact;
+    }
+
+    function compactNode(node) {
+      const compact = {
+        id: node.id,
+        label: node.label,
+        type: node.type,
+        x: node.x,
+        y: node.y
+      };
+      addCompactField(compact, "width", node.width);
+      addCompactField(compact, "height", node.height);
+      addCompactField(compact, "parentId", node.parentId);
+      addCompactField(compact, "notes", node.notes);
+      ["columns", "grain", "primaryKey", "foreignKeys", "timestamps", "tests"].forEach(key => addCompactField(compact, key, node[key]));
+      const details = compactDetails(normalizeDetails(node.type, node.details), node.type);
+      if (Object.keys(details).length) compact.details = details;
+      return compact;
+    }
+
+    function compactDetails(details, nodeType) {
+      const compact = {};
+      Object.entries(details || {}).forEach(([key, value]) => {
+        if (nodeType === "area" && key === "boundaryKind" && value === "generic") return;
+        addCompactField(compact, key, value);
+      });
+      return compact;
+    }
+
+    function compactEdge(edge) {
+      const compact = {
+        id: edge.id,
+        from: edge.from,
+        to: edge.to
+      };
+      const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
+      const direction = normalizeEdgeDirection(edge.direction);
+      const labelPriority = normalizeEdgeLabelPriority(edge.labelPriority);
+      if (kind !== "flow") compact.kind = kind;
+      addCompactField(compact, "label", edge.label);
+      if (direction !== "forward") compact.direction = direction;
+      if (edge.fromSide && edge.fromSide !== "auto") compact.fromSide = normalizeEdgeSide(edge.fromSide);
+      if (edge.toSide && edge.toSide !== "auto") compact.toSide = normalizeEdgeSide(edge.toSide);
+      if (labelPriority !== "normal") compact.labelPriority = labelPriority;
+      return compact;
+    }
+
+    function compactRelationships(relationships, nodeIds) {
+      return normalizeRelationships(relationships || [], nodeIds).map(relationship => {
+        const compact = {
+          id: relationship.id,
+          kind: relationship.kind,
+          from: relationship.from,
+          targets: relationship.targets.map(compactRelationshipTarget)
+        };
+        addCompactField(compact, "label", relationship.label);
+        addCompactField(compact, "notes", relationship.notes);
+        return compact;
+      });
+    }
+
+    function compactRelationshipTarget(target) {
+      const compact = {};
+      addCompactField(compact, "nodeId", target.nodeId);
+      addCompactField(compact, "areaId", target.areaId);
+      if (target.selector && typeof target.selector === "object") compact.selector = target.selector;
+      return compact;
+    }
+
+    function addCompactField(target, key, value) {
+      if (value === undefined || value === null || value === "" || value === false) return;
+      if (Array.isArray(value) && !value.length) return;
+      target[key] = value;
     }
 
     function connectedComponentFrom(nodeId) {
@@ -3350,17 +5290,32 @@
         if (currentNode?.type === "area") {
           containedNodes(currentNode).forEach(node => enqueue(node.id));
         } else if (currentNode) {
+          if (currentNode.parentId) enqueue(currentNode.parentId);
           containingAreas(currentNode).forEach(area => enqueue(area.id));
         }
+        normalizeRelationships(state.relationships).forEach(relationship => {
+          const targetIds = relationshipTargetIds(relationship);
+          if (relationship.from === current) targetIds.forEach(enqueue);
+          if (targetIds.includes(current)) enqueue(relationship.from);
+        });
       }
-      const nodes = state.nodes.filter(node => seen.has(node.id));
+      const nodes = state.nodes.filter(node => seen.has(node.id)).map(publicNode);
       const ids = new Set(nodes.map(node => node.id));
       const edges = state.edges.filter(edge => ids.has(edge.from) && ids.has(edge.to));
       const boards = {};
-      nodes.filter(node => node.type === "area" && state.boards[node.id]).forEach(area => {
-        boards[area.id] = JSON.parse(JSON.stringify(state.boards[area.id]));
+      nodes.filter(node => state.boards[node.id]).forEach(owner => {
+        boards[owner.id] = publicBoardData(state.boards[owner.id]);
       });
-      return { nodes, edges, boards };
+      const relationships = normalizeRelationships(state.relationships).filter(relationship => relationshipWithinIds(relationship, ids));
+      return { nodes, edges: edges.map(publicEdge), boards, relationships };
+    }
+
+    function relationshipTargetIds(relationship) {
+      return (relationship.targets || []).flatMap(target => [target.nodeId, target.areaId].filter(Boolean));
+    }
+
+    function relationshipWithinIds(relationship, ids) {
+      return ids.has(relationship.from) && relationshipTargetIds(relationship).every(id => ids.has(id));
     }
 
     function containingAreas(node) {
@@ -3397,7 +5352,7 @@
         })),
         edges: component.edges.map(edge => ({ ...edge })),
         boards: component.boards || {},
-        relationships: state.relationships.filter(relationship => component.nodes.some(node => node.id === relationship.from))
+        relationships: component.relationships || []
       };
       writeCustomPatterns([pattern, ...customPatterns()]);
       setStatus(`Saved pattern "${pattern.name}".`);
@@ -3411,14 +5366,16 @@
         const bounds = boardBounds(state.nodes);
         const startX = Math.min(boardSize.width - 800, Math.max(160, bounds.x + bounds.width + 120));
         const startY = Math.min(boardSize.height - 700, Math.max(180, bounds.y + 80));
+        (pattern.nodes || []).forEach(patternNode => idMap.set(patternNode.id, uid("node")));
         (pattern.nodes || []).forEach(patternNode => {
           const cloned = JSON.parse(JSON.stringify(patternNode));
           const oldId = cloned.id;
-          cloned.id = uid("node");
+          cloned.id = idMap.get(oldId);
+          if (cloned.parentId && idMap.has(cloned.parentId)) cloned.parentId = idMap.get(cloned.parentId);
           cloned.x = startX + (Number.isFinite(cloned.x) ? cloned.x : 0);
           cloned.y = startY + (Number.isFinite(cloned.y) ? cloned.y : 0);
           cloned.details = normalizeDetails(cloned.type, cloned.details);
-          idMap.set(oldId, cloned.id);
+          syncDerivedSubtype(cloned);
           state.nodes.push(cloned);
         });
         (pattern.edges || []).forEach(patternEdge => {
@@ -3434,11 +5391,9 @@
           if (!idMap.has(oldAreaId)) return;
           state.boards[idMap.get(oldAreaId)] = cloneBoardWithNewIds(boardData);
         });
-        (pattern.relationships || []).forEach(relationship => {
-          const cloned = JSON.parse(JSON.stringify(relationship));
-          cloned.id = uid("rel");
-          cloned.from = idMap.get(cloned.from) || cloned.from;
-          state.relationships.push(cloned);
+        normalizeRelationships(pattern.relationships || []).forEach(relationship => {
+          const cloned = cloneRelationshipWithNewIds(relationship, idMap);
+          if (cloned) state.relationships.push(cloned);
         });
         state.selectedNodeId = idMap.values().next().value || null;
         render();
@@ -3467,21 +5422,18 @@
           <button data-delete-pattern="${pattern.id}" class="danger" title="Delete pattern" aria-label="Delete ${escapeAttr(pattern.name)}">Del</button>
         </div>
       `).join("");
-      container.querySelectorAll("[data-custom-pattern]").forEach(button => {
-        button.addEventListener("click", () => addCustomPattern(button.dataset.customPattern));
-      });
-      container.querySelectorAll("[data-delete-pattern]").forEach(button => {
-        button.addEventListener("click", () => deleteCustomPattern(button.dataset.deletePattern));
-      });
+      customPatternsDirty = false;
     }
 
     function cloneBoardWithNewIds(boardData) {
       const idMap = new Map();
+      (boardData.nodes || []).forEach(node => idMap.set(node.id, uid("node")));
       const nodes = (boardData.nodes || []).map(node => {
         const cloned = JSON.parse(JSON.stringify(node));
-        idMap.set(cloned.id, uid("node"));
         cloned.id = idMap.get(node.id);
+        if (cloned.parentId && idMap.has(cloned.parentId)) cloned.parentId = idMap.get(cloned.parentId);
         cloned.details = normalizeDetails(cloned.type, cloned.details);
+        syncDerivedSubtype(cloned);
         return cloned;
       });
       const edges = (boardData.edges || [])
@@ -3495,8 +5447,32 @@
       return {
         title: boardData.title || "Detail Board",
         nodes,
-        edges
+        edges,
+        relationships: normalizeRelationships(boardData.relationships || [])
+          .map(relationship => cloneRelationshipWithNewIds(relationship, idMap))
+          .filter(Boolean)
       };
+    }
+
+    function cloneRelationshipWithNewIds(relationship, idMap) {
+      const cloned = JSON.parse(JSON.stringify(relationship));
+      const mappedFrom = idMap.get(cloned.from);
+      if (!mappedFrom) return null;
+      cloned.id = uid("rel");
+      cloned.from = mappedFrom;
+      cloned.targets = (cloned.targets || []).map(target => {
+        const mapped = { ...target };
+        if (mapped.nodeId) {
+          if (!idMap.has(mapped.nodeId)) return null;
+          mapped.nodeId = idMap.get(mapped.nodeId);
+        }
+        if (mapped.areaId) {
+          if (!idMap.has(mapped.areaId)) return null;
+          mapped.areaId = idMap.get(mapped.areaId);
+        }
+        return mapped;
+      }).filter(Boolean);
+      return cloned.targets.length ? cloned : null;
     }
 
     function duplicateSelected() {
@@ -3518,16 +5494,18 @@
       const component = selected.type === "area" ? connectedComponentFrom(selected.id) : {
         nodes: [selected],
         edges: [],
-        boards: selected.type === "area" && state.boards[selected.id] ? { [selected.id]: state.boards[selected.id] } : {}
+        boards: state.boards[selected.id] ? { [selected.id]: state.boards[selected.id] } : {}
       };
       const idMap = new Map();
+      component.nodes.forEach(node => idMap.set(node.id, uid("node")));
       component.nodes.forEach(node => {
         const cloned = JSON.parse(JSON.stringify(node));
-        idMap.set(node.id, uid("node"));
         cloned.id = idMap.get(node.id);
+        if (cloned.parentId && idMap.has(cloned.parentId)) cloned.parentId = idMap.get(cloned.parentId);
         cloned.x += 46;
         cloned.y += 46;
         cloned.details = normalizeDetails(cloned.type, cloned.details);
+        syncDerivedSubtype(cloned);
         state.nodes.push(cloned);
       });
       component.edges.forEach(edgeItem => {
@@ -3538,6 +5516,10 @@
           from: idMap.get(edgeItem.from),
           to: idMap.get(edgeItem.to)
         });
+      });
+      (component.relationships || []).forEach(relationship => {
+        const cloned = cloneRelationshipWithNewIds(relationship, idMap);
+        if (cloned) state.relationships.push(cloned);
       });
       Object.entries(component.boards || {}).forEach(([oldAreaId, boardData]) => {
         if (!idMap.has(oldAreaId)) return;
@@ -3553,12 +5535,12 @@
     function selectedObjectPayload() {
       const node = state.nodes.find(item => item.id === state.selectedNodeId);
       if (node) {
-        const payload = { node: JSON.parse(JSON.stringify(node)) };
-        if (node.type === "area" && state.boards[node.id]) payload.board = state.boards[node.id];
+        const payload = { node: publicNode(node) };
+        if (state.boards[node.id]) payload.board = publicBoardData(state.boards[node.id]);
         return payload;
       }
       const edge = state.edges.find(item => item.id === state.selectedEdgeId);
-      return edge ? { edge: JSON.parse(JSON.stringify(edge)) } : null;
+      return edge ? { edge: publicEdge(edge) } : null;
     }
 
     function copySelectedJson() {
@@ -3579,7 +5561,15 @@
     }
 
     function quickAddToken(node) {
-      return `${node.label}[${node.type || "store"}${node.subtype ? `:${node.subtype}` : ""}]`;
+      const details = normalizeDetails(node.type, node.details);
+      if (node.type === "area") {
+        const tokens = ["area", details.boundaryKind || "generic", details.platform || "", details.scope || ""];
+        while (tokens.length > 1 && !tokens[tokens.length - 1]) tokens.pop();
+        return `${node.label}[${tokens.join("|")}]`;
+      }
+      const tokens = [node.type || "store", details.platform || "", details.objectKind || ""];
+      while (tokens.length > 1 && !tokens[tokens.length - 1]) tokens.pop();
+      return `${node.label}[${tokens.join("|")}]`;
     }
 
     function copySelectedQuickAdd() {
@@ -3596,63 +5586,136 @@
       const from = state.nodes.find(item => item.id === edge.from);
       const to = state.nodes.find(item => item.id === edge.to);
       if (!from || !to) return;
-      const arrow = edge.kind && edge.kind !== "flow" ? ` -${edge.kind}-> ` : " -> ";
+      const arrow = quickAddEdgeToken(edge);
       copyText(`${quickAddToken(from)}${arrow}${quickAddToken(to)}`);
+    }
+
+    function quickAddEdgeToken(edge) {
+      const kind = edge.kind && edge.kind !== "flow" ? edge.kind : "";
+      const direction = normalizeEdgeDirection(edge.direction);
+      if (direction === "both") return kind ? ` <-${kind}-> ` : " <-> ";
+      if (direction === "none") return kind ? ` -${kind}- ` : " -- ";
+      return kind ? ` -${kind}-> ` : " -> ";
     }
 
     function toBoardJson() {
       syncAllPromotedOverviewNodes();
+      persistActiveBoard();
       const overview = overviewBoard();
       const detailBoards = {};
       Object.entries(state.boards).forEach(([key, boardData]) => {
         if (key === "__overview__") return;
-        detailBoards[key] = boardData;
+        detailBoards[key] = publicBoardData({
+          title: boardData.title || overviewNode(key)?.label || "Detail Board",
+          nodes: boardData.nodes || [],
+          edges: boardData.edges || [],
+          relationships: boardData.relationships || []
+        });
       });
       return JSON.stringify({
         schemaVersion: 2,
         title: state.title,
-        nodes: overview.nodes,
-        edges: overview.edges,
-        relationships: state.relationships,
+        nodes: (overview.nodes || []).map(publicNode),
+        edges: (overview.edges || []).map(publicEdge),
+        relationships: normalizeRelationships(overview.relationships || [], new Set((overview.nodes || []).map(node => node.id))),
         boards: detailBoards
       }, null, 2);
     }
 
-    function importBoardJson(text, options = {}) {
+    function buildImportCandidate(text) {
       const parsed = JSON.parse(text);
       if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
         throw new Error("JSON must include nodes and edges arrays.");
       }
-      if (!options.skipHistory) pushHistory("Import");
-      state.schemaVersion = Number.isFinite(parsed.schemaVersion) ? parsed.schemaVersion : 1;
-      state.title = parsed.title || "Mock system design board";
-      state.activeAreaId = null;
-      state.relationships = normalizeRelationships(parsed.relationships);
-      const importedOverview = normalizeBoard(parsed);
-      state.boards = {
+      validateRawImportBundle(parsed);
+      const importedOverview = normalizeBoard({ ...parsed, relationships: parsed.relationships || [] });
+      const importedBoards = {
         __overview__: {
           title: "Pipeline Overview",
           nodes: importedOverview.nodes,
-          edges: importedOverview.edges
+          edges: importedOverview.edges,
+          relationships: importedOverview.relationships
         }
       };
       if (parsed.boards && typeof parsed.boards === "object") {
         Object.entries(parsed.boards).forEach(([key, boardData]) => {
           const normalized = normalizeBoard(boardData || {});
-          state.boards[key] = {
-            title: String(boardData?.title || overviewNode(key)?.label || "Detail Board"),
+          importedBoards[key] = {
+            title: String(boardData?.title || importedOverview.nodes.find(node => node.id === key)?.label || "Detail Board"),
             nodes: normalized.nodes,
-            edges: normalized.edges
+            edges: normalized.edges,
+            relationships: normalized.relationships
           };
         });
       }
+      validateImportedBoards(importedBoards);
+      return {
+        text,
+        parsed,
+        importedBoards,
+        summary: importSummary(parsed, importedBoards)
+      };
+    }
+
+    function importSummary(parsed, importedBoards) {
+      const detailBoards = Object.entries(importedBoards).filter(([key]) => key !== "__overview__");
+      const overview = importedBoards.__overview__ || { nodes: [], edges: [], relationships: [] };
+      const detailNodeCount = detailBoards.reduce((total, [, boardData]) => total + (boardData.nodes || []).length, 0);
+      const detailEdgeCount = detailBoards.reduce((total, [, boardData]) => total + (boardData.edges || []).length, 0);
+      const detailRelationshipCount = detailBoards.reduce((total, [, boardData]) => total + (boardData.relationships || []).length, 0);
+      return {
+        title: String(parsed.title || "Untitled import"),
+        nodes: (overview.nodes || []).length + detailNodeCount,
+        overviewNodes: (overview.nodes || []).length,
+        edges: (overview.edges || []).length + detailEdgeCount,
+        relationships: (overview.relationships || []).length + detailRelationshipCount,
+        detailBoards: detailBoards.length
+      };
+    }
+
+    function validateRawImportBundle(parsed) {
+      if (!schema.validateBoardBundle) return;
+      schema.validateBoardBundle("import", {
+        schemaVersion: Number.isFinite(parsed.schemaVersion) ? parsed.schemaVersion : 2,
+        title: parsed.title || "Import",
+        nodes: parsed.nodes || [],
+        edges: parsed.edges || [],
+        relationships: parsed.relationships || [],
+        boards: parsed.boards || {}
+      });
+    }
+
+    function importBoardJson(text, options = {}) {
+      clearImportErrors();
+      const candidate = buildImportCandidate(text);
+      if (!options.skipHistory) pushHistory("Import");
+      state.schemaVersion = Number.isFinite(candidate.parsed.schemaVersion) ? candidate.parsed.schemaVersion : 1;
+      state.title = candidate.parsed.title || "Mock system design board";
+      state.activeAreaId = null;
+      state.boards = candidate.importedBoards;
       state.nodes = state.boards.__overview__.nodes;
       state.edges = state.boards.__overview__.edges;
+      state.relationships = state.boards.__overview__.relationships;
       state.selectedNodeId = null;
       state.selectedEdgeId = null;
       state.pendingLinkFrom = null;
+      resetDisplayState();
       render();
-      save();
+      if (!options.skipSave) save();
+    }
+
+    function reviewImportJson() {
+      const importText = document.getElementById("importText").value;
+      if (pendingImportReview?.text === importText) {
+        importBoardJson(importText);
+        pendingImportReview = null;
+        clearImportErrors();
+        setStatus("Imported reviewed board JSON.");
+        return;
+      }
+      pendingImportReview = buildImportCandidate(importText);
+      showImportReview(pendingImportReview.summary);
+      setStatus("Import validated. Review counts, then click Import Reviewed to replace the board.");
     }
 
     function normalizeBoard(boardData) {
@@ -3662,7 +5725,7 @@
         id: node.id || uid("node"),
         label: String(node.label || `Node ${index + 1}`),
         type: nodeTypes.includes(node.type) ? node.type : inferType(node.label || "", index),
-        subtype: typeof node.subtype === "string" ? node.subtype : (typeof node.details?.subtype === "string" ? node.details.subtype : ""),
+        subtype: "",
         parentId: typeof node.parentId === "string" ? node.parentId : "",
         notes: String(node.notes || ""),
         x: Number.isFinite(node.x) ? node.x : 120 + index * 220,
@@ -3675,13 +5738,11 @@
         foreignKeys: String(node.foreignKeys || ""),
         timestamps: String(node.timestamps || ""),
         tests: String(node.tests || ""),
-        details: normalizeDetails(nodeTypes.includes(node.type) ? node.type : inferType(node.label || "", index), {
-          ...node.details,
-          subtype: typeof node.subtype === "string" ? node.subtype : (typeof node.details?.subtype === "string" ? node.details.subtype : "")
-        })
+        details: normalizeDetails(nodeTypes.includes(node.type) ? node.type : inferType(node.label || "", index), node.details)
       }));
       nodes.forEach(node => {
         node.details = normalizeDetails(node.type, node.details);
+        syncDerivedSubtype(node);
         if (node.type !== "table") return;
         const tableMeta = defaultTableMeta(node.label);
         if (!node.columns) node.columns = defaultColumns(node.label);
@@ -3699,24 +5760,116 @@
           from: edge.from,
           to: edge.to,
           label: String(edge.label || ""),
-          kind: edgeKinds.includes(edge.kind) ? edge.kind : "flow"
+          kind: edgeKinds.includes(edge.kind) ? edge.kind : "flow",
+          labelPriority: normalizeEdgeLabelPriority(edge.labelPriority),
+          direction: normalizeEdgeDirection(edge.direction),
+          fromSide: normalizeEdgeSide(edge.fromSide),
+          toSide: normalizeEdgeSide(edge.toSide)
         }));
-      return { nodes, edges };
+      const relationships = normalizeRelationships(boardData.relationships || []);
+      return { nodes, edges, relationships };
     }
 
-    function normalizeRelationships(relationships = []) {
+    function normalizeRelationships(relationships = [], nodeIds = null) {
       if (!Array.isArray(relationships)) return [];
+      const seen = new Set();
       return relationships
         .filter(item => item && typeof item === "object")
-        .map((item, index) => ({
-          id: String(item.id || uid("rel")),
-          type: String(item.type || "relates"),
-          from: String(item.from || ""),
-          targets: Array.isArray(item.targets) ? item.targets : [],
-          display: item.display && typeof item.display === "object" ? item.display : { mode: "rollup", label: "" },
-          notes: String(item.notes || "")
-        }))
-        .filter(item => item.from || item.targets.length || item.id || index >= 0);
+        .map(item => {
+          const kind = relationshipKinds.includes(item.kind) ? item.kind : "relates";
+          const label = String(item.label || "");
+          const targets = normalizeRelationshipTargets(item);
+          return {
+            id: String(item.id || uid("rel")),
+            kind,
+            from: String(item.from || ""),
+            targets,
+            label,
+            notes: String(item.notes || ""),
+            display: {
+              mode: String(item.display?.mode || "rollup"),
+              label
+            }
+          };
+        })
+        .filter(item => {
+          if (!item.from || !item.targets.length) return false;
+          if (nodeIds && !nodeIds.has(item.from)) return false;
+          if (nodeIds && !item.targets.every(target => validRelationshipTarget(target, nodeIds))) return false;
+          if (seen.has(item.id)) item.id = uid("rel");
+          seen.add(item.id);
+          return true;
+        });
+    }
+
+    function normalizeRelationshipTargets(item) {
+      const rawTargets = Array.isArray(item.targets) ? item.targets : [];
+      const targets = rawTargets.map(target => {
+        if (typeof target === "string") return { nodeId: target };
+        if (!target || typeof target !== "object") return null;
+        const normalized = {};
+        if (target.nodeId) normalized.nodeId = String(target.nodeId);
+        if (target.areaId) normalized.areaId = String(target.areaId);
+        if (target.selector && typeof target.selector === "object") normalized.selector = target.selector;
+        return Object.keys(normalized).length ? normalized : null;
+      }).filter(Boolean);
+      const deduped = [];
+      const seen = new Set();
+      targets.forEach(target => {
+        const key = JSON.stringify(target);
+        if (seen.has(key)) return;
+        seen.add(key);
+        deduped.push(target);
+      });
+      return deduped;
+    }
+
+    function validRelationshipTarget(target, nodeIds) {
+      if (target.nodeId) return nodeIds.has(target.nodeId);
+      if (target.areaId) return nodeIds.has(target.areaId);
+      return Boolean(target.selector);
+    }
+
+    function validateImportedBoards(boards) {
+      const overview = boards.__overview__;
+      if (!overview) throw new Error("import missing overview board.");
+      const bundle = {
+        schemaVersion: 2,
+        title: state.title,
+        nodes: overview.nodes,
+        edges: overview.edges,
+        relationships: overview.relationships,
+        boards: Object.fromEntries(Object.entries(boards).filter(([key]) => key !== "__overview__").map(([key, boardData]) => [key, {
+          title: boardData.title,
+          nodes: boardData.nodes,
+          edges: boardData.edges,
+          relationships: boardData.relationships
+        }]))
+      };
+      if (schema.validateBoardBundle) {
+        schema.validateBoardBundle("import", bundle);
+        return;
+      }
+      Object.entries(boards).forEach(([key, boardData]) => validateImportedBoard(key, boardData));
+    }
+
+    function validateImportedBoard(key, boardData) {
+      const ids = new Set();
+      (boardData.nodes || []).forEach(node => {
+        if (ids.has(node.id)) throw new Error(`${key} has duplicate node id ${node.id}.`);
+        ids.add(node.id);
+      });
+      const badEdges = (boardData.edges || []).filter(edge => !ids.has(edge.from) || !ids.has(edge.to));
+      if (badEdges.length) throw new Error(`${key} has ${badEdges.length} edge(s) pointing at missing nodes.`);
+      const badEdgeOptions = (boardData.edges || []).filter(edge => !edgeKinds.includes(edge.kind) || !edgeDirections.includes(edge.direction) || (edge.fromSide && !edgeSides.includes(edge.fromSide)) || (edge.toSide && !edgeSides.includes(edge.toSide)));
+      if (badEdgeOptions.length) throw new Error(`${key} has ${badEdgeOptions.length} edge(s) with invalid kind, direction, or anchor side.`);
+      const badParents = (boardData.nodes || []).filter(node => node.parentId && !ids.has(node.parentId));
+      if (badParents.length) throw new Error(`${key} has ${badParents.length} node(s) with missing parentId.`);
+      const badRelationships = (boardData.relationships || []).filter(relationship => {
+        if (!ids.has(relationship.from)) return true;
+        return !relationship.targets.every(target => validRelationshipTarget(target, ids));
+      });
+      if (badRelationships.length) throw new Error(`${key} has ${badRelationships.length} relationship(s) pointing at missing nodes.`);
     }
 
     function toMermaid() {
@@ -3740,13 +5893,21 @@
         if (!from || !to) return;
         const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
         const label = [kind !== "flow" ? kind : "", edge.label || ""].filter(Boolean).join(": ");
+        const connector = mermaidConnector(edge);
         if (label) {
-          lines.push(`    ${from} -->|"${escapeMermaid(label)}"| ${to}`);
+          lines.push(`    ${from} ${connector}|"${escapeMermaid(label)}"| ${to}`);
         } else {
-          lines.push(`    ${from} --> ${to}`);
+          lines.push(`    ${from} ${connector} ${to}`);
         }
       });
       return lines.join("\n");
+    }
+
+    function mermaidConnector(edge) {
+      const direction = normalizeEdgeDirection(edge.direction);
+      if (direction === "both") return "<-->";
+      if (direction === "none") return "---";
+      return "-->";
     }
 
     function buildHandoffPrompt() {
@@ -3756,15 +5917,18 @@
 Rules:
 - Preserve node labels unless a cleanup is obvious.
 - Keep the board JSON schema exactly: schemaVersion, title, nodes, edges, relationships, boards.
-- Valid node types: source, contract, ingest, store, orchestrate, transform, quality, table, metric, catalog, serve, monitor, area.
-- Nodes may include subtype and parentId. Preferred subtypes include dbt.project, dbt.model, dbt.snapshot, dbt.seed, dbt.source, dbt.test, dbt.metric, airflow.dag, airflow.task_group, airflow.task, and airflow.sensor.
+- Valid node types: ${nodeTypes.join(", ")}.
+- Cards use broad type values plus details.platform and details.objectKind. Areas use type "area" plus details.boundaryKind, details.platform, and details.scope.
+- Common card roles: source, contract, ingest, store, compute, orchestrate, transform, quality, table, metric, catalog, serve, monitor.
+- Common area boundary kinds: ${boundaryKinds.join(", ")}.
+- Common platforms: ${platformOptions.filter(Boolean).join(", ")}.
 - Table nodes may include a columns string with one column per line, such as "order_id string".
 - Table nodes may include grain, primaryKey, foreignKeys, timestamps, and tests.
 - Nodes may include optional details for documentation fields. Preserve existing details unless asked to clean them up.
-- Area nodes may include width, height, subtype, and details.areaKind. Valid areaKind values: ${areaKinds.join(", ")}.
-- Area nodes can own nested detail boards in the top-level boards object, keyed by area node id.
+- Areas represent visual/system boundaries such as domains, layers, platforms, warehouses, lakehouses, orchestration scopes, governance scopes, or ownership scopes.
+- Semantic/tooling nodes can own nested detail boards in the top-level boards object, keyed by node id. Use this for contracts, catalogs, governance, quality, Airflow DAGs, metrics, or Snowflake/dbt/AWS objects. Keep ordinary table schema/grain on the table card unless a table detail board already exists.
 - Detail-board nodes may include details.promotedToOverview. Promoted nodes can roll up as compact overview summary cards with promotedFromArea and promotedFromNode.
-- Edges may include kind. Valid edge kinds: ${edgeKinds.join(", ")}.
+- Edges may include kind, direction, fromSide, toSide, and labelPriority. Valid edge kinds: ${edgeKinds.join(", ")}. Valid direction values: ${edgeDirections.join(", ")}. Valid side values: ${edgeSides.join(", ")}. Valid labelPriority values: ${edgeLabelPriorities.join(", ")}.
 - Use visual edges for flow, lineage, and execution. Use semantic edge kinds or relationships for ownership, tests, monitors, and governance instead of drawing misleading data-flow arrows.
 - Use x/y coordinates for a left-to-right layout.
 - Do not add design assumptions that are not in my instruction or current board.
@@ -3772,6 +5936,17 @@ Rules:
 Current board JSON:
 
 ${toBoardJson()}`;
+    }
+
+    function buildCompactHandoffPrompt() {
+      const instruction = document.getElementById("aiInstruction").value.trim() || "Clean up this PipeFlow board. Preserve my design intent. Add only nodes or edges that I explicitly ask for. Return updated board JSON first, then a short explanation.";
+      return `${instruction}
+
+Return sparse canonical PipeFlow JSON that the app can import. Keep schemaVersion, title, nodes, edges, relationships, and boards. Omit empty strings and default edge fields. Missing edge kind is flow, missing direction is forward, and missing labelPriority is normal. Valid labelPriority values: ${edgeLabelPriorities.join(", ")}. Valid edge kinds: ${edgeKinds.join(", ")}. Do not add assumptions that are not in my instruction or current board.
+
+Current sparse board JSON:
+
+${toCompactBoardJson()}`;
     }
 
     function loadTrailshop() {
@@ -3868,19 +6043,27 @@ ${toBoardJson()}`;
     }
 
     function saveNow() {
-      if (saveTimer) {
-        window.clearTimeout(saveTimer);
-        saveTimer = null;
-      }
-      localStorage.setItem("mockSystemDesignWhiteboard", toBoardJson());
-      saveUiState();
+      return perfTime("save", () => {
+        if (saveTimer) {
+          window.clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        try {
+          localStorage.setItem("mockSystemDesignWhiteboard", toBoardJson());
+          saveUiState();
+        } catch (error) {
+          setStatus(`Autosave failed: ${error.message}`);
+        }
+      });
     }
 
     function saveUiState() {
+      const { density, labelDisplay, showSemanticEdges, showAreaTint, focusNeighborhood, ...persistedUi } = state.ui;
       localStorage.setItem("mockSystemDesignWhiteboardUi", JSON.stringify({
         mode: state.mode,
         checklist: state.checklist,
-        ui: state.ui
+        ui: persistedUi,
+        theme: state.ui.theme
       }));
     }
 
@@ -3895,8 +6078,19 @@ ${toBoardJson()}`;
             leftCollapsed: Boolean(saved.ui.leftCollapsed),
             rightCollapsed: Boolean(saved.ui.rightCollapsed),
             focusCanvas: Boolean(saved.ui.focusCanvas),
-            coachingMode: ["quiet", "full", "off"].includes(saved.ui.coachingMode) ? saved.ui.coachingMode : state.ui.coachingMode
+            coachingMode: ["quiet", "full", "off"].includes(saved.ui.coachingMode) ? saved.ui.coachingMode : state.ui.coachingMode,
+            theme: themeOptions.some(item => item.id === saved.ui.theme) ? saved.ui.theme : state.ui.theme,
+            sidebarTab: ["build", "library", "session"].includes(saved.ui.sidebarTab) ? saved.ui.sidebarTab : state.ui.sidebarTab,
+            inspectorTab: ["props", "conn", "export"].includes(saved.ui.inspectorTab) ? saved.ui.inspectorTab : state.ui.inspectorTab,
+            density: "full",
+            labelDisplay: "all",
+            showSemanticEdges: true,
+            showAreaTint: true,
+            focusNeighborhood: false
           };
+        }
+        if (themeOptions.some(item => item.id === saved.theme)) {
+          state.ui.theme = saved.theme;
         }
       } catch {
         localStorage.removeItem("mockSystemDesignWhiteboardUi");
@@ -3904,20 +6098,28 @@ ${toBoardJson()}`;
     }
 
     function savedBoards() {
+      if (savedBoardsCache) return savedBoardsCache;
       try {
-        return JSON.parse(localStorage.getItem("mockSystemDesignWhiteboardSnapshots") || "[]");
+        savedBoardsCache = JSON.parse(localStorage.getItem("mockSystemDesignWhiteboardSnapshots") || "[]");
       } catch {
-        return [];
+        savedBoardsCache = [];
       }
+      return savedBoardsCache;
     }
 
     function writeSavedBoards(items) {
-      localStorage.setItem("mockSystemDesignWhiteboardSnapshots", JSON.stringify(items));
-      savedBoardsDirty = true;
-      renderSavedBoards();
+      savedBoardsCache = items;
+      try {
+        localStorage.setItem("mockSystemDesignWhiteboardSnapshots", JSON.stringify(items));
+        savedBoardsDirty = true;
+        renderSavedBoards();
+      } catch (error) {
+        setStatus(`Saved board write failed: ${error.message}`);
+      }
     }
 
     function seedStarterSnapshots() {
+      if (isPortableMode()) return;
       const bundle = window.WHITEBOARD_STARTERS || starterBoards || {};
       if (!Object.keys(bundle).length) {
         setStatus("Starter bundle not loaded. Refresh the page if sample starters are missing.");
@@ -3960,30 +6162,26 @@ ${toBoardJson()}`;
         '<p class="saved-subtitle">Your snapshots</p>',
         renderItems(items)
       ].join("");
-      container.querySelectorAll("[data-load-saved]").forEach(button => {
-        button.addEventListener("click", () => {
-          const selected = savedBoards().find(item => item.id === button.dataset.loadSaved);
-          if (!selected) return;
-          importBoardJson(JSON.stringify(selected.board));
-          setStatus("Loaded saved board.");
-        });
-      });
-      container.querySelectorAll("[data-delete-saved]").forEach(button => {
-        button.addEventListener("click", () => {
-          writeSavedBoards(savedBoards().filter(item => item.id !== button.dataset.deleteSaved));
-          setStatus("Deleted saved board.");
-        });
-      });
       savedBoardsDirty = false;
     }
 
     function load() {
+      const embedded = embeddedBoardJsonText();
+      if (embedded) {
+        try {
+          importBoardJson(embedded, { skipHistory: true, skipSave: true });
+          setStatus("Loaded portable embedded board. Download a new bundle to persist file changes.");
+        } catch (error) {
+          setStatus(`Portable embedded board failed to load: ${error.message}`);
+        }
+        return;
+      }
       const saved = localStorage.getItem("mockSystemDesignWhiteboard");
       if (!saved) return;
       try {
         importBoardJson(saved, { skipHistory: true });
-      } catch {
-        localStorage.removeItem("mockSystemDesignWhiteboard");
+      } catch (error) {
+        setStatus(`Saved board failed to load: ${error.message}`);
       }
     }
 
@@ -3994,14 +6192,86 @@ ${toBoardJson()}`;
 
     function downloadJson() {
       const isMarkdown = state.exportMode === "debrief" || state.exportMode === "docs";
-      const content = state.exportMode === "debrief" ? toDebriefMarkdown() : state.exportMode === "docs" ? toDocumentationMarkdown() : toBoardJson();
-      const blob = new Blob([content], { type: isMarkdown ? "text/markdown" : "application/json" });
+      const content = currentExportContent();
+      downloadFile(content, `${slugify(state.title || "whiteboard")}.${isMarkdown ? "md" : "json"}`, isMarkdown ? "text/markdown" : "application/json");
+    }
+
+    function downloadHtmlBundle() {
+      const title = state.title || "whiteboard";
+      const slug = slugify(title);
+      const boardJson = toBoardJson();
+      const html = portableHtml(boardJson);
+      downloadFile(boardJson, `${slug}.pipeflow.json`, "application/json");
+      window.setTimeout(() => {
+        downloadFile(html, `${slug}.pipeflow.html`, "text/html");
+      }, 120);
+      setStatus("Downloaded portable HTML bundle.");
+    }
+
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${slugify(state.title || "whiteboard")}.${isMarkdown ? "md" : "json"}`;
+      link.download = filename;
       link.click();
       URL.revokeObjectURL(url);
+    }
+
+    function portableHtml(boardJson) {
+      const clone = document.documentElement.cloneNode(true);
+      clone.dataset.pipeflowPortable = "true";
+      const titleEl = clone.querySelector("title");
+      if (titleEl) titleEl.textContent = `${state.title || "PipeFlow"} - PipeFlow`;
+      clone.querySelector(`#${starterScriptId}`)?.remove();
+      clone.querySelector(`#${embeddedBoardScriptId}`)?.remove();
+      clearPortableDynamicState(clone);
+
+      const embedded = document.createElement("script");
+      embedded.id = embeddedBoardScriptId;
+      embedded.type = "application/json";
+      embedded.textContent = `\n${escapeEmbeddedJson(boardJson)}\n  `;
+      const appScript = clone.querySelector(`#${appScriptId}`);
+      if (!appScript) throw new Error("Portable export failed: app script marker missing.");
+      appScript.before(embedded);
+      return `<!doctype html>\n${clone.outerHTML.replace(/[ \t]+$/gm, "")}\n`;
+    }
+
+    function clearPortableDynamicState(clone) {
+      clone.querySelectorAll("textarea").forEach(textarea => {
+        textarea.textContent = "";
+        textarea.value = "";
+      });
+      clone.querySelectorAll("input").forEach(input => {
+        if (input.type === "checkbox" || input.type === "radio") {
+          input.removeAttribute("checked");
+          return;
+        }
+        input.removeAttribute("value");
+      });
+      clone.querySelectorAll(".node").forEach(node => node.remove());
+      const edgeClone = clone.querySelector("#edges");
+      if (edgeClone) {
+        [...edgeClone.children].forEach(child => {
+          if (child.tagName.toLowerCase() !== "defs") child.remove();
+        });
+      }
+      const minimapClone = clone.querySelector("#minimapSvg");
+      if (minimapClone) minimapClone.textContent = "";
+      const importErrorsClone = clone.querySelector("#importErrors");
+      if (importErrorsClone) {
+        importErrorsClone.hidden = true;
+        importErrorsClone.textContent = "";
+      }
+      const statusClone = clone.querySelector("#status");
+      if (statusClone) statusClone.textContent = "";
+    }
+
+    function currentExportContent() {
+      if (state.exportMode === "debrief") return toDebriefMarkdown();
+      if (state.exportMode === "docs") return toDocumentationMarkdown();
+      if (state.exportMode === "json") return toBoardJson();
+      return toMermaid();
     }
 
     function slugify(text) {
@@ -4034,7 +6304,7 @@ ${toBoardJson()}`;
 
     function setExportMode(mode) {
       state.exportMode = mode;
-      updateExports();
+      updateExports({ immediate: true, force: true });
     }
 
     function setCoachingMode(mode) {
@@ -4042,6 +6312,38 @@ ${toBoardJson()}`;
       renderNudges();
       saveUiState();
       setStatus(`Coaching ${state.ui.coachingMode}.`);
+    }
+
+    function setDensity(value) {
+      state.ui.density = normalizeDensity(value);
+      updateChromeUi();
+      renderEdges();
+      setStatus(`Density: ${optionLabel(state.ui.density)}.`);
+    }
+
+    function setLabelDisplay(value) {
+      state.ui.labelDisplay = normalizeLabelDisplay(value);
+      updateChromeUi();
+      renderEdges();
+      setStatus(`Labels: ${optionLabel(state.ui.labelDisplay)}.`);
+    }
+
+    function toggleSemanticEdges() {
+      state.ui.showSemanticEdges = !state.ui.showSemanticEdges;
+      updateChromeUi();
+      setStatus(state.ui.showSemanticEdges ? "Semantic edges shown." : "Semantic edges hidden.");
+    }
+
+    function toggleAreaTint() {
+      state.ui.showAreaTint = !state.ui.showAreaTint;
+      updateChromeUi();
+      setStatus(state.ui.showAreaTint ? "Area tint shown." : "Area tint hidden.");
+    }
+
+    function toggleFocusNeighborhood() {
+      state.ui.focusNeighborhood = !state.ui.focusNeighborhood;
+      render();
+      setStatus(state.ui.focusNeighborhood ? "Focus path enabled." : "Focus path disabled.");
     }
 
     function toggleLeftPanel() {
@@ -4074,21 +6376,34 @@ Use Quick Add for fast interview sketching.
 
 ## Basic Flow
 
-Postgres[source] -batch-> Airflow[ingest] -batch-> raw_orders[table] -> dbt[transform] -> Dashboard[serve]
+Postgres[source|postgres|replica] -batch-> Airflow DAG[orchestrate|airflow|dag] -batch-> raw_orders[table|snowflake|table] -> dbt Project[area|transformation|dbt|project] -> Dashboard[serve|looker|dashboard]
 
-## Subtypes
+S3 Bucket[store|aws|s3-bucket] -event-> Snowpipe[ingest|snowflake|snowpipe] -loads-> Raw Orders[table|snowflake|table]
 
-dbt Project[area:dbt.project] -builds-> stg_orders[table:dbt.model] -batch-> fct_orders[table:dbt.model]
+## Identity Syntax
 
-Airflow DAG[area:airflow.dag] -runs-> extract_source[orchestrate:airflow.task] -runs-> load_raw[orchestrate:airflow.task]
+Cards: Name[role|platform|object-kind]
+
+Areas: Name[area|boundary-kind|platform|scope]
+
+dbt Project[area|transformation|dbt|project] -builds-> stg_orders[table|dbt|model] -batch-> fct_orders[table|dbt|model]
+
+Airflow DAG[orchestrate|airflow|dag] -runs-> extract_source[orchestrate|airflow|task] -runs-> load_raw[orchestrate|airflow|task]
+
+Iceberg Orders[table|iceberg|table] -catalogs-> Glue Catalog[catalog|glue|catalog]
 
 ## Rich Data Engineering Flow
 
 Producer API[source] -> Data Contract[contract] -> Contract Check[quality] -> Raw Landing[table] -> Catalog[catalog] -> BI Dashboard[serve]
 
+## Edge Direction
+
+Owner[catalog] -- Dataset[table]
+Service A[compute] <-> Service B[compute]
+
 ## Orchestration Flow
 
-Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> dbt Tests[quality] -> mart_orders[table]
+Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[table|snowflake|table] -> dbt Tests[quality|dbt|test] -> mart_orders[table|dbt|model]
 
 ## Node Types
 
@@ -4096,6 +6411,7 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
 - contract
 - ingest
 - store
+- compute
 - orchestrate
 - transform
 - table
@@ -4115,20 +6431,33 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
 - -api-> API movement
 - -file-> file delivery
 - -event-> event notification
+- -loads-> load/write responsibility
+- -publishes-> publish boundary
+- -materializes-> materialized model/table
+- -queries-> query/read path
+- -triggers-> trigger/event control
+- -depends-> dependency
 - -owns-> ownership or containment
 - -runs-> orchestration execution
 - -builds-> build responsibility, often dbt
 - -tests-> test coverage or gating
 - -monitors-> operational monitoring
 - -governs-> governance/catalog/control
+- -catalogs-> catalog registration or discovery
+- -secures-> access control or masking
+- -documents-> documentation or lineage
+- -contracts-> contract obligation
 - -belongs-> membership without implying flow
+- <-> creates a bidirectional edge
+- -- creates a no-arrow edge
 
 ## Tips
 
 - Put one flow per line.
 - Reuse the same node label to connect more edges to an existing card.
 - Use table cards for schemas and grain once the design moves into modeling.
-- Use areas for dbt projects, Airflow DAGs, task groups, platforms, domains, and ownership boundaries.
+- Use areas for visual/system boundaries: domains, layers, platforms, warehouses, lakehouses, and ownership scopes.
+- Use card detail boards for semantic objects: contracts, governance, catalogs, DAGs, metrics, and quality suites.
 - For richer imports, use Copy AI Handoff and ask Codex to return board JSON.`;
     }
 
@@ -4167,14 +6496,6 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
           <span>${escapeHtml(action.hint)}</span>
         </button>
       `).join("");
-      container.querySelectorAll("[data-command]").forEach(button => {
-        button.addEventListener("click", () => {
-          const action = commandActions.find(item => item.id === button.dataset.command);
-          if (!action) return;
-          closePalette();
-          action.run();
-        });
-      });
     }
 
     function togglePresentation() {
@@ -4197,10 +6518,10 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
     });
     document.getElementById("addNode").addEventListener("click", () => addNode("New node", "store", "", 160 + state.nodes.length * 20, 160 + state.nodes.length * 20));
     document.getElementById("addTable").addEventListener("click", () => addNode("new_table", "table", "grain: one row per ...", 180 + state.nodes.length * 20, 180 + state.nodes.length * 20));
-    document.getElementById("addArea").addEventListener("click", () => addNode("Area", "area", "", 70, 100, { width: 340, height: 280, details: { areaKind: "generic" } }));
-    document.getElementById("addSourceArea").addEventListener("click", () => addNode("Source", "area", "", 50, 90, { width: 240, height: 520, details: { areaKind: "source" } }));
-    document.getElementById("addCloudArea").addEventListener("click", () => addNode("Cloud", "area", "", 310, 90, { width: 620, height: 520, details: { areaKind: "ingestion" } }));
-    document.getElementById("addWarehouseArea").addEventListener("click", () => addNode("Data Warehouse", "area", "", 950, 90, { width: 560, height: 520, details: { areaKind: "warehouse" } }));
+    document.getElementById("addArea").addEventListener("click", () => addNode("Area", "area", "", 70, 100, { width: 340, height: 280, details: { boundaryKind: "generic" } }));
+    document.getElementById("addSourceArea").addEventListener("click", () => addNode("Source", "area", "", 50, 90, { width: 240, height: 520, details: { boundaryKind: "source", scope: "domain" } }));
+    document.getElementById("addCloudArea").addEventListener("click", () => addNode("Cloud", "area", "", 310, 90, { width: 620, height: 520, details: { boundaryKind: "cloud", platform: "aws", scope: "account" } }));
+    document.getElementById("addWarehouseArea").addEventListener("click", () => addNode("Data Warehouse", "area", "", 950, 90, { width: 560, height: 520, details: { boundaryKind: "warehouse", platform: "snowflake", scope: "database" } }));
     document.getElementById("autoLayout").addEventListener("click", autoLayout);
     document.getElementById("layoutSwimlanes").addEventListener("click", layoutSwimlanes);
     document.getElementById("layoutStar").addEventListener("click", layoutStarModel);
@@ -4208,6 +6529,11 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
     document.getElementById("showQuickAddDocs").addEventListener("click", showQuickAddDocs);
     document.getElementById("goOverview").addEventListener("click", exitToOverview);
     document.getElementById("toggleLeftPanel").addEventListener("click", toggleLeftPanel);
+    document.getElementById("densitySelect").addEventListener("change", event => setDensity(event.target.value));
+    document.getElementById("labelDisplaySelect").addEventListener("change", event => setLabelDisplay(event.target.value));
+    document.getElementById("toggleSemanticEdges").addEventListener("click", toggleSemanticEdges);
+    document.getElementById("toggleAreaTint").addEventListener("click", toggleAreaTint);
+    document.getElementById("toggleFocusNeighborhood").addEventListener("click", toggleFocusNeighborhood);
     document.getElementById("toggleRightPanel").addEventListener("click", toggleRightPanel);
     document.getElementById("focusCanvas").addEventListener("click", toggleFocusCanvas);
     document.getElementById("fitBoard").addEventListener("click", fitBoard);
@@ -4247,16 +6573,19 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
             __overview__: {
               title: "Pipeline Overview",
               nodes: state.nodes,
-              edges: state.edges
+              edges: state.edges,
+              relationships: []
             }
           };
         } else {
           state.boards[state.activeAreaId] = {
             title: overviewNode(state.activeAreaId)?.label || "Detail Board",
             nodes: state.nodes,
-            edges: state.edges
+            edges: state.edges,
+            relationships: []
           };
         }
+        state.relationships = [];
         state.selectedNodeId = null;
         state.selectedEdgeId = null;
         render();
@@ -4276,22 +6605,36 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
     document.getElementById("showDocs").addEventListener("click", () => {
       setExportMode("docs");
     });
-    document.getElementById("copyExport").addEventListener("click", () => copyText(exportText.value));
+    document.getElementById("copyExport").addEventListener("click", () => copyText(currentExportContent()));
     document.getElementById("copyMermaid").addEventListener("click", () => copyText(toMermaid()));
     document.getElementById("copyHandoff").addEventListener("click", () => copyText(buildHandoffPrompt()));
+    document.getElementById("copyCompactHandoff").addEventListener("click", () => copyText(buildCompactHandoffPrompt()));
     document.getElementById("presentationMode").addEventListener("click", togglePresentation);
     document.getElementById("buildHandoff").addEventListener("click", () => {
       exportText.value = buildHandoffPrompt();
       copyText(exportText.value);
     });
     document.getElementById("downloadJson").addEventListener("click", downloadJson);
+    document.getElementById("downloadHtmlBundle").addEventListener("click", () => {
+      try {
+        downloadHtmlBundle();
+      } catch (error) {
+        setStatus(error.message || "Portable bundle export failed.");
+      }
+    });
+    document.getElementById("themeSelect")?.addEventListener("change", event => applyTheme(event.target.value));
+
     document.getElementById("importJson").addEventListener("click", () => {
       try {
-        importBoardJson(document.getElementById("importText").value);
-        setStatus("Imported board JSON.");
+        reviewImportJson();
       } catch (error) {
-        setStatus(error.message);
+        showImportErrors(error);
+        setStatus("Import failed. See errors below.");
       }
+    });
+    document.getElementById("importText").addEventListener("input", () => {
+      pendingImportReview = null;
+      clearImportErrors();
     });
     document.getElementById("zoomIn").addEventListener("click", () => {
       state.zoom = Math.min(1.4, state.zoom + 0.1);
@@ -4321,8 +6664,106 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
       }
       if (event.key === "Escape") closePalette();
     });
+    document.getElementById("paletteResults").addEventListener("click", event => {
+      const button = event.target.closest("[data-command]");
+      if (!button) return;
+      const action = commandActions.find(item => item.id === button.dataset.command);
+      if (!action) return;
+      closePalette();
+      action.run();
+    });
     document.getElementById("paletteBackdrop").addEventListener("click", event => {
       if (event.target.id === "paletteBackdrop") closePalette();
+    });
+    document.getElementById("savedBoards").addEventListener("click", event => {
+      const loadButton = event.target.closest("[data-load-saved]");
+      if (loadButton) {
+        const selected = savedBoards().find(item => item.id === loadButton.dataset.loadSaved);
+        if (!selected) return;
+        importBoardJson(JSON.stringify(selected.board));
+        setStatus("Loaded saved board.");
+        return;
+      }
+      const deleteButton = event.target.closest("[data-delete-saved]");
+      if (deleteButton) {
+        writeSavedBoards(savedBoards().filter(item => item.id !== deleteButton.dataset.deleteSaved));
+        setStatus("Deleted saved board.");
+      }
+    });
+    document.getElementById("customPatterns").addEventListener("click", event => {
+      const patternButton = event.target.closest("[data-custom-pattern]");
+      if (patternButton) {
+        addCustomPattern(patternButton.dataset.customPattern);
+        return;
+      }
+      const deleteButton = event.target.closest("[data-delete-pattern]");
+      if (deleteButton) deleteCustomPattern(deleteButton.dataset.deletePattern);
+    });
+
+    edgesSvg.addEventListener("click", event => {
+      const path = event.target.closest("[data-edge-id]");
+      if (!path) return;
+      event.stopPropagation();
+      state.selectedEdgeId = path.dataset.edgeId;
+      state.selectedNodeId = null;
+      render();
+    });
+
+    board.addEventListener("dblclick", event => {
+      const nodeEl = event.target.closest(".node");
+      if (!nodeEl || state.activeAreaId) return;
+      const node = state.nodes.find(item => item.id === nodeEl.dataset.id);
+      if (!isDetailCapableNode(node)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      enterDetailBoard(node.id);
+    });
+
+    board.addEventListener("mousedown", event => {
+      if (event.button !== 0) return;
+      const nodeEl = event.target.closest(".node");
+      if (!nodeEl) return;
+      const node = state.nodes.find(item => item.id === nodeEl.dataset.id);
+      if (!node) return;
+      if (event.detail > 1 && isDetailCapableNode(node) && !state.activeAreaId && !event.target.closest(".connect-handle") && !event.target.closest(".resize-handle")) {
+        event.preventDefault();
+        event.stopPropagation();
+        enterDetailBoard(node.id);
+        return;
+      }
+      if (event.target.closest(".connect-handle")) {
+        event.preventDefault();
+        event.stopPropagation();
+        state.selectedNodeId = node.id;
+        state.selectedEdgeId = null;
+        connectDrag = { from: node.id };
+        render();
+        return;
+      }
+      if (event.target.closest(".resize-handle")) {
+        event.preventDefault();
+        event.stopPropagation();
+        state.selectedNodeId = node.id;
+        state.selectedEdgeId = null;
+        resize = {
+          id: node.id,
+          startX: event.clientX,
+          startY: event.clientY,
+          width: nodeWidth(node),
+          height: nodeHeight(node)
+        };
+        render();
+        return;
+      }
+      selectNode(node.id);
+      drag = {
+        id: node.id,
+        startX: event.clientX,
+        startY: event.clientY,
+        nodeX: node.x,
+        nodeY: node.y,
+        contained: node.type === "area" ? containedNodes(node).map(item => ({ id: item.id, x: item.x, y: item.y })) : []
+      };
     });
 
     document.addEventListener("mousemove", event => {
@@ -4332,7 +6773,7 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
         node.width = Math.max(minNodeWidth(node), resize.width + (event.clientX - resize.startX) / state.zoom);
         node.height = Math.max(minNodeHeight(node), resize.height + (event.clientY - resize.startY) / state.zoom);
         updateNodeDom(node);
-        renderEdges();
+        scheduleEdgesRender();
         updateExports();
         return;
       }
@@ -4354,7 +6795,7 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
           childEl.style.top = `${child.y}px`;
         }
       });
-      renderEdges();
+      scheduleEdgesRender();
       const el = board.querySelector(`[data-id="${node.id}"]`);
       if (el) {
         el.style.left = `${node.x}px`;
@@ -4370,7 +6811,22 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
           setStatus("Link added.");
         }
       }
-      if (drag || resize) save();
+      if (drag || resize) {
+        if (edgeFrame) {
+          window.cancelAnimationFrame(edgeFrame);
+          edgeFrame = null;
+        }
+        const movedId = drag?.id || resize?.id;
+        const moved = movedId ? state.nodes.find(item => item.id === movedId) : null;
+        if (moved?.type === "area") {
+          containedNodes(moved).forEach(child => updateNodeDom(child));
+        } else if (moved) {
+          updateNodeDom(moved);
+        }
+        renderEdges();
+        scheduleMinimapRender();
+        save();
+      }
       drag = null;
       resize = null;
       connectDrag = null;
@@ -4419,8 +6875,19 @@ Airflow DAG[orchestrate] -> Extract Job[ingest] -batch-> raw_orders[table] -> db
       }
     });
 
+    document.querySelectorAll("[data-sidebar-tab]").forEach(button => {
+      button.addEventListener("click", () => applySidebarTab(button.dataset.sidebarTab));
+    });
+    document.querySelectorAll("[data-inspector-tab]").forEach(button => {
+      button.addEventListener("click", () => applyInspectorTab(button.dataset.inspectorTab));
+    });
+
     seedStarterSnapshots();
     loadUiState();
+    syncTabUi();
+    applyTheme(state.ui.theme || "campus-paper");
+    renderCardLegend();
+    renderInterviewTemplates();
     load();
     render();
     if (!state.nodes.length) {
