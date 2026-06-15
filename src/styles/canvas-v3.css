@@ -13,8 +13,8 @@ svg.edges .e-ortho-meta {
   fill: none;
   stroke: var(--edge-flow, var(--edge-movement));
   stroke-width: 2;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   opacity: 0.9;
 }
 
@@ -27,9 +27,11 @@ svg.edges .e-ortho-meta {
 .e-ortho-meta {
   fill: none;
   stroke: var(--edge-meta, var(--edge-semantic));
-  stroke-width: 1.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 8;
+  opacity: 0.62;
 }
 
 .e-ortho-meta.is-sel {
@@ -68,6 +70,24 @@ svg.edges.has-sel .e-ortho-arrow:not(.is-sel),
 svg.edges.has-sel .e-dot-meta:not(.is-sel),
 svg.edges.has-sel .e-lbl-wrap:not(.is-sel) {
   opacity: 0.22;
+}
+
+.hide-semantic-edges .e-ortho-meta,
+.hide-semantic-edges .e-dot-meta,
+.hide-semantic-edges .e-lbl-wrap[data-lbl="meta"] {
+  display: none;
+}
+
+.focus-neighborhood .node.is-unrelated {
+  opacity: 0.34;
+}
+
+.focus-neighborhood svg.edges .e-ortho.is-unrelated,
+.focus-neighborhood svg.edges .e-ortho-meta.is-unrelated,
+.focus-neighborhood svg.edges .e-ortho-arrow.is-unrelated,
+.focus-neighborhood svg.edges .e-dot-meta.is-unrelated,
+.focus-neighborhood svg.edges .e-lbl-wrap.is-unrelated {
+  opacity: 0.14;
 }
 
 svg.edges.has-sel .e-ortho-meta.is-sel {
@@ -321,6 +341,10 @@ svg.edges.has-sel-semantic .e-ortho-meta.is-sel {
   overflow: visible;
 }
 
+.hide-area-tint .node.area {
+  background: transparent;
+}
+
 .node.area::before {
   content: "";
   position: absolute;
@@ -390,7 +414,13 @@ svg.edges.has-sel-semantic .e-ortho-meta.is-sel {
   border-bottom: 2px solid var(--group-rail, var(--group-raw-rail));
   border-radius: 2px;
   background: rgba(255, 252, 248, 0.85);
-  opacity: 0.7;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.node.area:hover .resize-handle,
+.node.area.selected .resize-handle {
+  opacity: 0.78;
 }
 
 .node.area .node-head,

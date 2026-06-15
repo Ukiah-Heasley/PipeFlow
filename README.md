@@ -137,6 +137,21 @@ Standard `store.details.layer` vocabulary: `raw-landing`, `accepted`, `quarantin
 
 Visual edges also support `direction` (`forward`, `both`, `none`) and optional side anchors (`fromSide`, `toSide`: `auto`, `left`, `right`, `top`, `bottom`) so documentation diagrams can route cleanly from the nearest card side.
 
+Edge labels are optional annotations. Use `labelPriority` when a few labels need to remain visible in denser display modes:
+
+```json
+{
+  "id": "e_quality_publish",
+  "from": "dbt_tests",
+  "to": "published_mart",
+  "kind": "tests",
+  "label": "blocks publish",
+  "labelPriority": "important"
+}
+```
+
+Valid values are `none`, `normal`, and `important`. Missing values are treated as `normal`.
+
 The `relationships` collection is for non-visual relationships such as monitoring coverage, ownership, SLAs, test coverage, and semantic dependencies. Canonical relationship records use:
 
 ```json

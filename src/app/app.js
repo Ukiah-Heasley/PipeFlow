@@ -2,6 +2,7 @@
     const edgeKinds = schema.edgeKinds || ["flow", "batch", "stream", "cdc", "api", "file", "event", "read", "write", "loads", "publishes", "materializes", "queries", "serves", "quarantine", "replay", "emits", "triggers", "schedules", "depends", "retries", "alerts", "restate", "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"];
     const edgeDirections = schema.edgeDirections || ["forward", "both", "none"];
     const edgeSides = schema.edgeSides || ["auto", "left", "right", "top", "bottom"];
+    const edgeLabelPriorities = schema.edgeLabelPriorities || ["none", "normal", "important"];
     const relationshipKinds = schema.relationshipKinds || ["owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "depends", "relates"];
     const edgeKindGroups = schema.edgeKindGroups || {
       movement: edgeKinds.filter(kind => !["emits", "triggers", "schedules", "depends", "retries", "alerts", "restate", "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "reconcile"].includes(kind)),
@@ -38,7 +39,12 @@
         coachingMode: "quiet",
         theme: "campus-paper",
         sidebarTab: "build",
-        inspectorTab: "props"
+        inspectorTab: "props",
+        density: "full",
+        labelDisplay: "all",
+        showSemanticEdges: true,
+        showAreaTint: true,
+        focusNeighborhood: false
       },
       activeAreaId: null,
       boards: {
@@ -709,12 +715,46 @@
     let customPatternsDirty = true;
     let savedBoardsCache = null;
     let customPatternsCache = null;
+    let pendingImportReview = null;
     let lastHistorySnapshot = "";
+    const nodeBoundsCache = new Map();
+    const labelMeasureCache = new Map();
     let batchDepth = 0;
     let pendingBatchRender = false;
     let pendingBatchSave = false;
     const maxHistoryEntries = 20;
     const maxHistoryBytes = 2 * 1024 * 1024;
+    const perfDebug = Boolean(window.PIPEFLOW_DEBUG_PERF || localStorage.getItem("pipeflowDebugPerf") === "1");
+
+    function perfTime(label, fn) {
+      if (!perfDebug) return fn();
+      const started = performance.now();
+      try {
+        return fn();
+      } finally {
+        console.debug(`[PipeFlow perf] ${label}: ${Math.round((performance.now() - started) * 10) / 10}ms`);
+      }
+    }
+
+    function resetDisplayState() {
+      state.ui.density = "full";
+      state.ui.labelDisplay = "all";
+      state.ui.showSemanticEdges = true;
+      state.ui.showAreaTint = true;
+      state.ui.focusNeighborhood = false;
+    }
+
+    function normalizeDensity(value) {
+      return ["full", "balanced", "presentation"].includes(value) ? value : "full";
+    }
+
+    function normalizeLabelDisplay(value) {
+      return ["all", "important", "selected", "hidden"].includes(value) ? value : "all";
+    }
+
+    function normalizeEdgeLabelPriority(value) {
+      return edgeLabelPriorities.includes(value) ? value : "normal";
+    }
 
     function activeBoardKey() {
       return state.activeAreaId || "__overview__";
@@ -892,7 +932,6 @@
       persistActiveBoard();
       const detail = boardForDetailOwner(owner);
       detail.title = detail.title || owner.label;
-      scaffoldAreaDetail(owner, detail);
       state.activeAreaId = owner.id;
       state.nodes = detail.nodes;
       state.edges = detail.edges;
@@ -1156,17 +1195,37 @@
     function clearImportErrors() {
       if (!importErrorsEl) return;
       importErrorsEl.hidden = true;
+      importErrorsEl.classList.remove("review");
       importErrorsEl.textContent = "";
+      document.getElementById("importJson").textContent = "Review Import";
     }
 
     function showImportErrors(error) {
       if (!importErrorsEl) return;
+      pendingImportReview = null;
       const issues = error?.issues;
+      importErrorsEl.classList.remove("review");
       const text = issues?.length
         ? (schema.formatImportErrors ? schema.formatImportErrors(issues) : issues.map(item => item.message).join("\n"))
         : String(error?.message || error || "Import validation failed.");
       importErrorsEl.textContent = text;
       importErrorsEl.hidden = !text;
+      document.getElementById("importJson").textContent = "Review Import";
+    }
+
+    function showImportReview(summary) {
+      if (!importErrorsEl) return;
+      importErrorsEl.innerHTML = `
+        <strong>Validated import: ${escapeHtml(summary.title)}</strong>
+        <span>${summary.overviewNodes} overview nodes / ${summary.nodes} total nodes</span>
+        <span>${summary.edges} edges</span>
+        <span>${summary.relationships} relationships</span>
+        <span>${summary.detailBoards} detail boards</span>
+        <em>Import will replace the current board. Click Import Reviewed to continue.</em>
+      `;
+      importErrorsEl.classList.add("review");
+      importErrorsEl.hidden = false;
+      document.getElementById("importJson").textContent = "Import Reviewed";
     }
 
     function applyTheme(themeId) {
@@ -1834,6 +1893,7 @@
         to,
         label: inferred.label,
         kind: inferred.kind,
+        labelPriority: normalizeEdgeLabelPriority(options.labelPriority),
         direction: normalizeEdgeDirection(options.direction),
         fromSide: normalizeEdgeSide(options.fromSide),
         toSide: normalizeEdgeSide(options.toSide)
@@ -1966,38 +2026,73 @@
     }
 
     function render() {
-      persistActiveBoard();
-      document.getElementById("boardTitle").value = state.title;
-      board.style.width = `${boardSize.width}px`;
-      board.style.height = `${boardSize.height}px`;
-      board.style.transform = `scale(${state.zoom})`;
-      edgesSvg.setAttribute("width", boardSize.width);
-      edgesSvg.setAttribute("height", boardSize.height);
-      edgesSvg.setAttribute("viewBox", `0 0 ${boardSize.width} ${boardSize.height}`);
-      emptyState.style.display = state.nodes.length ? "none" : "grid";
+      return perfTime("render", () => {
+        persistActiveBoard();
+        document.getElementById("boardTitle").value = state.title;
+        board.style.width = `${boardSize.width}px`;
+        board.style.height = `${boardSize.height}px`;
+        board.style.transform = `scale(${state.zoom})`;
+        edgesSvg.setAttribute("width", boardSize.width);
+        edgesSvg.setAttribute("height", boardSize.height);
+        edgesSvg.setAttribute("viewBox", `0 0 ${boardSize.width} ${boardSize.height}`);
+        renderEmptyState();
 
-      board.querySelectorAll(".node").forEach(el => el.remove());
-      renderEdges();
-      state.nodes.filter(node => node.type === "area").forEach(renderNode);
-      state.nodes.filter(node => node.type !== "area").forEach(renderNode);
-      renderEditor();
-      renderInspectorContext();
-      renderConnectionsPanel();
-      syncTabUi();
-      if (savedBoardsDirty) renderSavedBoards();
-      if (customPatternsDirty) renderCustomPatterns();
-      renderChecklist();
-      renderNudges();
-      updateModeUi();
-      updateBreadcrumb();
-      updateChromeUi();
-      updateUndoUi();
-      updateStarterStatus();
-      scheduleMinimapRender();
-      sizeLabelHalos();
-      document.getElementById("linkMode").classList.toggle("primary", state.linkMode);
-      document.getElementById("linkMode").textContent = state.linkMode ? "Linking" : "Link Mode";
-      document.getElementById("resetView").textContent = `${Math.round(state.zoom * 100)}%`;
+        board.querySelectorAll(".node").forEach(el => el.remove());
+        renderEdges();
+        state.nodes.filter(node => node.type === "area").forEach(renderNode);
+        state.nodes.filter(node => node.type !== "area").forEach(renderNode);
+        renderEditor();
+        renderInspectorContext();
+        renderConnectionsPanel();
+        syncTabUi();
+        if (savedBoardsDirty) renderSavedBoards();
+        if (customPatternsDirty) renderCustomPatterns();
+        renderChecklist();
+        renderNudges();
+        updateModeUi();
+        updateBreadcrumb();
+        updateChromeUi();
+        updateUndoUi();
+        updateStarterStatus();
+        scheduleMinimapRender();
+        sizeLabelHalos();
+        document.getElementById("linkMode").classList.toggle("primary", state.linkMode);
+        document.getElementById("linkMode").textContent = state.linkMode ? "Linking" : "Link Mode";
+        document.getElementById("resetView").textContent = `${Math.round(state.zoom * 100)}%`;
+      });
+    }
+
+    function renderEmptyState() {
+      emptyState.style.display = state.nodes.length ? "none" : "grid";
+      if (!state.activeAreaId) {
+        emptyState.innerHTML = `
+          <div>
+            <h1>Mock interview whiteboard</h1>
+            <p>Add nodes as you talk, export the board, and ask Codex to clean it up or extend it without losing your original design intent.</p>
+          </div>
+        `;
+        return;
+      }
+      const owner = activeDetailOwner();
+      emptyState.innerHTML = `
+        <div>
+          <h1>${escapeHtml(owner?.label || "Detail board")}</h1>
+          <p>Start empty, or add an explicit detail pattern for this object.</p>
+          <div class="empty-actions">
+            <button data-empty-detail-pattern="warehouse-detail">Warehouse Detail</button>
+            <button data-empty-detail-pattern="source-detail">Source Detail</button>
+            <button data-empty-detail-pattern="observability-detail">Observability Detail</button>
+            <button data-empty-detail-pattern="orchestration-control-plane">Airflow DAG</button>
+            <button data-empty-detail-pattern="quality-gate">Quality Gate</button>
+          </div>
+        </div>
+      `;
+      emptyState.querySelectorAll("[data-empty-detail-pattern]").forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          addPattern(button.dataset.emptyDetailPattern);
+        });
+      });
     }
 
     function updateChromeUi() {
@@ -2005,11 +2100,34 @@
       app.classList.toggle("left-collapsed", state.ui.leftCollapsed);
       app.classList.toggle("right-collapsed", state.ui.rightCollapsed);
       app.classList.toggle("focus-canvas", state.ui.focusCanvas);
+      app.classList.toggle("hide-semantic-edges", !state.ui.showSemanticEdges);
+      app.classList.toggle("hide-area-tint", !state.ui.showAreaTint);
+      app.classList.toggle("focus-neighborhood", Boolean(state.ui.focusNeighborhood && (state.selectedNodeId || state.selectedEdgeId)));
+      app.dataset.density = normalizeDensity(state.ui.density);
+      app.dataset.labelDisplay = normalizeLabelDisplay(state.ui.labelDisplay);
       document.getElementById("toggleLeftPanel").textContent = state.ui.leftCollapsed || state.ui.focusCanvas ? "Tools" : "Hide Tools";
       document.getElementById("toggleRightPanel").textContent = state.ui.rightCollapsed || state.ui.focusCanvas ? "Inspector" : "Hide Inspector";
       document.getElementById("focusCanvas").classList.toggle("active", state.ui.focusCanvas);
       document.getElementById("focusCanvas").textContent = state.ui.focusCanvas ? "Exit Focus" : "Focus";
-      if (!state.ui.rightCollapsed && !state.ui.focusCanvas) updateExports();
+      updateDisplayControls();
+      if (shouldUpdateExports()) updateExports();
+    }
+
+    function updateDisplayControls() {
+      const density = document.getElementById("densitySelect");
+      if (density) density.value = normalizeDensity(state.ui.density);
+      const labels = document.getElementById("labelDisplaySelect");
+      if (labels) labels.value = normalizeLabelDisplay(state.ui.labelDisplay);
+      const semantic = document.getElementById("toggleSemanticEdges");
+      if (semantic) semantic.classList.toggle("active", state.ui.showSemanticEdges);
+      const areas = document.getElementById("toggleAreaTint");
+      if (areas) areas.classList.toggle("active", state.ui.showAreaTint);
+      const focus = document.getElementById("toggleFocusNeighborhood");
+      if (focus) focus.classList.toggle("active", state.ui.focusNeighborhood);
+    }
+
+    function shouldUpdateExports() {
+      return state.ui.inspectorTab === "export" && !state.ui.rightCollapsed && !state.ui.focusCanvas;
     }
 
     function updateStarterStatus() {
@@ -2206,10 +2324,48 @@
       }) || null;
     }
 
+    function selectedNeighborhood() {
+      const nodes = new Set();
+      const edges = new Set();
+      const addNodeWithAreas = nodeId => {
+        const node = state.nodes.find(item => item.id === nodeId);
+        if (!node) return;
+        nodes.add(node.id);
+        if (node.parentId) nodes.add(node.parentId);
+        if (node.type !== "area") {
+          const parent = parentAreaForNode(node);
+          if (parent) nodes.add(parent.id);
+        }
+      };
+
+      if (state.selectedEdgeId) {
+        const edge = state.edges.find(item => item.id === state.selectedEdgeId);
+        if (edge) {
+          edges.add(edge.id);
+          addNodeWithAreas(edge.from);
+          addNodeWithAreas(edge.to);
+        }
+      }
+
+      if (state.selectedNodeId) {
+        addNodeWithAreas(state.selectedNodeId);
+        state.edges.forEach(edge => {
+          if (edge.from !== state.selectedNodeId && edge.to !== state.selectedNodeId) return;
+          edges.add(edge.id);
+          addNodeWithAreas(edge.from);
+          addNodeWithAreas(edge.to);
+        });
+      }
+
+      return { nodes, edges };
+    }
+
     function nodeClassList(node) {
       const type = node.type || "store";
       const classes = ["node", type];
+      const neighborhood = selectedNeighborhood();
       if (node.id === state.selectedNodeId) classes.push("selected");
+      classes.push(neighborhood.nodes.has(node.id) ? "is-related" : "is-unrelated");
       if (type === "area") {
         classes.push(areaZoneClass(node));
         return classes.join(" ");
@@ -2808,6 +2964,29 @@
       return `${end.x - 4},${end.y} ${end.x},${end.y - 8} ${end.x + 4},${end.y}`;
     }
 
+    function visibleEdgeLabel(edge, selected = false) {
+      const label = String(edge.label || "").trim();
+      if (!label) return "";
+      if (selected) return label;
+      const priority = normalizeEdgeLabelPriority(edge.labelPriority);
+      const mode = normalizeLabelDisplay(state.ui.labelDisplay);
+      if (priority === "none") return "";
+      if (mode === "hidden" || mode === "selected") return "";
+      if (mode === "important" && priority !== "important") return "";
+      if (state.ui.density === "presentation" && priority !== "important") return "";
+      if (state.ui.density === "balanced" && mode !== "all" && priority !== "important") return "";
+      return label;
+    }
+
+    function labelWidth(label, isMeta = false) {
+      const key = `${isMeta ? "meta" : "flow"}:${label}`;
+      const cached = labelMeasureCache.get(key);
+      if (cached) return cached;
+      const width = Math.max(label.length * (isMeta ? 6.2 : 6.5) + 22, isMeta ? 44 : 36);
+      labelMeasureCache.set(key, width);
+      return width;
+    }
+
     function sizeLabelHalos(root = edgesSvg) {
       root.querySelectorAll(".e-lbl-wrap").forEach(wrap => {
         const isMeta = wrap.getAttribute("data-lbl") === "meta";
@@ -2816,10 +2995,12 @@
         const text = wrap.querySelector("text");
         const halo = wrap.querySelector(".e-lbl-halo");
         if (!text || !halo) return;
-        let width = HEIGHT + PAD_X * 2;
+        const cacheKey = `${isMeta ? "meta" : "flow"}:${text.textContent || ""}`;
+        let width = labelMeasureCache.get(cacheKey) || HEIGHT + PAD_X * 2;
         try {
           const bbox = text.getBBox();
           width = Math.max(Math.ceil(bbox.width) + PAD_X * 2, HEIGHT + 4);
+          labelMeasureCache.set(cacheKey, width);
         } catch {
           const fallback = parseFloat(wrap.getAttribute("data-w"));
           if (!Number.isNaN(fallback)) width = fallback;
@@ -2845,16 +3026,18 @@
     }
 
     function renderEdges() {
-      const defs = edgesSvg.querySelector("defs");
-      edgesSvg.innerHTML = "";
-      if (defs) edgesSvg.appendChild(defs);
-      const selectedEdge = state.edges.find(item => item.id === state.selectedEdgeId);
-      const selectedSemantic = selectedEdge && isSemanticEdgeKind(selectedEdge.kind || "flow");
-      edgesSvg.classList.toggle("has-sel", Boolean(state.selectedEdgeId));
-      edgesSvg.classList.toggle("has-sel-semantic", Boolean(selectedSemantic));
-      const nodeById = new Map(state.nodes.map(node => [node.id, node]));
+      return perfTime("renderEdges", () => {
+        const defs = edgesSvg.querySelector("defs");
+        edgesSvg.innerHTML = "";
+        if (defs) edgesSvg.appendChild(defs);
+        const selectedEdge = state.edges.find(item => item.id === state.selectedEdgeId);
+        const selectedSemantic = selectedEdge && isSemanticEdgeKind(selectedEdge.kind || "flow");
+        const neighborhood = selectedNeighborhood();
+        edgesSvg.classList.toggle("has-sel", Boolean(state.selectedEdgeId));
+        edgesSvg.classList.toggle("has-sel-semantic", Boolean(selectedSemantic));
+        const nodeById = new Map(state.nodes.map(node => [node.id, node]));
 
-      state.edges.forEach(edge => {
+        state.edges.forEach(edge => {
         const from = nodeById.get(edge.from);
         const to = nodeById.get(edge.to);
         if (!from || !to) return;
@@ -2862,10 +3045,12 @@
         const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
         const direction = normalizeEdgeDirection(edge.direction);
         const selected = edge.id === state.selectedEdgeId;
-        const displayLabel = edge.label || (kind !== "flow" ? kind : "");
+        const related = neighborhood.edges.has(edge.id);
+        const displayLabel = visibleEdgeLabel(edge, selected);
         const route = edgeRoute(from, to, edge);
         const pathClass = route.semantic ? "e-ortho-meta" : "e-ortho";
-        const gapWidth = displayLabel ? Math.max(displayLabel.length * 6.5 + 18, 36) : 0;
+        const stateClass = `${selected ? " is-sel" : ""}${related ? " is-related" : " is-unrelated"}`;
+        const gapWidth = displayLabel ? labelWidth(displayLabel, route.semantic) : 0;
         const segmentPieces = [];
 
         route.segments.forEach(segment => {
@@ -2883,13 +3068,13 @@
         }
 
         segmentPieces.forEach(piece => {
-          appendEdgePath(edgesSvg, piece, `${pathClass}${selected ? " is-sel" : ""}`, edge.id);
+          appendEdgePath(edgesSvg, piece, `${pathClass}${stateClass}`, edge.id);
         });
 
         if (!route.semantic && direction !== "none") {
           const arrow = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
           arrow.setAttribute("points", edgeArrowPoints(route.end, route.lastSegment));
-          arrow.setAttribute("class", `e-ortho-arrow${selected ? " is-sel" : ""}`);
+          arrow.setAttribute("class", `e-ortho-arrow${stateClass}`);
           arrow.dataset.edgeId = edge.id;
           arrow.style.pointerEvents = "stroke";
           edgesSvg.appendChild(arrow);
@@ -2898,7 +3083,7 @@
           dot.setAttribute("cx", route.end.x);
           dot.setAttribute("cy", route.end.y);
           dot.setAttribute("r", "5.5");
-          dot.setAttribute("class", `e-dot-meta${selected ? " is-sel" : ""}`);
+          dot.setAttribute("class", `e-dot-meta${stateClass}`);
           dot.dataset.edgeId = edge.id;
           dot.style.pointerEvents = "stroke";
           edgesSvg.appendChild(dot);
@@ -2906,8 +3091,9 @@
 
         if (displayLabel) {
           const wrap = document.createElementNS("http://www.w3.org/2000/svg", "g");
-          wrap.setAttribute("class", `e-lbl-wrap${selected ? " is-sel" : ""}`);
+          wrap.setAttribute("class", `e-lbl-wrap${stateClass}`);
           wrap.setAttribute("data-lbl", route.semantic ? "meta" : "flow");
+          wrap.setAttribute("data-priority", normalizeEdgeLabelPriority(edge.labelPriority));
           wrap.setAttribute("transform", `translate(${route.labelX}, ${route.labelY})`);
           const halo = document.createElementNS("http://www.w3.org/2000/svg", "rect");
           halo.setAttribute("class", "e-lbl-halo");
@@ -2919,7 +3105,8 @@
           edgesSvg.appendChild(wrap);
         }
       });
-      sizeLabelHalos();
+        sizeLabelHalos();
+      });
     }
 
     function autoAnchorSides(from, to) {
@@ -2934,9 +3121,12 @@
     }
 
     function nodeBounds(node) {
+      const key = `${node.id}:${node.x}:${node.y}:${nodeWidth(node)}:${nodeHeight(node)}`;
+      const cached = nodeBoundsCache.get(key);
+      if (cached) return cached;
       const width = nodeWidth(node);
       const height = nodeHeight(node);
-      return {
+      const bounds = {
         left: node.x,
         right: node.x + width,
         top: node.y,
@@ -2944,6 +3134,9 @@
         cx: node.x + width / 2,
         cy: node.y + height / 2
       };
+      nodeBoundsCache.set(key, bounds);
+      if (nodeBoundsCache.size > 2000) nodeBoundsCache.clear();
+      return bounds;
     }
 
     function anchorPoint(node, side) {
@@ -2987,30 +3180,32 @@
     }
 
     function renderMinimap() {
-      minimapFrame = null;
-      const svg = document.getElementById("minimapSvg");
-      const stats = document.getElementById("minimapStats");
-      if (!svg || !stats) return;
-      svg.setAttribute("viewBox", `0 0 ${boardSize.width} ${boardSize.height}`);
-      const areaRects = state.nodes
-        .filter(node => node.type === "area")
-        .map(node => `<rect class="minimap-area" x="${node.x}" y="${node.y}" width="${nodeWidth(node)}" height="${nodeHeight(node)}"></rect>`)
-        .join("");
-      const nodeRects = state.nodes
-        .filter(node => node.type !== "area")
-        .map(node => `<rect class="minimap-node" x="${node.x}" y="${node.y}" width="${nodeWidth(node)}" height="${nodeHeight(node)}" rx="18"></rect>`)
-        .join("");
-      const viewport = {
-        x: canvas.scrollLeft / state.zoom,
-        y: canvas.scrollTop / state.zoom,
-        width: canvas.clientWidth / state.zoom,
-        height: canvas.clientHeight / state.zoom
-      };
-      const viewportRect = `<rect class="minimap-viewport" x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${viewport.height}" rx="18"></rect>`;
-      svg.innerHTML = `${areaRects}${nodeRects}${viewportRect}`;
-      const cards = state.nodes.filter(node => node.type !== "area").length;
-      const areas = state.nodes.filter(node => node.type === "area").length;
-      stats.textContent = `${cards} cards / ${areas} areas`;
+      return perfTime("minimap", () => {
+        minimapFrame = null;
+        const svg = document.getElementById("minimapSvg");
+        const stats = document.getElementById("minimapStats");
+        if (!svg || !stats) return;
+        svg.setAttribute("viewBox", `0 0 ${boardSize.width} ${boardSize.height}`);
+        const areaRects = state.nodes
+          .filter(node => node.type === "area")
+          .map(node => `<rect class="minimap-area" x="${node.x}" y="${node.y}" width="${nodeWidth(node)}" height="${nodeHeight(node)}"></rect>`)
+          .join("");
+        const nodeRects = state.nodes
+          .filter(node => node.type !== "area")
+          .map(node => `<rect class="minimap-node" x="${node.x}" y="${node.y}" width="${nodeWidth(node)}" height="${nodeHeight(node)}" rx="18"></rect>`)
+          .join("");
+        const viewport = {
+          x: canvas.scrollLeft / state.zoom,
+          y: canvas.scrollTop / state.zoom,
+          width: canvas.clientWidth / state.zoom,
+          height: canvas.clientHeight / state.zoom
+        };
+        const viewportRect = `<rect class="minimap-viewport" x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${viewport.height}" rx="18"></rect>`;
+        svg.innerHTML = `${areaRects}${nodeRects}${viewportRect}`;
+        const cards = state.nodes.filter(node => node.type !== "area").length;
+        const areas = state.nodes.filter(node => node.type === "area").length;
+        stats.textContent = `${cards} cards / ${areas} areas`;
+      });
     }
 
     function scheduleMinimapRender() {
@@ -3405,7 +3600,13 @@
       }
 
       if (edge) {
+        const fromNode = state.nodes.find(item => item.id === edge.from);
+        const toNode = state.nodes.find(item => item.id === edge.to);
         nodeEditor.innerHTML = `
+          <div class="summary-panel edge-summary">
+            <div class="summary-row"><span>From</span><strong>${escapeHtml(fromNode?.label || edge.from)}</strong></div>
+            <div class="summary-row"><span>To</span><strong>${escapeHtml(toNode?.label || edge.to)}</strong></div>
+          </div>
           <label class="stack">Edge type
             <select id="editEdgeKind">
               ${renderEdgeKindOptions(edge.kind)}
@@ -3430,7 +3631,12 @@
               </select>
             </label>
           </div>
-          <label class="stack">Edge label<input id="editEdgeLabel" value="${escapeAttr(edge.label || "")}"></label>
+          <label class="stack">Optional label<input id="editEdgeLabel" value="${escapeAttr(edge.label || "")}" placeholder="Annotation only"></label>
+          <label class="stack">Label priority
+            <select id="editEdgeLabelPriority">
+              ${edgeLabelPriorities.map(priority => `<option value="${priority}" ${normalizeEdgeLabelPriority(edge.labelPriority) === priority ? "selected" : ""}>${optionLabel(priority)}</option>`).join("")}
+            </select>
+          </label>
           <div class="object-actions">
             <button data-edge-action="duplicate">Duplicate</button>
             <button data-edge-action="copy-json">Copy JSON</button>
@@ -3468,6 +3674,12 @@
           updateExports();
           save();
         });
+        document.getElementById("editEdgeLabelPriority").addEventListener("change", event => {
+          edge.labelPriority = normalizeEdgeLabelPriority(event.target.value);
+          renderEdges();
+          updateExports();
+          save();
+        });
         nodeEditor.querySelectorAll("[data-edge-action]").forEach(button => {
           button.addEventListener("click", () => {
             if (button.dataset.edgeAction === "duplicate") duplicateSelected();
@@ -3485,34 +3697,50 @@
       const details = normalizeDetails(node.type, node.details);
       if (node.type === "area") {
         return `
-          <label class="stack">Boundary kind
-            <select id="editBoundaryKind">
-              ${selectOptions(boundaryKinds, details.boundaryKind || "generic")}
-            </select>
-          </label>
-          <label class="stack">Platform
-            <select id="editPlatform">
-              ${selectOptions(platformOptions, details.platform || "", "none")}
-            </select>
-          </label>
-          <label class="stack">Scope
-            <select id="editScope">
-              ${selectOptions(objectKindOptionsForNode({ ...node, details }), details.scope || "", "none")}
-            </select>
-          </label>
+          <div class="editor-section identity-section">
+            <div class="editor-section-title">Identity</div>
+            <div class="field-grid compact">
+              <label class="stack">Boundary
+                <select id="editBoundaryKind">
+                  ${selectOptions(boundaryKinds, details.boundaryKind || "generic")}
+                </select>
+              </label>
+              <label class="stack">Platform
+                <select id="editPlatform">
+                  ${selectOptions(platformOptions, details.platform || "", "none")}
+                </select>
+              </label>
+              <label class="stack">Scope
+                <select id="editScope">
+                  ${selectOptions(objectKindOptionsForNode({ ...node, details }), details.scope || "", "none")}
+                </select>
+              </label>
+              <label class="stack">Owner
+                <input id="editIdentityOwner" value="${escapeAttr(details.owner || "")}">
+              </label>
+            </div>
+          </div>
         `;
       }
       return `
-        <label class="stack">Platform
-          <select id="editPlatform">
-            ${selectOptions(platformOptions, details.platform || "", "none")}
-          </select>
-        </label>
-        <label class="stack">Object kind
-          <select id="editObjectKind">
-            ${selectOptions(objectKindOptionsForNode({ ...node, details }), details.objectKind || "", "none")}
-          </select>
-        </label>
+        <div class="editor-section identity-section">
+          <div class="editor-section-title">Identity</div>
+          <div class="field-grid compact">
+            <label class="stack">Platform
+              <select id="editPlatform">
+                ${selectOptions(platformOptions, details.platform || "", "none")}
+              </select>
+            </label>
+            <label class="stack">Object kind
+              <select id="editObjectKind">
+                ${selectOptions(objectKindOptionsForNode({ ...node, details }), details.objectKind || "", "none")}
+              </select>
+            </label>
+            <label class="stack">Owner
+              <input id="editIdentityOwner" value="${escapeAttr(details.owner || "")}">
+            </label>
+          </div>
+        </div>
       `;
     }
 
@@ -3562,6 +3790,16 @@
           save();
         });
       }
+      const ownerInput = document.getElementById("editIdentityOwner");
+      if (ownerInput) {
+        ownerInput.addEventListener("input", event => {
+          node.details = normalizeDetails(node.type, node.details);
+          node.details.owner = event.target.value;
+          updateNodeDom(node);
+          updateExports();
+          save();
+        });
+      }
     }
 
     function renderDetailSummaryEditor(owner) {
@@ -3588,7 +3826,7 @@
     }
 
     function renderDetailsEditor(node) {
-      const fields = detailFieldsForNode(node).filter(([key]) => !identityDetailKeys.has(key));
+      const fields = detailFieldsForNode(node).filter(([key]) => !identityDetailKeys.has(key) && key !== "owner");
       const promotion = state.activeAreaId && node.type !== "area" ? `
         <label class="checklist">
           <span>
@@ -3685,17 +3923,20 @@
     }
 
     function updateExports(options = {}) {
+      if (!options.force && !shouldUpdateExports()) return;
       const run = () => {
-        exportTimer = null;
-        if (state.exportMode === "json") {
-          exportText.value = toBoardJson();
-        } else if (state.exportMode === "debrief") {
-          exportText.value = toDebriefMarkdown();
-        } else if (state.exportMode === "docs") {
-          exportText.value = toDocumentationMarkdown();
-        } else {
-          exportText.value = toMermaid();
-        }
+        perfTime("export", () => {
+          exportTimer = null;
+          if (state.exportMode === "json") {
+            exportText.value = toBoardJson();
+          } else if (state.exportMode === "debrief") {
+            exportText.value = toDebriefMarkdown();
+          } else if (state.exportMode === "docs") {
+            exportText.value = toDocumentationMarkdown();
+          } else {
+            exportText.value = toMermaid();
+          }
+        });
       };
       if (options.immediate) {
         if (exportTimer) window.clearTimeout(exportTimer);
@@ -4884,12 +5125,19 @@
       return clone;
     }
 
+    function publicEdge(edge) {
+      const clone = { ...edge };
+      clone.labelPriority = normalizeEdgeLabelPriority(edge.labelPriority);
+      if (clone.labelPriority === "normal") delete clone.labelPriority;
+      return clone;
+    }
+
     function publicBoardData(boardData) {
       const nodeIds = new Set((boardData.nodes || []).map(node => node.id));
       return {
         title: boardData.title || "Detail Board",
         nodes: (boardData.nodes || []).map(publicNode),
-        edges: (boardData.edges || []).map(edge => ({ ...edge })),
+        edges: (boardData.edges || []).map(publicEdge),
         relationships: normalizeRelationships(boardData.relationships || [], nodeIds)
       };
     }
@@ -4930,7 +5178,7 @@
         boards[owner.id] = publicBoardData(state.boards[owner.id]);
       });
       const relationships = normalizeRelationships(state.relationships).filter(relationship => relationshipWithinIds(relationship, ids));
-      return { nodes, edges, boards, relationships };
+      return { nodes, edges: edges.map(publicEdge), boards, relationships };
     }
 
     function relationshipTargetIds(relationship) {
@@ -5163,7 +5411,7 @@
         return payload;
       }
       const edge = state.edges.find(item => item.id === state.selectedEdgeId);
-      return edge ? { edge: JSON.parse(JSON.stringify(edge)) } : null;
+      return edge ? { edge: publicEdge(edge) } : null;
     }
 
     function copySelectedJson() {
@@ -5239,18 +5487,18 @@
         schemaVersion: 2,
         title: state.title,
         nodes: (overview.nodes || []).map(publicNode),
-        edges: (overview.edges || []).map(edge => ({ ...edge })),
+        edges: (overview.edges || []).map(publicEdge),
         relationships: normalizeRelationships(overview.relationships || [], new Set((overview.nodes || []).map(node => node.id))),
         boards: detailBoards
       }, null, 2);
     }
 
-    function importBoardJson(text, options = {}) {
-      clearImportErrors();
+    function buildImportCandidate(text) {
       const parsed = JSON.parse(text);
       if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
         throw new Error("JSON must include nodes and edges arrays.");
       }
+      validateRawImportBundle(parsed);
       const importedOverview = normalizeBoard({ ...parsed, relationships: parsed.relationships || [] });
       const importedBoards = {
         __overview__: {
@@ -5272,19 +5520,73 @@
         });
       }
       validateImportedBoards(importedBoards);
+      return {
+        text,
+        parsed,
+        importedBoards,
+        summary: importSummary(parsed, importedBoards)
+      };
+    }
+
+    function importSummary(parsed, importedBoards) {
+      const detailBoards = Object.entries(importedBoards).filter(([key]) => key !== "__overview__");
+      const overview = importedBoards.__overview__ || { nodes: [], edges: [], relationships: [] };
+      const detailNodeCount = detailBoards.reduce((total, [, boardData]) => total + (boardData.nodes || []).length, 0);
+      const detailEdgeCount = detailBoards.reduce((total, [, boardData]) => total + (boardData.edges || []).length, 0);
+      const detailRelationshipCount = detailBoards.reduce((total, [, boardData]) => total + (boardData.relationships || []).length, 0);
+      return {
+        title: String(parsed.title || "Untitled import"),
+        nodes: (overview.nodes || []).length + detailNodeCount,
+        overviewNodes: (overview.nodes || []).length,
+        edges: (overview.edges || []).length + detailEdgeCount,
+        relationships: (overview.relationships || []).length + detailRelationshipCount,
+        detailBoards: detailBoards.length
+      };
+    }
+
+    function validateRawImportBundle(parsed) {
+      if (!schema.validateBoardBundle) return;
+      schema.validateBoardBundle("import", {
+        schemaVersion: Number.isFinite(parsed.schemaVersion) ? parsed.schemaVersion : 2,
+        title: parsed.title || "Import",
+        nodes: parsed.nodes || [],
+        edges: parsed.edges || [],
+        relationships: parsed.relationships || [],
+        boards: parsed.boards || {}
+      });
+    }
+
+    function importBoardJson(text, options = {}) {
+      clearImportErrors();
+      const candidate = buildImportCandidate(text);
       if (!options.skipHistory) pushHistory("Import");
-      state.schemaVersion = Number.isFinite(parsed.schemaVersion) ? parsed.schemaVersion : 1;
-      state.title = parsed.title || "Mock system design board";
+      state.schemaVersion = Number.isFinite(candidate.parsed.schemaVersion) ? candidate.parsed.schemaVersion : 1;
+      state.title = candidate.parsed.title || "Mock system design board";
       state.activeAreaId = null;
-      state.boards = importedBoards;
+      state.boards = candidate.importedBoards;
       state.nodes = state.boards.__overview__.nodes;
       state.edges = state.boards.__overview__.edges;
       state.relationships = state.boards.__overview__.relationships;
       state.selectedNodeId = null;
       state.selectedEdgeId = null;
       state.pendingLinkFrom = null;
+      resetDisplayState();
       render();
       save();
+    }
+
+    function reviewImportJson() {
+      const importText = document.getElementById("importText").value;
+      if (pendingImportReview?.text === importText) {
+        importBoardJson(importText);
+        pendingImportReview = null;
+        clearImportErrors();
+        setStatus("Imported reviewed board JSON.");
+        return;
+      }
+      pendingImportReview = buildImportCandidate(importText);
+      showImportReview(pendingImportReview.summary);
+      setStatus("Import validated. Review counts, then click Import Reviewed to replace the board.");
     }
 
     function normalizeBoard(boardData) {
@@ -5330,6 +5632,7 @@
           to: edge.to,
           label: String(edge.label || ""),
           kind: edgeKinds.includes(edge.kind) ? edge.kind : "flow",
+          labelPriority: normalizeEdgeLabelPriority(edge.labelPriority),
           direction: normalizeEdgeDirection(edge.direction),
           fromSide: normalizeEdgeSide(edge.fromSide),
           toSide: normalizeEdgeSide(edge.toSide)
@@ -5600,23 +5903,26 @@ ${toBoardJson()}`;
     }
 
     function saveNow() {
-      if (saveTimer) {
-        window.clearTimeout(saveTimer);
-        saveTimer = null;
-      }
-      try {
-        localStorage.setItem("mockSystemDesignWhiteboard", toBoardJson());
-        saveUiState();
-      } catch (error) {
-        setStatus(`Autosave failed: ${error.message}`);
-      }
+      return perfTime("save", () => {
+        if (saveTimer) {
+          window.clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        try {
+          localStorage.setItem("mockSystemDesignWhiteboard", toBoardJson());
+          saveUiState();
+        } catch (error) {
+          setStatus(`Autosave failed: ${error.message}`);
+        }
+      });
     }
 
     function saveUiState() {
+      const { density, labelDisplay, showSemanticEdges, showAreaTint, focusNeighborhood, ...persistedUi } = state.ui;
       localStorage.setItem("mockSystemDesignWhiteboardUi", JSON.stringify({
         mode: state.mode,
         checklist: state.checklist,
-        ui: state.ui,
+        ui: persistedUi,
         theme: state.ui.theme
       }));
     }
@@ -5635,7 +5941,12 @@ ${toBoardJson()}`;
             coachingMode: ["quiet", "full", "off"].includes(saved.ui.coachingMode) ? saved.ui.coachingMode : state.ui.coachingMode,
             theme: themeOptions.some(item => item.id === saved.ui.theme) ? saved.ui.theme : state.ui.theme,
             sidebarTab: ["build", "library", "session"].includes(saved.ui.sidebarTab) ? saved.ui.sidebarTab : state.ui.sidebarTab,
-            inspectorTab: ["props", "conn", "export"].includes(saved.ui.inspectorTab) ? saved.ui.inspectorTab : state.ui.inspectorTab
+            inspectorTab: ["props", "conn", "export"].includes(saved.ui.inspectorTab) ? saved.ui.inspectorTab : state.ui.inspectorTab,
+            density: "full",
+            labelDisplay: "all",
+            showSemanticEdges: true,
+            showAreaTint: true,
+            focusNeighborhood: false
           };
         }
         if (themeOptions.some(item => item.id === saved.theme)) {
@@ -5730,7 +6041,7 @@ ${toBoardJson()}`;
 
     function downloadJson() {
       const isMarkdown = state.exportMode === "debrief" || state.exportMode === "docs";
-      const content = state.exportMode === "debrief" ? toDebriefMarkdown() : state.exportMode === "docs" ? toDocumentationMarkdown() : toBoardJson();
+      const content = currentExportContent();
       const blob = new Blob([content], { type: isMarkdown ? "text/markdown" : "application/json" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -5738,6 +6049,13 @@ ${toBoardJson()}`;
       link.download = `${slugify(state.title || "whiteboard")}.${isMarkdown ? "md" : "json"}`;
       link.click();
       URL.revokeObjectURL(url);
+    }
+
+    function currentExportContent() {
+      if (state.exportMode === "debrief") return toDebriefMarkdown();
+      if (state.exportMode === "docs") return toDocumentationMarkdown();
+      if (state.exportMode === "json") return toBoardJson();
+      return toMermaid();
     }
 
     function slugify(text) {
@@ -5778,6 +6096,38 @@ ${toBoardJson()}`;
       renderNudges();
       saveUiState();
       setStatus(`Coaching ${state.ui.coachingMode}.`);
+    }
+
+    function setDensity(value) {
+      state.ui.density = normalizeDensity(value);
+      updateChromeUi();
+      renderEdges();
+      setStatus(`Density: ${optionLabel(state.ui.density)}.`);
+    }
+
+    function setLabelDisplay(value) {
+      state.ui.labelDisplay = normalizeLabelDisplay(value);
+      updateChromeUi();
+      renderEdges();
+      setStatus(`Labels: ${optionLabel(state.ui.labelDisplay)}.`);
+    }
+
+    function toggleSemanticEdges() {
+      state.ui.showSemanticEdges = !state.ui.showSemanticEdges;
+      updateChromeUi();
+      setStatus(state.ui.showSemanticEdges ? "Semantic edges shown." : "Semantic edges hidden.");
+    }
+
+    function toggleAreaTint() {
+      state.ui.showAreaTint = !state.ui.showAreaTint;
+      updateChromeUi();
+      setStatus(state.ui.showAreaTint ? "Area tint shown." : "Area tint hidden.");
+    }
+
+    function toggleFocusNeighborhood() {
+      state.ui.focusNeighborhood = !state.ui.focusNeighborhood;
+      render();
+      setStatus(state.ui.focusNeighborhood ? "Focus path enabled." : "Focus path disabled.");
     }
 
     function toggleLeftPanel() {
@@ -5963,6 +6313,11 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
     document.getElementById("showQuickAddDocs").addEventListener("click", showQuickAddDocs);
     document.getElementById("goOverview").addEventListener("click", exitToOverview);
     document.getElementById("toggleLeftPanel").addEventListener("click", toggleLeftPanel);
+    document.getElementById("densitySelect").addEventListener("change", event => setDensity(event.target.value));
+    document.getElementById("labelDisplaySelect").addEventListener("change", event => setLabelDisplay(event.target.value));
+    document.getElementById("toggleSemanticEdges").addEventListener("click", toggleSemanticEdges);
+    document.getElementById("toggleAreaTint").addEventListener("click", toggleAreaTint);
+    document.getElementById("toggleFocusNeighborhood").addEventListener("click", toggleFocusNeighborhood);
     document.getElementById("toggleRightPanel").addEventListener("click", toggleRightPanel);
     document.getElementById("focusCanvas").addEventListener("click", toggleFocusCanvas);
     document.getElementById("fitBoard").addEventListener("click", fitBoard);
@@ -6034,7 +6389,7 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
     document.getElementById("showDocs").addEventListener("click", () => {
       setExportMode("docs");
     });
-    document.getElementById("copyExport").addEventListener("click", () => copyText(exportText.value));
+    document.getElementById("copyExport").addEventListener("click", () => copyText(currentExportContent()));
     document.getElementById("copyMermaid").addEventListener("click", () => copyText(toMermaid()));
     document.getElementById("copyHandoff").addEventListener("click", () => copyText(buildHandoffPrompt()));
     document.getElementById("presentationMode").addEventListener("click", togglePresentation);
@@ -6047,13 +6402,15 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
 
     document.getElementById("importJson").addEventListener("click", () => {
       try {
-        importBoardJson(document.getElementById("importText").value);
-        clearImportErrors();
-        setStatus("Imported board JSON.");
+        reviewImportJson();
       } catch (error) {
         showImportErrors(error);
         setStatus("Import failed. See errors below.");
       }
+    });
+    document.getElementById("importText").addEventListener("input", () => {
+      pendingImportReview = null;
+      clearImportErrors();
     });
     document.getElementById("zoomIn").addEventListener("click", () => {
       state.zoom = Math.min(1.4, state.zoom + 0.1);

@@ -304,6 +304,20 @@
       <div class="topbar">
         <div>
           <button id="toggleLeftPanel" title="Show or hide the tools panel" aria-label="Show or hide tools panel">Tools</button>
+          <select id="densitySelect" class="topbar-select" title="Card detail density" aria-label="Card detail density">
+            <option value="full">Full Docs</option>
+            <option value="balanced">Balanced</option>
+            <option value="presentation">Presentation</option>
+          </select>
+          <select id="labelDisplaySelect" class="topbar-select" title="Edge label visibility" aria-label="Edge label visibility">
+            <option value="all">All Labels</option>
+            <option value="important">Important Labels</option>
+            <option value="selected">Selected Labels</option>
+            <option value="hidden">Hide Labels</option>
+          </select>
+          <button id="toggleSemanticEdges" title="Show or hide semantic/control edges" aria-label="Show or hide semantic edges">Semantic</button>
+          <button id="toggleAreaTint" title="Show or hide area tint fills" aria-label="Show or hide area tint">Areas</button>
+          <button id="toggleFocusNeighborhood" title="Dim unrelated objects around the selected path" aria-label="Focus selected neighborhood">Path</button>
           <button id="zoomOut" title="Zoom out" aria-label="Zoom out">-</button>
           <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
           <button id="resetView" title="Reset zoom" aria-label="Reset zoom">100%</button>

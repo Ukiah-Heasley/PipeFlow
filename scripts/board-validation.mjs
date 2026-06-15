@@ -12,6 +12,7 @@ const validation = ctx.window.PIPEFLOW_VALIDATION;
 export const edgeKinds = validation.edgeKinds;
 export const edgeDirections = validation.edgeDirections;
 export const edgeSides = validation.edgeSides;
+export const edgeLabelPriorities = validation.edgeLabelPriorities;
 export const relationshipKinds = validation.relationshipKinds;
 export const edgeKindGroups = validation.edgeKindGroups;
 export const storeLayers = validation.storeLayers;

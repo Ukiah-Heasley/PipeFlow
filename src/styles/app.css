@@ -264,6 +264,9 @@
 
     .inspector-context {
       flex: 0 0 auto;
+      position: sticky;
+      top: 0;
+      z-index: 4;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -510,6 +513,18 @@
       color: var(--btn-on-accent);
     }
 
+    .topbar-select {
+      min-height: 30px;
+      max-width: 132px;
+      padding: 5px 24px 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
     .breadcrumb-bar {
       align-items: center;
       min-width: 260px;
@@ -565,6 +580,27 @@
 
     .docs-mode .doc-meta {
       display: grid;
+    }
+
+    .app[data-density="full"] .doc-meta {
+      display: grid;
+    }
+
+    .app[data-density="balanced"] .doc-meta,
+    .app[data-density="presentation"] .doc-meta,
+    .app[data-density="presentation"] .schema-list,
+    .app[data-density="presentation"] .mini-fact,
+    .app[data-density="presentation"] .detail-rollup,
+    .app[data-density="presentation"] .area-rollup span:nth-child(n+5) {
+      display: none;
+    }
+
+    .app[data-density="balanced"] .schema-list li:nth-child(n+6) {
+      display: none;
+    }
+
+    .app[data-density="presentation"] .node:not(.area) {
+      min-height: 70px;
     }
 
     .meta-row {
@@ -798,6 +834,14 @@
 
     .empty-state div {
       max-width: 420px;
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
     }
 
     .empty-state h1 {
@@ -1087,9 +1131,69 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
+    .import-errors strong,
+    .import-errors span,
+    .import-errors em {
+      display: block;
+    }
+
+    .import-errors strong {
+      color: var(--ink);
+      font-family: var(--font-ui);
+      margin-bottom: 4px;
+    }
+
+    .import-errors em {
+      margin-top: 6px;
+      font-family: var(--font-ui);
+      font-style: normal;
+      color: #75561a;
+    }
+
+    .editor-section {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel-2);
+      padding: 10px;
+    }
+
+    .editor-section-title {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field-grid.compact {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .edge-summary {
+      margin-bottom: 8px;
+    }
+
     [data-theme="nord-canvas"] .import-errors {
       border-color: #bf616a;
       background: rgba(191, 97, 106, 0.12);
+      color: #d8dee9;
+    }
+
+    .import-errors.review {
+      border-color: #bfd7cb;
+      background: #eff8f2;
+      color: #2f6f5e;
+    }
+
+    [data-theme="nord-canvas"] .import-errors.review {
+      border-color: #8fbcbb;
+      background: rgba(143, 188, 187, 0.13);
       color: #d8dee9;
     }
 

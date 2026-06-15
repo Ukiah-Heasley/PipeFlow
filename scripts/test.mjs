@@ -41,6 +41,72 @@ if (templateKeys.length !== 5) {
 
 const { validateBoardBundle } = await import("./board-validation.mjs");
 
+function expectValidationError(label, board, pattern) {
+  try {
+    validateBoardBundle(label, board);
+  } catch (error) {
+    if (pattern && !pattern.test(error.message)) {
+      throw new Error(`${label} failed with unexpected message: ${error.message}`);
+    }
+    return;
+  }
+  throw new Error(`${label} should have failed validation.`);
+}
+
+validateBoardBundle("fixture:sparse-label-priority", {
+  schemaVersion: 2,
+  title: "Sparse label priority fixture",
+  nodes: [
+    { id: "src", label: "Source", type: "source", x: 40, y: 80 },
+    { id: "dst", label: "Destination", type: "table", x: 320, y: 80 }
+  ],
+  edges: [
+    { id: "e1", from: "src", to: "dst", label: "critical handoff", kind: "flow", labelPriority: "important" }
+  ],
+  relationships: [],
+  boards: {}
+});
+
+expectValidationError("fixture:invalid-label-priority", {
+  schemaVersion: 2,
+  title: "Invalid label priority fixture",
+  nodes: [
+    { id: "src", label: "Source", type: "source", x: 40, y: 80 },
+    { id: "dst", label: "Destination", type: "table", x: 320, y: 80 }
+  ],
+  edges: [
+    { id: "e1", from: "src", to: "dst", kind: "flow", labelPriority: "always" }
+  ],
+  relationships: [],
+  boards: {}
+}, /labelPriority/);
+
+expectValidationError("fixture:missing-edge-node", {
+  schemaVersion: 2,
+  title: "Missing edge node fixture",
+  nodes: [
+    { id: "src", label: "Source", type: "source", x: 40, y: 80 }
+  ],
+  edges: [
+    { id: "e1", from: "src", to: "missing", kind: "flow" }
+  ],
+  relationships: [],
+  boards: {}
+}, /missing node/);
+
+expectValidationError("fixture:orphan-detail-board", {
+  schemaVersion: 2,
+  title: "Orphan detail board fixture",
+  nodes: [
+    { id: "src", label: "Source", type: "source", x: 40, y: 80 }
+  ],
+  edges: [],
+  relationships: [],
+  boards: {
+    ghost: { title: "Ghost", nodes: [], edges: [], relationships: [] }
+  }
+}, /detail board ghost/);
+
 for (const [key, starter] of Object.entries(starters)) {
   validateBoardBundle(key, starter.board);
 }

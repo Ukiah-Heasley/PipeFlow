@@ -9,6 +9,7 @@
   ];
   const edgeDirections = ["forward", "both", "none"];
   const edgeSides = ["auto", "left", "right", "top", "bottom"];
+  const edgeLabelPriorities = ["none", "normal", "important"];
   const relationshipKinds = [
     "owns", "runs", "builds", "tests", "monitors", "governs", "catalogs", "secures", "documents", "contracts", "belongs", "depends", "relates"
   ];
@@ -136,6 +137,15 @@
           edgeId: edge.id
         });
       }
+      if (edge.labelPriority && !edgeLabelPriorities.includes(edge.labelPriority)) {
+        issues.push({
+          board: key,
+          code: "invalid-label-priority",
+          message: `Edge ${edge.id || "(no id)"} has invalid labelPriority "${edge.labelPriority}".`,
+          edgeId: edge.id,
+          suggestion: `Valid labelPriority values are: ${edgeLabelPriorities.join(", ")}.`
+        });
+      }
     }
     for (const node of board.nodes) {
       if (node.parentId && !ids.has(node.parentId)) {
@@ -225,6 +235,7 @@
     edgeKinds,
     edgeDirections,
     edgeSides,
+    edgeLabelPriorities,
     relationshipKinds,
     edgeKindGroups,
     storeLayers,
