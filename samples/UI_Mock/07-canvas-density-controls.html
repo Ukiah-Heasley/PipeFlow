@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en" data-density="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PipeFlow UI Mockup 07 - Canvas Density and Edge Craft</title>
+  <link rel="stylesheet" href="_shared-ui-mock.css">
+  <style>
+    :root {
+      --flow: #335f82;
+      --flow-soft: rgba(51, 95, 130, 0.16);
+      --semantic: rgba(111, 104, 96, 0.58);
+      --quality: #8b5a3c;
+      --source: #3f6177;
+      --ingest: #9a7d55;
+      --store: #4a6b62;
+      --transform: #5c5a72;
+      --quality-rail: #5f715c;
+      --metric: #7a6e58;
+      --serve: #8a6348;
+      --area-raw: rgba(51, 95, 130, 0.055);
+      --area-dbt: rgba(74, 107, 98, 0.06);
+      --area-gov: rgba(176, 125, 46, 0.055);
+    }
+
+    body { overflow: hidden; }
+
+    .density-shell {
+      display: grid;
+      grid-template-rows: 42px 1fr;
+      height: 100vh;
+      padding-top: 40px;
+      background: var(--canvas-bg);
+    }
+
+    .mock-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 16px;
+      border-bottom: 1px solid rgba(229, 217, 204, 0.78);
+      background: rgba(255, 252, 248, 0.88);
+      backdrop-filter: blur(10px);
+    }
+
+    .mock-toolbar h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .display-menu {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: rgba(255, 252, 248, 0.82);
+      padding: 3px;
+    }
+
+    .display-menu button {
+      min-height: 28px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .display-menu button.active {
+      background: var(--accent);
+      color: var(--btn-on-accent);
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 252, 248, 0.78);
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .toggle-chip input {
+      width: 12px;
+      height: 12px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    .canvas-stage {
+      position: relative;
+      overflow: auto;
+    }
+
+    .board {
+      position: relative;
+      width: 2400px;
+      height: 1120px;
+      transform-origin: top left;
+      background:
+        radial-gradient(ellipse at 12% 12%, rgba(255, 241, 229, 0.82), transparent 44%),
+        radial-gradient(ellipse at 82% 84%, rgba(51, 95, 130, 0.035), transparent 46%),
+        #f5ede4;
+    }
+
+    .edges {
+      position: absolute;
+      inset: 0;
+      width: 2400px;
+      height: 1120px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .edge-flow {
+      fill: none;
+      stroke: var(--flow);
+      stroke-width: 2.35;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.88;
+    }
+
+    .edge-flow.unlabeled {
+      stroke-width: 2.6;
+    }
+
+    .edge-semantic {
+      fill: none;
+      stroke: var(--semantic);
+      stroke-width: 1.45;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1 8;
+      opacity: 0.75;
+    }
+
+    .edge-quality {
+      fill: none;
+      stroke: var(--quality);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.76;
+    }
+
+    .edge-arrow { fill: var(--flow); }
+    .edge-arrow.quality { fill: var(--quality); }
+    .edge-dot {
+      fill: var(--semantic);
+      stroke: #fffcf8;
+      stroke-width: 2;
+    }
+
+    .edge-label g { pointer-events: none; }
+    .label-halo {
+      fill: rgba(255, 252, 248, 0.96);
+      stroke: none;
+    }
+    .edge-label text {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 720;
+      fill: #37516f;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .edge-label.meta text {
+      font-size: 10px;
+      font-weight: 700;
+      fill: #6c665f;
+    }
+
+    .area {
+      position: absolute;
+      border-radius: 10px;
+      background: var(--area-fill);
+      z-index: 1;
+      box-shadow: inset 4px 0 0 var(--area-rail);
+    }
+
+    .area::after {
+      content: "";
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      width: 12px;
+      height: 12px;
+      border-right: 2px solid var(--area-rail);
+      border-bottom: 2px solid var(--area-rail);
+      border-radius: 2px;
+      background: rgba(255, 252, 248, 0.76);
+      opacity: 0;
+      transition: opacity 140ms ease;
+    }
+
+    .area:hover::after,
+    .area.selected::after { opacity: 0.85; }
+
+    .area-label {
+      position: absolute;
+      left: 18px;
+      top: 13px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: #34445c;
+      white-space: nowrap;
+    }
+
+    .area-label span {
+      margin-left: 8px;
+      font-family: var(--font-ui);
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .area-desc {
+      position: absolute;
+      left: 18px;
+      top: 37px;
+      right: 18px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .card {
+      --rail: var(--store);
+      position: absolute;
+      z-index: 8;
+      width: 260px;
+      min-height: 126px;
+      background: rgba(255, 252, 248, 0.97);
+      border: 1px solid rgba(213, 205, 195, 0.92);
+      border-left: 0;
+      border-radius: 7px;
+      box-shadow: 0 1px 3px rgba(44, 40, 37, 0.05), 0 8px 18px rgba(44, 40, 37, 0.065);
+      overflow: hidden;
+      contain: layout paint;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--rail);
+    }
+
+    .card.source { --rail: var(--source); }
+    .card.ingest { --rail: var(--ingest); }
+    .card.store { --rail: var(--store); }
+    .card.transform { --rail: var(--transform); }
+    .card.quality { --rail: var(--quality-rail); }
+    .card.metric { --rail: var(--metric); }
+    .card.serve { --rail: var(--serve); }
+
+    .card.selected {
+      border-color: rgba(176, 125, 46, 0.6);
+      box-shadow: 0 0 0 3px rgba(176, 125, 46, 0.18), 0 10px 22px rgba(44, 40, 37, 0.08);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px 4px 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 15px;
+      line-height: 1.15;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-kind {
+      flex: 0 0 auto;
+      border: 1px solid color-mix(in srgb, var(--rail) 34%, var(--line));
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--rail) 10%, #fffcf8);
+      color: var(--rail);
+      padding: 2px 6px;
+      font-size: 9px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .card-body {
+      padding: 2px 12px 12px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .summary {
+      margin-bottom: 7px;
+      color: #5f5a53;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 5px 0 8px;
+    }
+
+    .chip {
+      border: 1px solid rgba(209, 205, 198, 0.88);
+      border-radius: 4px;
+      background: rgba(255, 252, 248, 0.86);
+      color: #5d615c;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 650;
+      line-height: 1.15;
+    }
+
+    .chip strong {
+      margin-right: 4px;
+      color: #2f4f73;
+    }
+
+    .fact-grid {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      border-top: 1px solid rgba(229, 217, 204, 0.9);
+      margin-top: 7px;
+      font-size: 11px;
+    }
+
+    .fact-grid span {
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(229, 217, 204, 0.68);
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .fact-grid span:nth-child(odd) {
+      color: #3c3935;
+      font-weight: 760;
+    }
+
+    .schema {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      margin-top: 8px;
+      border-top: 1px solid rgba(229, 217, 204, 0.9);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      line-height: 1.25;
+    }
+
+    .schema span {
+      border-bottom: 1px solid rgba(229, 217, 204, 0.7);
+      padding: 3px 0;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .schema span:nth-child(even) {
+      color: #7a746d;
+      text-align: right;
+      padding-left: 8px;
+    }
+
+    .density-balanced .detail-heavy,
+    .density-presentation .detail-heavy { display: none; }
+
+    .density-presentation .chips .optional,
+    .density-presentation .schema,
+    .density-presentation .fact-grid { display: none; }
+
+    .hide-labels .edge-label { display: none; }
+    .hide-semantic .edge-semantic,
+    .hide-semantic .edge-dot,
+    .hide-semantic .edge-label.meta { display: none; }
+    .hide-areas .area {
+      background: transparent;
+      box-shadow: inset 4px 0 0 color-mix(in srgb, var(--area-rail) 68%, transparent);
+    }
+
+    .focus-selected .card:not(.selected),
+    .focus-selected .area:not(.selected) { opacity: 0.38; }
+    .focus-selected .edge-flow:not(.selected-path),
+    .focus-selected .edge-semantic,
+    .focus-selected .edge-quality:not(.selected-path),
+    .focus-selected .edge-label:not(.selected-label),
+    .focus-selected .edge-arrow:not(.selected-path) { opacity: 0.15; }
+
+    .legend {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid rgba(229, 217, 204, 0.86);
+      border-radius: 8px;
+      background: rgba(255, 252, 248, 0.82);
+      box-shadow: var(--shadow);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+    }
+
+    .legend i {
+      width: 18px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--rail, var(--flow));
+    }
+  </style>
+</head>
+<body class="density-full">
+  <div class="preview-banner">
+    <span>UI MOCKUP 07 - Canvas density, unlabeled edges, area calm</span>
+    <span><a href="index.html">Mock index</a> · <a href="08-inspector-ai-first.html">Next mock</a></span>
+  </div>
+
+  <main class="density-shell">
+    <header class="mock-toolbar">
+      <div class="toolbar-left">
+        <h1>Snowflake + dbt daily revenue flow</h1>
+        <div class="display-menu" aria-label="Density">
+          <button class="active" data-density="full">Full</button>
+          <button data-density="balanced">Balanced</button>
+          <button data-density="presentation">Present</button>
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <label class="toggle-chip"><input type="checkbox" data-toggle="hide-labels"> Labels</label>
+        <label class="toggle-chip"><input type="checkbox" data-toggle="hide-semantic"> Semantic</label>
+        <label class="toggle-chip"><input type="checkbox" data-toggle="hide-areas"> Area tint</label>
+        <label class="toggle-chip"><input type="checkbox" data-toggle="focus-selected"> Focus path</label>
+      </div>
+    </header>
+
+    <section class="canvas-stage">
+      <div class="board">
+        <div class="area" style="--area-fill:var(--area-raw);--area-rail:#446f86;left:42px;top:72px;width:430px;height:800px">
+          <div class="area-label">Source Systems <span>source</span></div>
+          <div class="area-desc">Operational sources and external feeds.</div>
+        </div>
+        <div class="area" style="--area-fill:rgba(154,125,85,0.06);--area-rail:#9a7d55;left:520px;top:72px;width:430px;height:800px">
+          <div class="area-label">Extract + Load <span>airflow</span></div>
+          <div class="area-desc">Connectors, DAGs, cursor pulls, and landed files.</div>
+        </div>
+        <div class="area" style="--area-fill:var(--area-raw);--area-rail:#4a786c;left:998px;top:72px;width:390px;height:800px">
+          <div class="area-label">Snowflake RAW <span>warehouse</span></div>
+          <div class="area-desc">Append history and connector merge outputs.</div>
+        </div>
+        <div class="area selected" style="--area-fill:var(--area-dbt);--area-rail:#4a7a6a;left:1436px;top:72px;width:640px;height:800px">
+          <div class="area-label">Snowflake - dbt Modeled <span>transformation</span></div>
+          <div class="area-desc">Incremental EL, full-refresh T. Marts rebuilt nightly from RAW.</div>
+        </div>
+        <div class="area" style="--area-fill:var(--area-gov);--area-rail:#8a6348;left:2124px;top:72px;width:260px;height:800px">
+          <div class="area-label">Serving + Ops <span>serving</span></div>
+          <div class="area-desc">Dashboards, freshness monitors, and downstream contracts.</div>
+        </div>
+
+        <article class="card source" style="left:82px;top:170px;width:310px">
+          <div class="card-head"><h2 class="card-title">App Postgres</h2><span class="card-kind">Source</span></div>
+          <div class="card-body">
+            <div class="summary">orders, customers, subscriptions</div>
+            <div class="chips"><span class="chip"><strong>kind</strong>replica</span><span class="chip optional"><strong>fresh</strong>hourly</span><span class="chip optional"><strong>owner</strong>app-eng</span></div>
+            <div class="fact-grid detail-heavy"><span>access</span><span>SQL over read replica</span><span>volume</span><span>high changed rows/day</span></div>
+          </div>
+        </article>
+
+        <article class="card source" style="left:82px;top:410px;width:310px">
+          <div class="card-head"><h2 class="card-title">Stripe API</h2><span class="card-kind">Source</span></div>
+          <div class="card-body">
+            <div class="summary">charges, invoices, customers</div>
+            <div class="chips"><span class="chip"><strong>access</strong>API</span><span class="chip optional"><strong>fresh</strong>15m poll</span><span class="chip optional"><strong>owner</strong>revops</span></div>
+            <div class="fact-grid detail-heavy"><span>retry</span><span>backoff + cursor</span><span>id key</span><span>event id</span></div>
+          </div>
+        </article>
+
+        <article class="card ingest" style="left:578px;top:140px;width:285px">
+          <div class="card-head"><h2 class="card-title">Airflow daily ELT DAG</h2><span class="card-kind">DAG</span></div>
+          <div class="card-body">
+            <div class="summary">02:00 extracts, loads, dbt build, publish</div>
+            <div class="chips"><span class="chip"><strong>airflow</strong></span><span class="chip"><strong>sched</strong>02:00</span><span class="chip optional"><strong>owner</strong>data-platform</span></div>
+            <div class="fact-grid detail-heavy"><span>catchup</span><span>false</span><span>retry</span><span>2 + backoff</span></div>
+          </div>
+        </article>
+
+        <article class="card ingest" style="left:578px;top:360px;width:285px">
+          <div class="card-head"><h2 class="card-title">Stripe events poller</h2><span class="card-kind">Ingest</span></div>
+          <div class="card-body">
+            <div class="summary">cursor on event id, append JSON</div>
+            <div class="chips"><span class="chip"><strong>kind</strong>task</span><span class="chip"><strong>id key</strong>event.id</span></div>
+            <div class="fact-grid detail-heavy"><span>retry</span><span>429 backoff, then halt</span><span>replay</span><span>bounded cursor resync</span></div>
+          </div>
+        </article>
+
+        <article class="card store" style="left:1048px;top:190px;width:300px">
+          <div class="card-head"><h2 class="card-title">RAW.APP_DB append</h2><span class="card-kind">Store</span></div>
+          <div class="card-body">
+            <div class="summary">append-only source history</div>
+            <div class="chips"><span class="chip"><strong>snowflake</strong></span><span class="chip"><strong>layer</strong>raw</span><span class="chip optional"><strong>owner</strong>data-platform</span></div>
+            <div class="schema detail-heavy"><span>order_id</span><span>string</span><span>payload</span><span>variant</span><span>_loaded_at</span><span>timestamp</span></div>
+          </div>
+        </article>
+
+        <article class="card store" style="left:1048px;top:500px;width:300px">
+          <div class="card-head"><h2 class="card-title">RAW.STRIPE append</h2><span class="card-kind">Store</span></div>
+          <div class="card-body">
+            <div class="summary">API payload history and replay buffer</div>
+            <div class="chips"><span class="chip"><strong>layer</strong>raw</span><span class="chip optional"><strong>retention</strong>30d replay</span></div>
+            <div class="schema detail-heavy"><span>event_id</span><span>string</span><span>payload</span><span>variant</span><span>_loaded_at</span><span>timestamp</span></div>
+          </div>
+        </article>
+
+        <article class="card transform selected" style="left:1514px;top:230px;width:340px">
+          <div class="card-head"><h2 class="card-title">dbt staging to marts</h2><span class="card-kind">Transform</span></div>
+          <div class="card-body">
+            <div class="summary">full-refresh T over incremental EL</div>
+            <div class="chips"><span class="chip"><strong>dbt</strong></span><span class="chip"><strong>kind</strong>project</span><span class="chip optional"><strong>owner</strong>analytics-eng</span></div>
+            <div class="fact-grid detail-heavy"><span>models</span><span>9 nodes, 8 links, 7 tables</span><span>schedule</span><span>nightly after all loads</span></div>
+          </div>
+        </article>
+
+        <article class="card metric" style="left:1860px;top:344px;width:270px">
+          <div class="card-head"><h2 class="card-title">MRR / NDR definitions</h2><span class="card-kind">Metric</span></div>
+          <div class="card-body">
+            <div class="summary">business-approved metric layer</div>
+            <div class="chips"><span class="chip"><strong>dbt</strong></span><span class="chip"><strong>owner</strong>analytics</span></div>
+            <div class="fact-grid detail-heavy"><span>dims</span><span>segment, plan, channel</span><span>grain</span><span>monthly account</span></div>
+          </div>
+        </article>
+
+        <article class="card quality" style="left:1518px;top:638px;width:300px">
+          <div class="card-head"><h2 class="card-title">dbt build gate</h2><span class="card-kind">Quality</span></div>
+          <div class="card-body">
+            <div class="summary">tests fail fast before mart publish</div>
+            <div class="chips"><span class="chip"><strong>sev</strong>fail critical</span><span class="chip optional"><strong>owner</strong>analytics-eng</span></div>
+            <div class="fact-grid detail-heavy"><span>gate</span><span>block mart publish</span><span>action</span><span>page owner</span></div>
+          </div>
+        </article>
+
+        <article class="card serve" style="left:2174px;top:220px;width:260px">
+          <div class="card-head"><h2 class="card-title">Power BI exec revenue</h2><span class="card-kind">Serve</span></div>
+          <div class="card-body">
+            <div class="summary">daily refresh decision-maker view</div>
+            <div class="chips"><span class="chip"><strong>aud</strong>execs</span><span class="chip optional"><strong>fresh</strong>09:00</span></div>
+            <div class="fact-grid detail-heavy"><span>access</span><span>role-based BI</span><span>critical</span><span>high</span></div>
+          </div>
+        </article>
+
+        <svg class="edges" viewBox="0 0 2400 1120" aria-hidden="true">
+          <path class="edge-flow unlabeled" d="M392 232 C450 232 462 232 520 232 C540 232 540 232 578 232"/>
+          <polygon class="edge-arrow" points="578,226 590,232 578,238"/>
+
+          <path class="edge-flow" d="M392 474 C470 474 486 474 542 474 C558 474 558 444 578 444"/>
+          <polygon class="edge-arrow" points="578,438 590,444 578,450"/>
+          <g class="edge-label" transform="translate(482 474)">
+            <rect class="label-halo" x="-43" y="-9" width="86" height="18" rx="9"/>
+            <text>cursor poll</text>
+          </g>
+
+          <path class="edge-flow unlabeled" d="M863 232 C920 232 948 232 996 232 C1028 232 1028 246 1048 246"/>
+          <polygon class="edge-arrow" points="1048,240 1060,246 1048,252"/>
+
+          <path class="edge-flow unlabeled" d="M863 444 C918 444 944 444 990 444 C1028 444 1028 555 1048 555"/>
+          <polygon class="edge-arrow" points="1048,549 1060,555 1048,561"/>
+
+          <path class="edge-flow selected-path" d="M1348 246 C1410 246 1428 246 1484 246 C1500 246 1500 286 1514 286"/>
+          <polygon class="edge-arrow selected-path" points="1514,280 1526,286 1514,292"/>
+          <g class="edge-label selected-label" transform="translate(1426 246)">
+            <rect class="label-halo" x="-49" y="-9" width="98" height="18" rx="9"/>
+            <text>dedupe latest</text>
+          </g>
+
+          <path class="edge-quality selected-path" d="M1668 638 C1668 598 1668 566 1668 526 C1668 490 1668 426 1668 354"/>
+          <polygon class="edge-arrow quality selected-path" points="1662,354 1668,342 1674,354"/>
+          <g class="edge-label selected-label" transform="translate(1668 520)">
+            <rect class="label-halo" x="-38" y="-9" width="76" height="18" rx="9"/>
+            <text>blocks</text>
+          </g>
+
+          <path class="edge-flow unlabeled" d="M1854 286 C1910 286 1930 286 1988 286 C2060 286 2060 280 2174 280"/>
+          <polygon class="edge-arrow" points="2174,274 2186,280 2174,286"/>
+
+          <path class="edge-semantic" d="M1854 318 C1904 318 1904 378 1860 390"/>
+          <circle class="edge-dot" cx="1860" cy="390" r="5"/>
+          <g class="edge-label meta" transform="translate(1852 350)">
+            <rect class="label-halo" x="-54" y="-10" width="108" height="20" rx="10"/>
+            <text>approved definitions</text>
+          </g>
+
+          <path class="edge-semantic" d="M1818 696 C1950 696 2054 696 2152 696 C2174 696 2174 350 2174 350"/>
+          <circle class="edge-dot" cx="2174" cy="350" r="5"/>
+        </svg>
+
+        <div class="legend">
+          <span><i style="--rail:var(--flow)"></i>Movement</span>
+          <span><i style="--rail:var(--semantic)"></i>Semantic</span>
+          <span><i style="--rail:var(--quality)"></i>Quality gate</span>
+          <span><i style="--rail:var(--accent-2)"></i>Selected</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const body = document.body;
+    document.querySelectorAll("[data-density]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("[data-density]").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        body.classList.remove("density-full", "density-balanced", "density-presentation");
+        body.classList.add(`density-${button.dataset.density}`);
+      });
+    });
+    document.querySelectorAll("[data-toggle]").forEach((input) => {
+      input.addEventListener("change", () => {
+        body.classList.toggle(input.dataset.toggle, input.checked);
+      });
+    });
+  </script>
+</body>
+</html>
