@@ -28,11 +28,12 @@
       pendingLinkFrom: null,
       zoom: 1,
       exportMode: "mermaid",
-      mode: "interview",
       checklist: {},
       history: [],
       lastHistoryLabel: "",
-        ui: {
+      previewEdgeId: null,
+      connectionOriginNodeId: null,
+      ui: {
         leftCollapsed: false,
         rightCollapsed: false,
         focusCanvas: false,
@@ -701,8 +702,9 @@
       { id: "coaching-off", label: "Coaching: Off", hint: "Hide design nudges while sketching", run: () => setCoachingMode("off") },
       { id: "layout-star", label: "Snap star view", hint: "Center fact and arrange dimensions", run: layoutStarModel },
       { id: "go-overview", label: "Go to overview", hint: "Return from a detail board", run: exitToOverview },
-      { id: "mode-interview", label: "Switch to interview mode", hint: "Fast sketching display", run: () => setMode("interview") },
-      { id: "mode-docs", label: "Switch to docs mode", hint: "Show richer metadata", run: () => setMode("docs") },
+      { id: "density-full", label: "Density: Full Docs", hint: "Show richer card metadata", run: () => setDensity("full") },
+      { id: "density-balanced", label: "Density: Balanced", hint: "Keep the board readable while preserving context", run: () => setDensity("balanced") },
+      { id: "density-presentation", label: "Density: Presentation", hint: "Hide dense details for presentation", run: () => setDensity("presentation") },
       { id: "export-docs", label: "Export docs markdown", hint: "Documentation-ready markdown", run: () => setExportMode("docs") }
     ];
 
@@ -762,6 +764,10 @@
 
     function normalizeDensity(value) {
       return ["full", "balanced", "presentation"].includes(value) ? value : "full";
+    }
+
+    function isFullDocsDensity() {
+      return normalizeDensity(state.ui.density) === "full";
     }
 
     function normalizeLabelDisplay(value) {
@@ -845,6 +851,8 @@
       active.relationships = state.relationships;
       state.selectedNodeId = parsed.selectedNodeId || null;
       state.selectedEdgeId = parsed.selectedEdgeId || null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       state.pendingLinkFrom = null;
       state.zoom = Number.isFinite(parsed.zoom) ? parsed.zoom : state.zoom;
       lastHistorySnapshot = boardSnapshot();
@@ -955,6 +963,8 @@
       detail.relationships = state.relationships;
       state.selectedNodeId = null;
       state.selectedEdgeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       state.pendingLinkFrom = null;
       canvas.scrollLeft = 0;
       canvas.scrollTop = 0;
@@ -1179,6 +1189,8 @@
       overview.relationships = state.relationships;
       state.selectedNodeId = null;
       state.selectedEdgeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       state.pendingLinkFrom = null;
       canvas.scrollLeft = 0;
       canvas.scrollTop = 0;
@@ -1538,6 +1550,8 @@
       state.nodes.push(node);
       state.selectedNodeId = node.id;
       state.selectedEdgeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       commitMutation();
       return node;
     }
@@ -1987,6 +2001,8 @@
     }
 
     function selectNode(id) {
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       if (state.linkMode) {
         if (!state.pendingLinkFrom) {
           state.pendingLinkFrom = id;
@@ -2024,6 +2040,8 @@
         state.edges = state.edges.filter(edge => edge.id !== state.selectedEdgeId);
         state.selectedEdgeId = null;
       }
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       render();
       save();
     }
@@ -2065,7 +2083,6 @@
         if (customPatternsDirty) renderCustomPatterns();
         renderChecklist();
         renderNudges();
-        updateModeUi();
         updateBreadcrumb();
         updateChromeUi();
         updateUndoUi();
@@ -2167,12 +2184,6 @@
       if (minimapLabel) minimapLabel.textContent = owner ? owner.label : "Overview";
     }
 
-    function updateModeUi() {
-      document.body.classList.toggle("docs-mode", state.mode === "docs");
-      document.getElementById("modeInterview").classList.toggle("active", state.mode === "interview");
-      document.getElementById("modeDocs").classList.toggle("active", state.mode === "docs");
-    }
-
     function renderChecklist() {
       const container = document.getElementById("interviewChecklist");
       if (!container) return;
@@ -2243,7 +2254,7 @@
       if (!hasTable && !types.has("store")) nudges.push("No storage/table layer yet. Add raw, bronze, warehouse, or table destination.");
       if (!hasServe) nudges.push("No serving/consumer layer yet. Add BI, analysts, application, or downstream consumers.");
       if (hasStreamEdge && !hasMonitor) nudges.push("Streaming/CDC edge present but no monitoring node. Consider lag, DLQ/error handling, and replay.");
-      if ((types.has("quality") || types.has("catalog") || types.has("contract")) && state.mode !== "docs") nudges.push("Governance cards are present. Switch to Docs mode when you want the richer fields to carry the documentation story.");
+      if ((types.has("quality") || types.has("catalog") || types.has("contract")) && !isFullDocsDensity()) nudges.push("Governance cards are present. Use Full Docs density when you want the richer fields to carry the documentation story.");
       state.nodes
         .filter(node => node.type === "table" && !node.grain)
         .slice(0, 3)
@@ -2637,7 +2648,7 @@
         ["policy", details.schemaPolicy || details.accessPolicy]
       ]
         .filter(([, value]) => value)
-        .slice(0, state.mode === "docs" ? 6 : 3);
+        .slice(0, isFullDocsDensity() ? 6 : 3);
       if (!candidates.length) return "";
       return `<div class="node-badges">${candidates.map(([label, value]) => {
         const chip = badgeChipClass(label, value);
@@ -2723,7 +2734,7 @@
       const fields = detailFieldsForNode(node);
       const rows = fields
         .filter(([key]) => details[key])
-        .slice(0, state.mode === "docs" ? 8 : 5)
+        .slice(0, isFullDocsDensity() ? 8 : 5)
         .map(([key, label]) => `<div class="meta-row"><span>${escapeHtml(shortLabel(label))}</span><span>${escapeHtml(details[key])}</span></div>`)
         .join("");
       return rows ? `<div class="doc-meta">${rows}</div>` : "";
@@ -2957,8 +2968,10 @@
       const labelSegment = horizontals.sort((a, b) => (b.x2 - b.x1) - (a.x2 - a.x1))[0]
         || segments[Math.floor(segments.length / 2)]
         || null;
-      const labelX = labelSegment ? (labelSegment.x1 + labelSegment.x2) / 2 : (start.x + end.x) / 2;
-      const labelY = labelSegment ? labelSegment.y - 6 : (start.y + end.y) / 2 - 6;
+      const labelX = labelSegment ? (labelSegment.from.x + labelSegment.to.x) / 2 : (start.x + end.x) / 2;
+      const labelY = labelSegment
+        ? (labelSegment.horizontal ? labelSegment.y - 6 : (labelSegment.from.y + labelSegment.to.y) / 2)
+        : (start.y + end.y) / 2 - 6;
       return {
         segments,
         labelSegment,
@@ -2971,17 +2984,51 @@
       };
     }
 
-    function edgeArrowPoints(end, lastSegment) {
-      if (!lastSegment) return "";
-      const from = lastSegment.from;
-      const dx = end.x - from.x;
-      const dy = end.y - from.y;
-      if (Math.abs(dx) >= Math.abs(dy)) {
-        if (dx >= 0) return `${end.x},${end.y - 4} ${end.x + 8},${end.y} ${end.x},${end.y + 4}`;
-        return `${end.x},${end.y - 4} ${end.x - 8},${end.y} ${end.x},${end.y + 4}`;
+    function unitVectorForSegment(segment, reverse = false) {
+      if (!segment) return { x: reverse ? -1 : 1, y: 0 };
+      const dx = reverse ? segment.from.x - segment.to.x : segment.to.x - segment.from.x;
+      const dy = reverse ? segment.from.y - segment.to.y : segment.to.y - segment.from.y;
+      const length = Math.hypot(dx, dy);
+      if (!length) return { x: reverse ? -1 : 1, y: 0 };
+      return { x: dx / length, y: dy / length };
+    }
+
+    function appendDirectionChevron(svg, point, vector, className, edgeId) {
+      const angle = Math.atan2(vector.y, vector.x) * (180 / Math.PI);
+      const transform = `translate(${point.x}, ${point.y}) rotate(${angle})`;
+      const d = "M -4 -5 L 4 0 L -4 5";
+      const halo = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      halo.setAttribute("d", d);
+      halo.setAttribute("class", `e-dir-marker-halo${className.replace("e-dir-marker", "")}`);
+      halo.setAttribute("transform", transform);
+      svg.appendChild(halo);
+
+      const marker = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      marker.setAttribute("d", d);
+      marker.setAttribute("class", className);
+      marker.setAttribute("transform", transform);
+      marker.dataset.edgeId = edgeId;
+      marker.style.pointerEvents = "stroke";
+      svg.appendChild(marker);
+    }
+
+    function appendEdgeDirectionMarkers(svg, route, label, direction, isSemantic, stateClass, edgeId) {
+      if (direction === "none") return;
+      const segment = route.labelSegment || route.lastSegment || route.segments[0] || null;
+      const markerClass = `e-dir-marker${isSemantic ? " e-dir-marker-meta" : ""}${stateClass}`;
+      const forward = unitVectorForSegment(segment);
+      const halfLabel = label ? labelWidth(label, isSemantic) / 2 : 0;
+      const offset = halfLabel + (label ? 13 : direction === "both" ? 12 : 0);
+      const markerPoint = vector => ({
+        x: route.labelX + vector.x * offset,
+        y: route.labelY + vector.y * offset
+      });
+
+      if (direction === "both") {
+        const backward = unitVectorForSegment(segment, true);
+        appendDirectionChevron(svg, markerPoint(backward), backward, markerClass, edgeId);
       }
-      if (dy >= 0) return `${end.x - 4},${end.y} ${end.x},${end.y + 8} ${end.x + 4},${end.y}`;
-      return `${end.x - 4},${end.y} ${end.x},${end.y - 8} ${end.x + 4},${end.y}`;
+      appendDirectionChevron(svg, markerPoint(forward), forward, markerClass, edgeId);
     }
 
     function visibleEdgeLabel(edge, selected = false) {
@@ -3047,9 +3094,7 @@
 
     function renderEdges() {
       return perfTime("renderEdges", () => {
-        const defs = edgesSvg.querySelector("defs");
         edgesSvg.innerHTML = "";
-        if (defs) edgesSvg.appendChild(defs);
         const selectedEdge = state.edges.find(item => item.id === state.selectedEdgeId);
         const selectedSemantic = selectedEdge && isSemanticEdgeKind(selectedEdge.kind || "flow");
         const neighborhood = selectedNeighborhood();
@@ -3065,11 +3110,12 @@
         const kind = edgeKinds.includes(edge.kind) ? edge.kind : "flow";
         const direction = normalizeEdgeDirection(edge.direction);
         const selected = edge.id === state.selectedEdgeId;
+        const preview = edge.id === state.previewEdgeId && !selected;
         const related = neighborhood.edges.has(edge.id);
         const displayLabel = visibleEdgeLabel(edge, selected);
         const route = edgeRoute(from, to, edge);
         const pathClass = route.semantic ? "e-ortho-meta" : "e-ortho";
-        const stateClass = `${selected ? " is-sel" : ""}${related ? " is-related" : " is-unrelated"}`;
+        const stateClass = `${selected ? " is-sel" : ""}${preview ? " is-preview" : ""}${related ? " is-related" : " is-unrelated"}`;
         const gapWidth = displayLabel ? labelWidth(displayLabel, route.semantic) : 0;
         const segmentPieces = [];
 
@@ -3091,24 +3137,6 @@
           appendEdgePath(edgesSvg, piece, `${pathClass}${stateClass}`, edge.id);
         });
 
-        if (!route.semantic && direction !== "none") {
-          const arrow = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-          arrow.setAttribute("points", edgeArrowPoints(route.end, route.lastSegment));
-          arrow.setAttribute("class", `e-ortho-arrow${stateClass}`);
-          arrow.dataset.edgeId = edge.id;
-          arrow.style.pointerEvents = "stroke";
-          edgesSvg.appendChild(arrow);
-        } else if (route.semantic) {
-          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-          dot.setAttribute("cx", route.end.x);
-          dot.setAttribute("cy", route.end.y);
-          dot.setAttribute("r", "5.5");
-          dot.setAttribute("class", `e-dot-meta${stateClass}`);
-          dot.dataset.edgeId = edge.id;
-          dot.style.pointerEvents = "stroke";
-          edgesSvg.appendChild(dot);
-        }
-
         if (displayLabel) {
           const wrap = document.createElementNS("http://www.w3.org/2000/svg", "g");
           wrap.setAttribute("class", `e-lbl-wrap${stateClass}`);
@@ -3124,6 +3152,8 @@
           wrap.appendChild(text);
           edgesSvg.appendChild(wrap);
         }
+
+        appendEdgeDirectionMarkers(edgesSvg, route, displayLabel, direction, route.semantic, stateClass, edge.id);
       });
         sizeLabelHalos();
       });
@@ -3166,27 +3196,6 @@
       if (side === "top") return { x: bounds.cx, y: bounds.top };
       if (side === "bottom") return { x: bounds.cx, y: bounds.bottom };
       return { x: bounds.cx, y: bounds.cy };
-    }
-
-    function edgeControlPoint(point, side, distance) {
-      if (side === "left") return { x: point.x - distance, y: point.y };
-      if (side === "right") return { x: point.x + distance, y: point.y };
-      if (side === "top") return { x: point.x, y: point.y - distance };
-      if (side === "bottom") return { x: point.x, y: point.y + distance };
-      return { ...point };
-    }
-
-    function applyEdgeMarkers(path, direction) {
-      path.removeAttribute("marker-start");
-      path.removeAttribute("marker-end");
-      if (direction === "both") {
-        path.setAttribute("marker-start", "url(#arrow)");
-        path.setAttribute("marker-end", "url(#arrow)");
-        return;
-      }
-      if (direction === "forward") {
-        path.setAttribute("marker-end", "url(#arrow)");
-      }
     }
 
     function scheduleEdgesRender() {
@@ -3358,16 +3367,118 @@
       return isSemanticEdgeKind(kind) ? "semantic" : "movement";
     }
 
-    function renderConnectionItem(direction, edge, peerLabel) {
+    function nodeLabel(nodeId) {
+      const node = state.nodes.find(item => item.id === nodeId);
+      return node?.label || nodeId;
+    }
+
+    function edgeDirectionGlyph(edge) {
+      const direction = normalizeEdgeDirection(edge.direction);
+      if (direction === "both") return "<->";
+      if (direction === "none") return "--";
+      return "->";
+    }
+
+    function edgeDirectionSummary(edge) {
+      const direction = normalizeEdgeDirection(edge.direction);
+      const from = nodeLabel(edge.from);
+      const to = nodeLabel(edge.to);
+      if (direction === "both") return `${from} <-> ${to}`;
+      if (direction === "none") return "No arrow";
+      return `${from} -> ${to}`;
+    }
+
+    function edgeEndpointSummary(edge) {
+      return `${nodeLabel(edge.from)} ${edgeDirectionGlyph(edge)} ${nodeLabel(edge.to)}`;
+    }
+
+    function setPreviewEdge(edgeId) {
+      const nextId = edgeId || null;
+      if (state.previewEdgeId === nextId) return;
+      state.previewEdgeId = nextId;
+      renderEdges();
+    }
+
+    function selectEdgeFromConnection(edgeId, originNodeId = null) {
+      state.selectedEdgeId = edgeId;
+      state.selectedNodeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = originNodeId || null;
+      applyInspectorTab("props");
+      render();
+    }
+
+    function selectNodeFromConnectionContext(nodeId) {
+      state.selectedNodeId = nodeId;
+      state.selectedEdgeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
+      applyInspectorTab("conn");
+      render();
+    }
+
+    function renderConnectionItem(direction, edge, peerLabel, options = {}) {
       const kind = edge.kind || "flow";
       const label = edge.label || kind;
+      const originAttr = options.originNodeId ? ` data-origin-node="${escapeAttr(options.originNodeId)}"` : "";
+      const selectedClass = edge.id === state.selectedEdgeId ? " selected" : "";
       return `
-        <button type="button" class="conn-item" data-select-edge="${escapeAttr(edge.id)}">
+        <button type="button" class="conn-item${selectedClass}" data-select-edge="${escapeAttr(edge.id)}"${originAttr}>
           <span class="conn-dir">${direction}</span>
           <span>${escapeHtml(peerLabel)} <span class="conn-kind ${edgeKindBadgeClass(kind)}">${escapeHtml(label)}</span></span>
-          <span class="hint">→</span>
+          <span class="conn-flow">${escapeHtml(edgeDirectionGlyph(edge))}</span>
         </button>
       `;
+    }
+
+    function renderEndpointCard(role, nodeId) {
+      const node = state.nodes.find(item => item.id === nodeId);
+      if (!node) return "";
+      return `
+        <button type="button" class="endpoint-card" data-select-node="${escapeAttr(node.id)}">
+          <span>${role}</span>
+          <strong>${escapeHtml(node.label)}</strong>
+          <em>${escapeHtml(shortKindLabel(node))}</em>
+        </button>
+      `;
+    }
+
+    function renderEdgeSideControl(control, label, selectedSide) {
+      const selected = selectedSide || "auto";
+      const options = [
+        ["auto", "Auto"],
+        ["left", "L"],
+        ["right", "R"],
+        ["top", "T"],
+        ["bottom", "B"]
+      ];
+      return `
+        <fieldset class="edge-side-control">
+          <legend>${label}</legend>
+          <div class="edge-side-options">
+            ${options.map(([side, shortLabel]) => `
+              <button type="button" class="${selected === side ? "active" : ""}" data-edge-side-control="${control}" data-edge-side="${side}" aria-pressed="${selected === side ? "true" : "false"}" title="${label}: ${optionLabel(side)}">
+                ${shortLabel}
+              </button>
+            `).join("")}
+          </div>
+        </fieldset>
+      `;
+    }
+
+    function wireConnectionPanelActions(panel) {
+      panel.querySelectorAll("[data-select-edge]").forEach(button => {
+        button.addEventListener("mouseenter", () => setPreviewEdge(button.dataset.selectEdge));
+        button.addEventListener("mouseleave", () => setPreviewEdge(null));
+        button.addEventListener("focus", () => setPreviewEdge(button.dataset.selectEdge));
+        button.addEventListener("blur", () => setPreviewEdge(null));
+        button.addEventListener("click", () => {
+          selectEdgeFromConnection(button.dataset.selectEdge, button.dataset.originNode || null);
+        });
+      });
+      panel.querySelectorAll("[data-select-node]").forEach(button => {
+        button.addEventListener("click", () => selectNodeFromConnectionContext(button.dataset.selectNode));
+      });
     }
 
     function renderConnectionsPanel() {
@@ -3376,23 +3487,27 @@
       const node = state.nodes.find(item => item.id === state.selectedNodeId);
       const edge = state.edges.find(item => item.id === state.selectedEdgeId);
       if (edge) {
-        const from = state.nodes.find(item => item.id === edge.from);
-        const to = state.nodes.find(item => item.id === edge.to);
         const kind = edge.kind || "flow";
+        const related = state.edges
+          .filter(item => item.id !== edge.id && [edge.from, edge.to].some(nodeId => item.from === nodeId || item.to === nodeId));
+        const relatedHtml = related.length
+          ? related.map(item => renderConnectionItem("edge", item, edgeEndpointSummary(item))).join("")
+          : '<p class="hint">No adjacent edges from either endpoint.</p>';
         panel.innerHTML = `
-          <p class="tool-group-title">Selected edge</p>
-          <div class="conn-list">
-            ${renderConnectionItem("edge", edge, `${from?.label || edge.from} → ${to?.label || edge.to}`)}
+          <p class="tool-group-title">Selected edge context</p>
+          <div class="summary-panel edge-summary">
+            <div class="summary-row"><span>Direction</span><strong>${escapeHtml(edgeDirectionSummary(edge))}</strong></div>
+            <div class="summary-row"><span>Type</span><strong>${escapeHtml(kind)}</strong></div>
           </div>
-          <p class="hint" style="margin-top:10px">Edge kind: <span class="conn-kind ${edgeKindBadgeClass(kind)}">${escapeHtml(kind)}</span>. Edit in Properties.</p>
+          <div class="endpoint-grid">
+            ${renderEndpointCard("From", edge.from)}
+            ${renderEndpointCard("To", edge.to)}
+          </div>
+          <p class="tool-group-title" style="margin-top:12px">Adjacent edges</p>
+          <div class="conn-list">${relatedHtml}</div>
+          <p class="hint" style="margin-top:10px">Edit the selected edge in Properties.</p>
         `;
-        panel.querySelectorAll("[data-select-edge]").forEach(button => {
-          button.addEventListener("click", () => {
-            state.selectedEdgeId = button.dataset.selectEdge;
-            state.selectedNodeId = null;
-            render();
-          });
-        });
+        wireConnectionPanelActions(panel);
         return;
       }
       if (node) {
@@ -3401,13 +3516,13 @@
         const inboundHtml = inbound.length
           ? inbound.map(item => {
             const peer = state.nodes.find(n => n.id === item.from);
-            return renderConnectionItem("in", item, peer?.label || item.from);
+            return renderConnectionItem("in", item, peer?.label || item.from, { originNodeId: node.id });
           }).join("")
           : '<p class="hint">No inbound edges.</p>';
         const outboundHtml = outbound.length
           ? outbound.map(item => {
             const peer = state.nodes.find(n => n.id === item.to);
-            return renderConnectionItem("out", item, peer?.label || item.to);
+            return renderConnectionItem("out", item, peer?.label || item.to, { originNodeId: node.id });
           }).join("")
           : '<p class="hint">No outbound edges.</p>';
         panel.innerHTML = `
@@ -3416,14 +3531,7 @@
           <p class="tool-group-title" style="margin-top:12px">Outbound</p>
           <div class="conn-list">${outboundHtml}</div>
         `;
-        panel.querySelectorAll("[data-select-edge]").forEach(button => {
-          button.addEventListener("click", () => {
-            state.selectedEdgeId = button.dataset.selectEdge;
-            state.selectedNodeId = null;
-            applyInspectorTab("props");
-            render();
-          });
-        });
+        wireConnectionPanelActions(panel);
         return;
       }
       panel.innerHTML = '<p class="hint">Select a card or edge to see connections.</p>';
@@ -3622,10 +3730,16 @@
       if (edge) {
         const fromNode = state.nodes.find(item => item.id === edge.from);
         const toNode = state.nodes.find(item => item.id === edge.to);
+        const originNode = state.connectionOriginNodeId
+          ? state.nodes.find(item => item.id === state.connectionOriginNodeId)
+          : null;
+        const fromLabel = fromNode?.label || edge.from;
+        const toLabel = toNode?.label || edge.to;
         nodeEditor.innerHTML = `
+          ${originNode ? `<button type="button" class="edge-back-button" id="backToConnectionOrigin">Back to ${escapeHtml(originNode.label)}</button>` : ""}
           <div class="summary-panel edge-summary">
-            <div class="summary-row"><span>From</span><strong>${escapeHtml(fromNode?.label || edge.from)}</strong></div>
-            <div class="summary-row"><span>To</span><strong>${escapeHtml(toNode?.label || edge.to)}</strong></div>
+            <div class="summary-row"><span>From</span><strong>${escapeHtml(fromLabel)}</strong></div>
+            <div class="summary-row"><span>To</span><strong>${escapeHtml(toLabel)}</strong></div>
           </div>
           <label class="stack">Edge type
             <select id="editEdgeKind">
@@ -3634,24 +3748,16 @@
           </label>
           <label class="stack">Direction
             <select id="editEdgeDirection">
-              <option value="forward" ${normalizeEdgeDirection(edge.direction) === "forward" ? "selected" : ""}>one direction</option>
-              <option value="both" ${normalizeEdgeDirection(edge.direction) === "both" ? "selected" : ""}>bidirectional</option>
-              <option value="none" ${normalizeEdgeDirection(edge.direction) === "none" ? "selected" : ""}>no arrow</option>
+              <option value="forward" ${normalizeEdgeDirection(edge.direction) === "forward" ? "selected" : ""}>${escapeHtml(fromLabel)} -> ${escapeHtml(toLabel)}</option>
+              <option value="both" ${normalizeEdgeDirection(edge.direction) === "both" ? "selected" : ""}>${escapeHtml(fromLabel)} &lt;-&gt; ${escapeHtml(toLabel)}</option>
+              <option value="none" ${normalizeEdgeDirection(edge.direction) === "none" ? "selected" : ""}>No arrow</option>
             </select>
           </label>
-          <div class="row">
-            <label class="stack grow">From side
-              <select id="editEdgeFromSide">
-                ${edgeSides.map(side => `<option value="${side}" ${(edge.fromSide || "auto") === side ? "selected" : ""}>${side}</option>`).join("")}
-              </select>
-            </label>
-            <label class="stack grow">To side
-              <select id="editEdgeToSide">
-                ${edgeSides.map(side => `<option value="${side}" ${(edge.toSide || "auto") === side ? "selected" : ""}>${side}</option>`).join("")}
-              </select>
-            </label>
+          <div class="edge-side-grid">
+            ${renderEdgeSideControl("from", "From side", edge.fromSide || "auto")}
+            ${renderEdgeSideControl("to", "To side", edge.toSide || "auto")}
           </div>
-          <label class="stack">Optional label<input id="editEdgeLabel" value="${escapeAttr(edge.label || "")}" placeholder="Annotation only"></label>
+          <label class="stack">Optional annotation<input id="editEdgeLabel" value="${escapeAttr(edge.label || "")}" placeholder="Short label shown on the edge"></label>
           <label class="stack">Label priority
             <select id="editEdgeLabelPriority">
               ${edgeLabelPriorities.map(priority => `<option value="${priority}" ${normalizeEdgeLabelPriority(edge.labelPriority) === priority ? "selected" : ""}>${optionLabel(priority)}</option>`).join("")}
@@ -3664,6 +3770,12 @@
           </div>
           <p class="hint">Selected edge id: <span class="kbd">${edge.id}</span></p>
         `;
+        const backButton = document.getElementById("backToConnectionOrigin");
+        if (backButton && originNode) {
+          backButton.addEventListener("click", () => {
+            selectNodeFromConnectionContext(originNode.id);
+          });
+        }
         document.getElementById("editEdgeKind").addEventListener("change", event => {
           edge.kind = event.target.value;
           renderEdges();
@@ -3676,17 +3788,14 @@
           updateExports();
           save();
         });
-        document.getElementById("editEdgeFromSide").addEventListener("change", event => {
-          edge.fromSide = normalizeEdgeSide(event.target.value);
-          renderEdges();
-          updateExports();
-          save();
-        });
-        document.getElementById("editEdgeToSide").addEventListener("change", event => {
-          edge.toSide = normalizeEdgeSide(event.target.value);
-          renderEdges();
-          updateExports();
-          save();
+        nodeEditor.querySelectorAll("[data-edge-side-control]").forEach(button => {
+          button.addEventListener("click", () => {
+            if (button.dataset.edgeSideControl === "from") edge.fromSide = normalizeEdgeSide(button.dataset.edgeSide);
+            if (button.dataset.edgeSideControl === "to") edge.toSide = normalizeEdgeSide(button.dataset.edgeSide);
+            render();
+            updateExports();
+            save();
+          });
         });
         document.getElementById("editEdgeLabel").addEventListener("input", event => {
           edge.label = event.target.value;
@@ -4426,6 +4535,9 @@
       });
       addEdge(dim.id, fact.id, `${base}_key`, "flow");
       state.selectedNodeId = fact.id;
+      state.selectedEdgeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       layoutStarModel(fact.id);
       historyPaused = previousHistoryPaused;
       setStatus("Dimension added and star snapped.");
@@ -4510,6 +4622,8 @@
 
       state.selectedNodeId = fact.id;
       state.selectedEdgeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       render();
       save();
       historyPaused = previousHistoryPaused;
@@ -4557,6 +4671,8 @@
 
       state.selectedNodeId = null;
       state.selectedEdgeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       render();
       historyPaused = previousHistoryPaused;
       save();
@@ -4901,6 +5017,9 @@
           if (index > 0) addEdge(created[index - 1].id, node.id, "", inferPatternEdge(pattern));
         });
         state.selectedNodeId = created[created.length - 1]?.id || null;
+        state.selectedEdgeId = null;
+        state.previewEdgeId = null;
+        state.connectionOriginNodeId = null;
         autoLayout();
       });
       setStatus("Pattern added. Undo is available.");
@@ -4984,6 +5103,9 @@
       ].forEach(([from, to, label]) => addEdge(from.id, to.id, label, "flow"));
 
       state.selectedNodeId = fact.id;
+      state.selectedEdgeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       layoutStarModel(fact.id);
       setStatus("Star model added.");
     }
@@ -5053,6 +5175,9 @@
         [tests, area, "", "tests"]
       ].forEach(([from, to, label, kind]) => addEdge(from.id, to.id, label, kind));
       state.selectedNodeId = area.id;
+      state.selectedEdgeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       setStatus("dbt medallion pattern added.");
     }
 
@@ -5107,6 +5232,9 @@
         [dag, loadGroup, "", "owns"]
       ].forEach(([from, to, label, kind]) => addEdge(from.id, to.id, label, kind));
       state.selectedNodeId = dag.id;
+      state.selectedEdgeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       setStatus("Airflow DAG pattern added.");
     }
 
@@ -5527,6 +5655,8 @@
       });
       state.selectedNodeId = idMap.get(selected.id) || null;
       state.selectedEdgeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       render();
       save();
       setStatus(selected.type === "area" ? "Duplicated area with contained context." : "Duplicated object.");
@@ -5699,6 +5829,8 @@
       state.selectedNodeId = null;
       state.selectedEdgeId = null;
       state.pendingLinkFrom = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       resetDisplayState();
       render();
       if (!options.skipSave) save();
@@ -6060,7 +6192,6 @@ ${toCompactBoardJson()}`;
     function saveUiState() {
       const { density, labelDisplay, showSemanticEdges, showAreaTint, focusNeighborhood, ...persistedUi } = state.ui;
       localStorage.setItem("mockSystemDesignWhiteboardUi", JSON.stringify({
-        mode: state.mode,
         checklist: state.checklist,
         ui: persistedUi,
         theme: state.ui.theme
@@ -6070,7 +6201,6 @@ ${toCompactBoardJson()}`;
     function loadUiState() {
       try {
         const saved = JSON.parse(localStorage.getItem("mockSystemDesignWhiteboardUi") || "{}");
-        if (saved.mode === "interview" || saved.mode === "docs") state.mode = saved.mode;
         if (saved.checklist && typeof saved.checklist === "object") state.checklist = saved.checklist;
         if (saved.ui && typeof saved.ui === "object") {
           state.ui = {
@@ -6294,12 +6424,6 @@ ${toCompactBoardJson()}`;
 
     function escapeMermaid(text) {
       return String(text).replace(/"/g, "'").replace(/\n/g, "<br/>");
-    }
-
-    function setMode(mode) {
-      state.mode = mode;
-      render();
-      saveUiState();
     }
 
     function setExportMode(mode) {
@@ -6540,8 +6664,6 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
     document.getElementById("fitSelected").addEventListener("click", fitSelected);
     document.getElementById("undoAction").addEventListener("click", undoLastAction);
     document.getElementById("openPalette").addEventListener("click", openPalette);
-    document.getElementById("modeInterview").addEventListener("click", () => setMode("interview"));
-    document.getElementById("modeDocs").addEventListener("click", () => setMode("docs"));
     document.getElementById("linkMode").addEventListener("click", () => {
       state.linkMode = !state.linkMode;
       state.pendingLinkFrom = null;
@@ -6588,6 +6710,8 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
         state.relationships = [];
         state.selectedNodeId = null;
         state.selectedEdgeId = null;
+        state.previewEdgeId = null;
+        state.connectionOriginNodeId = null;
         render();
         save();
       });
@@ -6706,6 +6830,8 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
       event.stopPropagation();
       state.selectedEdgeId = path.dataset.edgeId;
       state.selectedNodeId = null;
+      state.previewEdgeId = null;
+      state.connectionOriginNodeId = null;
       render();
     });
 
@@ -6736,6 +6862,8 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
         event.stopPropagation();
         state.selectedNodeId = node.id;
         state.selectedEdgeId = null;
+        state.previewEdgeId = null;
+        state.connectionOriginNodeId = null;
         connectDrag = { from: node.id };
         render();
         return;
@@ -6745,6 +6873,8 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
         event.stopPropagation();
         state.selectedNodeId = node.id;
         state.selectedEdgeId = null;
+        state.previewEdgeId = null;
+        state.connectionOriginNodeId = null;
         resize = {
           id: node.id,
           startX: event.clientX,
@@ -6856,7 +6986,6 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
       }
       if (event.key.toLowerCase() === "f") autoLayout();
       if (event.key.toLowerCase() === "v") fitBoard();
-      if (event.key.toLowerCase() === "d") setMode("docs");
       if (event.key === "Escape") {
         closePalette();
         if (document.getElementById("app").classList.contains("presentation")) togglePresentation();
@@ -6871,6 +7000,8 @@ Airflow DAG[orchestrate|airflow|dag] -> Extract Job[ingest] -batch-> raw_orders[
       if (event.target === board || event.target === edgesSvg || event.target === emptyState) {
         state.selectedNodeId = null;
         state.selectedEdgeId = null;
+        state.previewEdgeId = null;
+        state.connectionOriginNodeId = null;
         render();
       }
     });

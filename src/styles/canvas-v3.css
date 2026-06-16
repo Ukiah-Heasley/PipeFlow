@@ -27,16 +27,23 @@ svg.edges .e-ortho-meta {
 .e-ortho-meta {
   fill: none;
   stroke: var(--edge-meta, var(--edge-semantic));
-  stroke-width: 1.35;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 1 8;
-  opacity: 0.62;
+  stroke-dasharray: 4 7;
+  opacity: 0.76;
 }
 
 .e-ortho-meta.is-sel {
   stroke: var(--edge-trace, var(--focus, var(--accent-2)));
   stroke-width: 2.75;
+  opacity: 1;
+}
+
+.e-ortho.is-preview,
+.e-ortho-meta.is-preview {
+  stroke: var(--edge-trace, var(--focus, var(--accent-2)));
+  stroke-width: 2.6;
   opacity: 1;
 }
 
@@ -61,19 +68,19 @@ svg.edges .e-ortho-meta {
   pointer-events: none;
 }
 
-svg.edges.has-sel .e-ortho:not(.is-sel),
-svg.edges.has-sel .e-ortho-meta:not(.is-sel) {
+svg.edges.has-sel .e-ortho:not(.is-sel):not(.is-preview),
+svg.edges.has-sel .e-ortho-meta:not(.is-sel):not(.is-preview) {
   opacity: 0.16;
 }
 
-svg.edges.has-sel .e-ortho-arrow:not(.is-sel),
-svg.edges.has-sel .e-dot-meta:not(.is-sel),
-svg.edges.has-sel .e-lbl-wrap:not(.is-sel) {
+svg.edges.has-sel .e-dir-marker:not(.is-sel):not(.is-preview),
+svg.edges.has-sel .e-dir-marker-halo:not(.is-sel):not(.is-preview),
+svg.edges.has-sel .e-lbl-wrap:not(.is-sel):not(.is-preview) {
   opacity: 0.22;
 }
 
 .hide-semantic-edges .e-ortho-meta,
-.hide-semantic-edges .e-dot-meta,
+.hide-semantic-edges .e-dir-marker-meta,
 .hide-semantic-edges .e-lbl-wrap[data-lbl="meta"] {
   display: none;
 }
@@ -82,11 +89,11 @@ svg.edges.has-sel .e-lbl-wrap:not(.is-sel) {
   opacity: 0.34;
 }
 
-.focus-neighborhood svg.edges .e-ortho.is-unrelated,
-.focus-neighborhood svg.edges .e-ortho-meta.is-unrelated,
-.focus-neighborhood svg.edges .e-ortho-arrow.is-unrelated,
-.focus-neighborhood svg.edges .e-dot-meta.is-unrelated,
-.focus-neighborhood svg.edges .e-lbl-wrap.is-unrelated {
+.focus-neighborhood svg.edges .e-ortho.is-unrelated:not(.is-preview),
+.focus-neighborhood svg.edges .e-ortho-meta.is-unrelated:not(.is-preview),
+.focus-neighborhood svg.edges .e-dir-marker.is-unrelated:not(.is-preview),
+.focus-neighborhood svg.edges .e-dir-marker-halo.is-unrelated:not(.is-preview),
+.focus-neighborhood svg.edges .e-lbl-wrap.is-unrelated:not(.is-preview) {
   opacity: 0.14;
 }
 
@@ -104,23 +111,43 @@ svg.edges.has-sel-semantic .e-ortho-meta.is-sel {
   font-weight: 700;
 }
 
-.e-ortho-arrow {
-  fill: var(--blue, var(--edge-flow, var(--edge-movement)));
+.e-dir-marker-halo {
+  fill: none;
+  stroke: var(--lbl-halo-flow, var(--card-bg, var(--panel)));
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.96;
+  pointer-events: none;
 }
 
-.e-ortho-arrow.is-sel {
-  fill: var(--focus, var(--accent-2));
+.e-dir-marker-halo.e-dir-marker-meta {
+  stroke: var(--lbl-halo-meta, var(--lbl-halo-flow, var(--panel)));
 }
 
-.e-dot-meta {
-  fill: var(--edge-meta, var(--edge-semantic));
-  stroke: var(--card-bg, var(--panel));
-  stroke-width: 1.5;
+.e-dir-marker {
+  fill: none;
+  stroke: var(--edge-arrow, var(--edge-flow, var(--edge-movement)));
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.e-dot-meta.is-sel {
-  fill: var(--focus, var(--accent-2));
-  stroke: var(--lbl-halo-flow-sel, var(--panel));
+.e-dir-marker-meta {
+  stroke: var(--edge-meta-arrow, var(--edge-meta, var(--edge-semantic)));
+  opacity: 0.86;
+  stroke-width: 2;
+}
+
+.e-dir-marker.is-sel {
+  stroke: var(--focus, var(--accent-2));
+  stroke-width: 2.55;
+}
+
+.e-dir-marker.is-preview {
+  stroke: var(--focus, var(--accent-2));
+  stroke-width: 2.55;
+  opacity: 1;
 }
 
 .e-lbl-wrap {
@@ -142,6 +169,10 @@ svg.edges.has-sel-semantic .e-ortho-meta.is-sel {
   fill: var(--lbl-halo-flow-sel, var(--edge-label-halo));
 }
 
+.e-lbl-wrap.is-preview .e-lbl-halo {
+  fill: var(--lbl-halo-flow-sel, var(--edge-label-halo));
+}
+
 .e-lbl {
   dominant-baseline: central;
   text-anchor: middle;
@@ -155,6 +186,12 @@ svg.edges.has-sel-semantic .e-ortho-meta.is-sel {
 }
 
 .e-lbl-wrap.is-sel .e-lbl-flow {
+  fill: var(--focus, var(--accent-2));
+  font-weight: 700;
+}
+
+.e-lbl-wrap.is-preview .e-lbl-flow,
+.e-lbl-wrap.is-preview .e-lbl-meta {
   fill: var(--focus, var(--accent-2));
   font-weight: 700;
 }
@@ -435,7 +472,7 @@ svg.edges.has-sel-semantic .e-ortho-meta.is-sel {
   border-radius: 2px;
 }
 
-.docs-mode .node.area {
+.app[data-density="full"] .node.area {
   border: none;
   background: var(--group-bg, var(--group-raw));
 }

@@ -369,9 +369,16 @@
       width: 100%;
     }
 
-    .conn-item:hover {
+    .conn-item:hover,
+    .conn-item:focus-visible {
       border-color: var(--accent);
       background: var(--accent-soft);
+    }
+
+    .conn-item.selected {
+      border-color: var(--focus, var(--accent-2));
+      background: var(--focus-soft, var(--accent-soft));
+      box-shadow: inset 3px 0 0 var(--focus, var(--accent-2));
     }
 
     .conn-dir {
@@ -403,6 +410,50 @@
       color: var(--sage-deep, var(--muted));
       background: var(--sage-pill-bg, var(--panel-2));
       border-style: dashed;
+    }
+
+    .conn-flow {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      justify-self: end;
+    }
+
+    .endpoint-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .endpoint-card {
+      display: grid;
+      gap: 2px;
+      text-align: left;
+      min-height: 0;
+      padding: 8px 10px;
+      background: var(--panel);
+    }
+
+    .endpoint-card span {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+      text-transform: uppercase;
+    }
+
+    .endpoint-card strong {
+      font-size: 13px;
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .endpoint-card em {
+      color: var(--muted);
+      font-size: 11px;
+      font-style: normal;
     }
 
     .panel-section {
@@ -484,27 +535,37 @@
 
     .topbar {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       z-index: 20;
       display: flex;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       pointer-events: none;
     }
 
-    .topbar > div {
+    .topbar-group {
       pointer-events: auto;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 5px;
       background: var(--topbar-bg, rgba(255, 255, 255, 0.92));
       border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 8px;
-      box-shadow: var(--shadow);
+      border-radius: 6px;
+      padding: 5px;
+      box-shadow: 0 1px 3px rgba(44, 40, 37, 0.04), 0 8px 20px rgba(44, 40, 37, 0.07);
       backdrop-filter: blur(8px);
+    }
+
+    .topbar button {
+      min-height: 30px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.2;
     }
 
     .topbar button.active {
@@ -515,9 +576,9 @@
 
     .topbar-select {
       min-height: 30px;
-      max-width: 132px;
-      padding: 5px 24px 5px 8px;
-      border-radius: 6px;
+      max-width: 126px;
+      padding: 4px 24px 4px 8px;
+      border-radius: 5px;
       border: 1px solid var(--line);
       background: var(--panel);
       color: var(--ink);
@@ -525,15 +586,27 @@
       font-weight: 650;
     }
 
+    .topbar-display {
+      max-width: min(720px, 46vw);
+    }
+
+    .topbar-actions {
+      justify-content: flex-end;
+      max-width: min(520px, 34vw);
+    }
+
     .breadcrumb-bar {
       align-items: center;
-      min-width: 260px;
-      max-width: 520px;
+      flex: 1 1 240px;
+      min-width: 210px;
+      max-width: 430px;
+      flex-wrap: nowrap;
     }
 
     .breadcrumb-label {
+      min-width: 0;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
       line-height: 1.25;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -576,10 +649,6 @@
       margin-top: 6px;
       padding-top: 4px;
       border-top: 1px solid var(--subtle-line, rgba(201, 211, 203, 0.65));
-    }
-
-    .docs-mode .doc-meta {
-      display: grid;
     }
 
     .app[data-density="full"] .doc-meta {
@@ -808,6 +877,60 @@
       color: var(--ink);
     }
 
+    .edge-back-button {
+      width: fit-content;
+      min-height: 30px;
+      padding: 5px 9px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--blue-pill-line, var(--line));
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .edge-side-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .edge-side-control {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .edge-side-control legend {
+      padding: 0;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .edge-side-options {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .edge-side-options button {
+      min-height: 30px;
+      min-width: 0;
+      padding: 4px 0;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .edge-side-options button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--btn-on-accent);
+    }
+
     .pill-list {
       display: flex;
       gap: 6px;
@@ -961,18 +1084,6 @@
       gap: 6px;
     }
 
-    .mode-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .mode-toggle button.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--btn-on-accent);
-    }
-
     .checklist {
       display: grid;
       gap: 8px;
@@ -1078,7 +1189,7 @@
       width: 260px;
     }
 
-    .docs-mode .node {
+    .app[data-density="full"] .node {
       box-shadow: 0 6px 16px rgba(29, 37, 32, 0.07);
     }
 

@@ -18,10 +18,6 @@
             <option value="nord-canvas">Nord Canvas (dark)</option>
           </select>
         </label>
-        <div class="mode-toggle" style="margin-top:10px">
-          <button id="modeInterview" class="active">Interview</button>
-          <button id="modeDocs">Docs</button>
-        </div>
       </header>
 
       <section class="panel-section sidebar-actions">
@@ -302,7 +298,7 @@
 
     <section class="canvas-wrap" aria-label="Diagram canvas">
       <div class="topbar">
-        <div>
+        <div class="topbar-group topbar-display">
           <button id="toggleLeftPanel" title="Show or hide the tools panel" aria-label="Show or hide tools panel">Tools</button>
           <select id="densitySelect" class="topbar-select" title="Card detail density" aria-label="Card detail density">
             <option value="full">Full Docs</option>
@@ -324,11 +320,11 @@
           <button id="fitBoard" title="Fit the full diagram" aria-label="Fit full diagram">Fit</button>
           <button id="fitSelected" title="Fit the selected card" aria-label="Fit selected card">Sel</button>
         </div>
-        <div class="breadcrumb-bar">
+        <div class="topbar-group breadcrumb-bar">
           <button id="goOverview">Overview</button>
           <span class="breadcrumb-label" id="activeScopeLabel">Pipeline Overview</span>
         </div>
-        <div>
+        <div class="topbar-group topbar-actions">
           <button id="undoAction" title="Undo last board action" aria-label="Undo last board action">Undo</button>
           <button id="toggleRightPanel" title="Show or hide the inspector panel" aria-label="Show or hide inspector panel">Inspector</button>
           <button id="focusCanvas" title="Hide side panels" aria-label="Focus canvas">Focus</button>
@@ -339,13 +335,7 @@
       </div>
       <div id="canvas">
         <div class="board" id="board">
-          <svg class="edges" id="edges" aria-hidden="true">
-            <defs>
-              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" class="edge-arrow-head"></path>
-              </marker>
-            </defs>
-          </svg>
+          <svg class="edges" id="edges" aria-hidden="true"></svg>
           <div class="empty-state" id="emptyState">
             <div>
               <h1>Mock interview whiteboard</h1>

@@ -27,11 +27,12 @@
   --focus-line: rgba(176, 125, 46, 0.45);
   --edge-flow: #355a7a;
   --edge-flow-selected: #b07d2e;
-  --edge-meta: rgba(154, 144, 136, 0.55);
+  --edge-meta: rgba(112, 101, 91, 0.72);
+  --edge-meta-arrow: rgba(112, 101, 91, 0.82);
   --lbl-ink-flow: #2f4f73;
-  --lbl-ink-meta: #6e6760;
+  --lbl-ink-meta: #4f4943;
   --lbl-halo-flow: rgba(255, 252, 248, 0.94);
-  --lbl-halo-meta: rgba(255, 252, 248, 0.9);
+  --lbl-halo-meta: rgba(255, 252, 248, 0.96);
   --lbl-halo-flow-sel: rgba(255, 248, 238, 0.96);
   --group-raw: rgba(53, 90, 122, 0.075);
   --group-raw-rail: #4a6a85;
@@ -69,7 +70,7 @@
   --input-bg: #ffffff;
   --edge-default: #6e6760;
   --edge-movement: #355a7a;
-  --edge-semantic: rgba(154, 144, 136, 0.55);
+  --edge-semantic: rgba(112, 101, 91, 0.72);
   --edge-label: #524c47;
   --edge-label-halo: rgba(245, 237, 228, 0.94);
   --edge-arrow: #355a7a;
@@ -339,7 +340,6 @@
   color: var(--muted);
 }
 
-[data-theme="nord-canvas"] .mode-toggle button.active,
 [data-theme="nord-canvas"] button.primary {
   background: #5e81ac;
   border-color: #5e81ac;
@@ -421,7 +421,7 @@
   color: #f0f4f8;
 }
 
-[data-theme="nord-canvas"] .docs-mode .node.area {
+[data-theme="nord-canvas"] .app[data-density="full"] .node.area {
   border-color: rgba(142, 202, 230, 0.38);
   background: rgba(52, 59, 72, 0.72);
 }
@@ -447,8 +447,4 @@ body {
 .panel-title,
 .node-title {
   font-family: var(--font-display);
-}
-
-.edge-arrow-head {
-  fill: var(--edge-arrow);
 }
